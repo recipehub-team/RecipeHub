@@ -1,0 +1,251 @@
+/* ============================================================
+   RecipeHub - User Profile Page Logic (profile.js)
+   Edit profile, upload avatar, view liked recipes, change password
+   ============================================================ */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const RH = window.RecipeHub;
+    const cfg = window.RECIPEHUB_CONFIG || {};
+    const ok = await RH.auth.requireAuth();
+    if (!ok) return;
+
+    const user = RH.auth.user;
+    let profile = (await RH.auth.refreshProfile()) || {};
+
+    const avatarPreviewWrap = document.getElementById("profileAvatarWrap");
+    const avatarInput = document.getElementById("avatarFileInput");
+    const uploadAvatarBtn = document.getElementById("uploadAvatarBtn");
+
+    const sidebarName = document.getElementById("profileSidebarName");
+    const sidebarUsername = document.getElementById("profileSidebarUsername");
+    const sidebarRole = document.getElementById("profileSidebarRole");
+    const sidebarJoined = document.getElementById("profileSidebarJoined");
+    const adminShortcut = document.getElementById("profileAdminShortcut");
+    const statMyRecipes = document.getElementById("profileStatRecipes");
+    const statMyLikes = document.getElementById("profileStatLikes");
+
+    const fullNameInput = document.getElementById("profileFullName");
+    const usernameInput = document.getElementById("profileUsername");
+    const emailInput = document.getElementById("profileEmail");
+    const cuisineInput = document.getElementById("profileCuisine");
+    const bioInput = document.getElementById("profileBio");
+    const profileForm = document.getElementById("profileUpdateForm");
+    const profileAlert = document.getElementById("profileAlert");
+    const saveProfileBtn = document.getElementById("saveProfileBtn");
+
+    const passwordForm = document.getElementById("passwordChangeForm");
+    const passwordAlert = document.getElementById("passwordAlert");
+    const savePasswordBtn = document.getElementById("savePasswordBtn");
+    const likedGrid = document.getElementById("likedRecipesGrid");
+
+    function renderSidebar() {
+        const displayName = profile.full_name || profile.username || "Home Cook";
+        avatarPreviewWrap.innerHTML = RH.renderAvatarHtml(profile, "profile-avatar-lg");
+        sidebarName.textContent = displayName;
+        sidebarUsername.textContent = profile.username ? `@${profile.username}` : user.email;
+        sidebarJoined.textContent = `Joined ${RH.formatDate(profile.created_at || user.created_at)}`;
+
+        if (profile.role === "admin") {
+            sidebarRole.className = "badge badge-orange";
+            sidebarRole.textContent = "🛡️ Administrator";
+            if (adminShortcut) adminShortcut.classList.remove("hidden");
+        } else {
+            sidebarRole.className = "badge badge-green";
+            sidebarRole.textContent = "Member";
+            if (adminShortcut) adminShortcut.classList.add("hidden");
+        }
+
+        fullNameInput.value = profile.full_name || "";
+        usernameInput.value = profile.username || "";
+        emailInput.value = user.email || "";
+        cuisineInput.value = profile.favorite_cuisine || "";
+        bioInput.value = profile.bio || "";
+    }
+
+    renderSidebar();
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            const panel = document.getElementById(btn.dataset.tab);
+            if (panel) panel.classList.add("active");
+        });
+    });
+
+    // Avatar Upload
+    uploadAvatarBtn.addEventListener("click", () => avatarInput.click());
+    avatarInput.addEventListener("change", async () => {
+        const file = avatarInput.files[0];
+        if (!file) return;
+        RH.setButtonLoading(uploadAvatarBtn, true, "Uploading...");
+        try {
+            const uploaded = await RH.storage.uploadAvatar(user.id, file);
+            if (profile.avatar_path) {
+                await RH.storage.removeFile(
+                    (cfg.STORAGE_BUCKETS && cfg.STORAGE_BUCKETS.AVATARS) || "avatars",
+                    profile.avatar_path
+                );
+            }
+            const { data, error } = await RH.supabase
+                .from("profiles")
+                .update({ avatar_url: uploaded.url, avatar_path: uploaded.path })
+                .eq("id", user.id)
+                .select()
+                .single();
+            if (error) throw error;
+            profile = data;
+            RH.auth.profile = data;
+            renderSidebar();
+            RH.renderNavbarAuth();
+            RH.showToast("Profile photo updated!", "success");
+        } catch (err) {
+            RH.showToast(err.message || "Could not upload avatar.", "error");
+        } finally {
+            avatarInput.value = "";
+            RH.setButtonLoading(uploadAvatarBtn, false);
+        }
+    });
+
+    // Update Profile Details (role is protected server-side by trigger!)
+    profileForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        profileAlert.classList.add("hidden");
+
+        const fullName = fullNameInput.value.trim();
+        const username = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+
+        if (fullName.length < 2) {
+            profileAlert.className = "alert alert-error";
+            profileAlert.textContent = "Full name must be at least 2 characters.";
+            profileAlert.classList.remove("hidden");
+            return;
+        }
+        if (username.length < 3) {
+            profileAlert.className = "alert alert-error";
+            profileAlert.textContent = "Username must be at least 3 characters (letters, numbers, underscore).";
+            profileAlert.classList.remove("hidden");
+            return;
+        }
+
+        RH.setButtonLoading(saveProfileBtn, true, "Saving...");
+        try {
+            const { data, error } = await RH.supabase
+                .from("profiles")
+                .update({
+                    full_name: fullName,
+                    username,
+                    favorite_cuisine: cuisineInput.value.trim(),
+                    bio: bioInput.value.trim(),
+                })
+                .eq("id", user.id)
+                .select()
+                .single();
+
+            if (error) {
+                if (error.code === "23505") {
+                    throw new Error("That username is already taken. Please pick another one.");
+                }
+                throw error;
+            }
+            profile = data;
+            RH.auth.profile = data;
+            renderSidebar();
+            RH.renderNavbarAuth();
+            RH.showToast("Profile saved successfully!", "success");
+        } catch (err) {
+            profileAlert.className = "alert alert-error";
+            profileAlert.textContent = err.message || "Could not update profile.";
+            profileAlert.classList.remove("hidden");
+        } finally {
+            RH.setButtonLoading(saveProfileBtn, false);
+        }
+    });
+
+    // Change Password
+    passwordForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        passwordAlert.classList.add("hidden");
+        const p1 = document.getElementById("newPassword").value;
+        const p2 = document.getElementById("confirmNewPassword").value;
+
+        if (p1.length < 6) {
+            passwordAlert.className = "alert alert-error";
+            passwordAlert.textContent = "New password must be at least 6 characters.";
+            passwordAlert.classList.remove("hidden");
+            return;
+        }
+        if (p1 !== p2) {
+            passwordAlert.className = "alert alert-error";
+            passwordAlert.textContent = "Passwords do not match.";
+            passwordAlert.classList.remove("hidden");
+            return;
+        }
+
+        RH.setButtonLoading(savePasswordBtn, true, "Updating...");
+        try {
+            const { error } = await RH.supabase.auth.updateUser({ password: p1 });
+            if (error) throw error;
+            passwordForm.reset();
+            passwordAlert.className = "alert alert-success";
+            passwordAlert.textContent = "Password updated successfully!";
+            passwordAlert.classList.remove("hidden");
+            RH.showToast("Password changed!", "success");
+        } catch (err) {
+            passwordAlert.className = "alert alert-error";
+            passwordAlert.textContent = err.message || "Could not change password.";
+            passwordAlert.classList.remove("hidden");
+        } finally {
+            RH.setButtonLoading(savePasswordBtn, false);
+        }
+    });
+
+    // Load counts & liked recipes
+    try {
+        const { count: myRecipeCount } = await RH.supabase
+            .from("recipes")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id);
+        statMyRecipes.textContent = String(myRecipeCount ?? 0);
+
+        const { data: likedRows, error: likeErr } = await RH.supabase
+            .from("likes")
+            .select(`
+                recipe_id,
+                recipes (
+                    id, title, description, category, difficulty, prep_time, cook_time,
+                    image_url, status, is_featured, created_at,
+                    profiles ( id, username, full_name, avatar_url ),
+                    likes ( count ),
+                    comments ( count )
+                )
+            `)
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false });
+
+        if (!likeErr && likedRows) {
+            const validRecipes = likedRows.map((row) => row.recipes).filter(Boolean);
+            statMyLikes.textContent = String(validRecipes.length);
+            const likedIds = new Set(validRecipes.map((r) => r.id));
+
+            if (validRecipes.length === 0) {
+                likedGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column:1 / -1;">
+                        <div class="empty-icon">♡</div>
+                        <h3>No Liked Recipes Yet</h3>
+                        <p>Explore the community kitchen and tap the heart on dishes you want to save.</p>
+                        <a href="./explore.html" class="btn btn-primary btn-sm">Explore Recipes</a>
+                    </div>`;
+            } else {
+                likedGrid.innerHTML = validRecipes
+                    .map((r) => RH.recipes.renderCard(r, { likedIds }))
+                    .join("");
+                RH.recipes.bindCardLikeButtons(likedGrid);
+            }
+        }
+    } catch (err) {
+        console.warn("Could not load profile stats:", err);
+    }
+});

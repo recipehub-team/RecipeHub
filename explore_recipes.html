@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search and filter homemade recipes by category, difficulty, cooking time, and popularity.">
+    <title>Explore Recipes | RecipeHub</title>
+    <link rel="stylesheet" href="./Css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="navbar">
+            <a href="./index.html" class="brand">
+                <img src="./images/Logo.png" alt="RecipeHub Logo">
+                <div class="brand-text">
+                    <h2>Recipe<span>Hub</span></h2>
+                    <small>DISCOVER · COOK · SHARE</small>
+                </div>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="./index.html">Home</a>
+                <a href="./explore.html" class="active">Explore Recipes</a>
+                <a href="./create-recipe.html">Share Recipe</a>
+                <a href="./my-recipes.html">My Recipes</a>
+                <div class="mobile-auth-slot" id="mobileAuthSlot"></div>
+            </nav>
+
+            <div class="nav-actions" id="navAuthSlot"></div>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <div class="container page-header-inner">
+            <div>
+                <span class="section-eyebrow">Community Cookbook</span>
+                <h1>Explore Recipes</h1>
+                <p>Search by dish name, browse categories, or filter by difficulty and cooking time.</p>
+            </div>
+            <a href="./create-recipe.html" class="btn btn-accent">+ Share a Recipe</a>
+        </div>
+    </section>
+
+    <main class="section">
+        <div class="container">
+            <div id="exploreSetupNotice"></div>
+
+            <div class="filter-panel">
+                <div class="filter-row">
+                    <input type="search" id="exploreSearch" class="form-control" placeholder="Search recipe title or description...">
+                    <select id="exploreCategory" class="form-control" aria-label="Filter by category">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="exploreDifficulty" class="form-control" aria-label="Filter by difficulty">
+                        <option value="">Any Difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                    <select id="exploreSort" class="form-control" aria-label="Sort recipes">
+                        <option value="newest">Newest First</option>
+                        <option value="popular">Most Liked</option>
+                        <option value="fastest">Fastest to Cook</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                    <button type="button" class="btn btn-outline" id="exploreResetBtn">Reset</button>
+                </div>
+            </div>
+
+            <div class="category-strip" id="exploreCategoryChips" style="margin-bottom:24px;"></div>
+
+            <div class="results-meta">
+                <strong id="exploreCount">Loading recipes...</strong>
+            </div>
+
+            <div class="recipe-grid" id="exploreGrid"></div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Recipe<span>Hub</span></h3>
+                    <p>Good food tastes even better when it is shared.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="./index.html">Home</a></li>
+                        <li><a href="./explore.html">All Recipes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="./create-recipe.html">Create Recipe</a></li>
+                        <li><a href="./my-recipes.html">My Recipes</a></li>
+                        <li><a href="./profile.html">My Profile</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Account</h4>
+                    <ul>
+                        <li><a href="./login.html">Log in</a></li>
+                        <li><a href="./register.html">Register</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">© 2026 RecipeHub. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="./js/config.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/recipes.js"></script>
+    <script src="./js/explore.js"></script>
+</body>
+</html>

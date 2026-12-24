@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create and publish a new recipe with photos, ingredients, and step-by-step instructions.">
+    <title>Share a Recipe | RecipeHub</title>
+    <link rel="stylesheet" href="./Css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="navbar">
+            <a href="./index.html" class="brand">
+                <img src="./images/Logo.png" alt="RecipeHub Logo">
+                <div class="brand-text">
+                    <h2>Recipe<span>Hub</span></h2>
+                    <small>DISCOVER · COOK · SHARE</small>
+                </div>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="./index.html">Home</a>
+                <a href="./explore_recipes.html">Explore Recipes</a>
+                <a href="./create-recipe.html" class="active">Share Recipe</a>
+                <a href="./my_recipe.html">My Recipes</a>
+                <a href="./my_profile.html">My Profile</a>
+                <div class="mobile-auth-slot" id="mobileAuthSlot"></div>
+            </nav>
+
+            <div class="nav-actions" id="navAuthSlot">
+                <a href="./login.html" class="btn btn-outline btn-sm">Log in</a>
+                <a href="./register.html" class="btn btn-primary btn-sm">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <div class="container page-header-inner">
+            <div>
+                <span class="section-eyebrow">Community Kitchen</span>
+                <h1 id="createPageTitle">Create New Recipe</h1>
+                <p id="createPageSubtitle">Share your favorite dish, upload a photo, and help others cook it at home.</p>
+            </div>
+            <a href="./my_recipe.html" class="btn btn-outline">← My Recipes</a>
+        </div>
+    </section>
+
+    <main class="section">
+        <div class="container" id="guardContainer" style="max-width:880px;">
+            <div id="recipeFormAlert" class="alert hidden" role="alert"></div>
+
+            <form id="recipeForm" style="display:grid;gap:24px;">
+                <!-- Basic Info -->
+                <div class="card">
+                    <h2 class="card-title">1. Recipe Details</h2>
+
+                    <div class="form-group">
+                        <label for="recipeTitle" class="form-label">Recipe Title *</label>
+                        <input type="text" id="recipeTitle" class="form-control" maxlength="120" required
+                               placeholder="e.g., Traditional Khmer Fish Amok">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipeDescription" class="form-label">Short Description *</label>
+                        <textarea id="recipeDescription" class="form-control" rows="3" required
+                                  placeholder="Tell the story behind this dish, what it tastes like, and why people will love it..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="recipeCategory" class="form-label">Category *</label>
+                            <select id="recipeCategory" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="recipeDifficulty" class="form-label">Difficulty *</label>
+                            <select id="recipeDifficulty" class="form-control" required>
+                                <option value="Easy">Easy</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="recipePrepTime" class="form-label">Prep Time (min) *</label>
+                            <input type="number" id="recipePrepTime" class="form-control" min="0" max="1440" value="15" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="recipeCookTime" class="form-label">Cook Time (min) *</label>
+                            <input type="number" id="recipeCookTime" class="form-control" min="0" max="2880" value="25" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="recipeServings" class="form-label">Servings *</label>
+                            <input type="number" id="recipeServings" class="form-control" min="1" max="100" value="4" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="card">
+                    <h2 class="card-title">2. Recipe Photo</h2>
+
+                    <div class="upload-dropzone" id="imageDropzone">
+                        <div style="font-size:32px;margin-bottom:8px;">📷</div>
+                        <strong id="dropzoneText" style="display:block;font-size:13px;color:var(--dark-green);">Click to upload or drag &amp; drop a food photo</strong>
+                        <small style="color:var(--text-soft);font-size:11px;">JPEG, PNG, WebP, or GIF · Max 5 MB (stored in Supabase Storage)</small>
+                        <input type="file" id="recipeImageFile" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
+                        <img id="imagePreview" class="upload-preview hidden" alt="Recipe preview">
+                    </div>
+
+                    <div class="form-group" style="margin-top:16px;margin-bottom:0;">
+                        <label for="recipeImageUrl" class="form-label">Or paste an image URL (optional)</label>
+                        <input type="url" id="recipeImageUrl" class="form-control" placeholder="https://example.com/your-dish.jpg">
+                        <span class="form-hint">If you upload a file above, the uploaded photo will be used.</span>
+                    </div>
+                </div>
+
+                <!-- Ingredients -->
+                <div class="card">
+                    <h2 class="card-title">3. Ingredients</h2>
+                    <div class="dynamic-list" id="ingredientsBuilder"></div>
+                    <button type="button" class="btn btn-soft btn-sm" id="addIngredientBtn">+ Add Ingredient</button>
+                </div>
+
+                <!-- Steps -->
+                <div class="card">
+                    <h2 class="card-title">4. Cooking Instructions</h2>
+                    <div class="dynamic-list" id="stepsBuilder"></div>
+                    <button type="button" class="btn btn-soft btn-sm" id="addStepBtn">+ Add Step</button>
+                </div>
+
+                <!-- Publish Controls -->
+                <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+                    <div style="min-width:220px;">
+                        <label for="recipeStatus" class="form-label" style="margin-bottom:4px;">Visibility</label>
+                        <select id="recipeStatus" class="form-control">
+                            <option value="published">Published (visible to everyone)</option>
+                            <option value="draft">Save as Draft (only visible to you)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <a href="./my-recipes.html" class="btn btn-outline">Cancel</a>
+                        <button type="submit" id="saveRecipeBtn" class="btn btn-primary btn-lg">Publish Recipe</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="./index.html">Home</a></li>
+                        <li><a href="./explore_recipes.html">Explore Recipes</a></li>
+                        <li><a href="./create-recipe.html">Share Recipe</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>My RecipeHub</h4>
+                    <ul>
+                        <li><a href="./my_recipe.html">My Recipes</a></li>
+                        <li><a href="./my_profile.html">My Profile</a></li>
+                        <li><a href="./recipes.ditail.html">Recipe Details</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Account</h4>
+                    <ul>
+                        <li><a href="./login.html">Log in</a></li>
+                        <li><a href="./register.html">Register</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">© 2026 RecipeHub. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="./js/home.js"></script>
+    <script src="./js/profile.js"></script>
+    <script src="./js/my-recipes.js"></script>
+    <script src="./js/create-recipe.js"></script>
+    <script src="./js/explore.js"></script>
+    <script src="./js/recipe-detail.js"></script>
+</body>
+</html>
