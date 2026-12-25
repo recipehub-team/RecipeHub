@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div class="empty-icon">🍽️</div>
                 <h3>Recipe Not Specified</h3>
                 <p>Choose a recipe from our collection to view its ingredients and cooking steps.</p>
-                <a href="./explore.html" class="btn btn-primary">Explore Recipes</a>
+                <a href="./explore_recipes.html" class="btn btn-primary">Explore Recipes</a>
             </div>`;
         return;
     }
@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <div class="empty-icon">😕</div>
                         <h3>Recipe Not Found</h3>
                         <p>This recipe may have been removed or is not publicly available.</p>
-                        <a href="./explore.html" class="btn btn-primary">Browse All Recipes</a>
+                        <a href="./explore_recipes.html" class="btn btn-primary">Browse All Recipes</a>
                     </div>`;
                 return;
             }
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <div class="empty-icon">⚠️</div>
                     <h3>Could Not Load Recipe</h3>
                     <p>${RH.escapeHtml(err.message || "Unexpected error.")}</p>
-                    <a href="./explore.html" class="btn btn-outline">Back to Explore</a>
+                    <a href="./explore_recipes.html" class="btn btn-outline">Back to Explore</a>
                 </div>`;
         }
     }
@@ -111,9 +111,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             <nav class="breadcrumb" aria-label="Breadcrumb">
                 <a href="./index.html">Home</a>
                 <span>›</span>
-                <a href="./explore.html">Explore</a>
+                <a href="./explore_recipes.html">Explore</a>
                 <span>›</span>
-                <a href="./explore.html?category=${encodeURIComponent(recipe.category)}">${RH.escapeHtml(recipe.category)}</a>
+                <a href="./explore_recipes.html?category=${encodeURIComponent(recipe.category)}">${RH.escapeHtml(recipe.category)}</a>
                 <span>›</span>
                 <span>${RH.escapeHtml(recipe.title)}</span>
             </nav>
@@ -292,7 +292,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     setTimeout(() => {
                         window.location.href = RH.auth.isAdmin() && RH.auth.user.id !== recipe.user_id
                             ? "./admin/recipes.html"
-                            : "./my-recipes.html";
+                            : "./my_recipe.html";
                     }, 600);
                 } catch (err) {
                     RH.showToast(err.message || "Could not delete recipe.", "error");

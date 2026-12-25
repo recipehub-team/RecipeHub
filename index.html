@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Discover, cook, and share delicious homemade recipes with the RecipeHub community.">
+    <meta name="description"
+        content="Discover, cook, and share delicious homemade recipes with the RecipeHub community.">
     <title>RecipeHub | Share &amp; Discover Recipes</title>
     <link rel="stylesheet" href="./Css/style.css">
 </head>
+
 <body>
     <!-- NAVIGATION -->
     <header class="header">
@@ -19,34 +22,32 @@
                 </div>
             </a>
 
-            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks">
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu"
+                aria-expanded="false" aria-controls="navLinks">
                 <span class="menu-toggle-bar" aria-hidden="true"></span>
                 <span class="menu-toggle-bar" aria-hidden="true"></span>
                 <span class="menu-toggle-bar" aria-hidden="true"></span>
             </button>
 
             <nav class="nav-links" id="navLinks">
-                <a href="./index.html" class="active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-9Z"></path>
-                        <path d="M9 21v-6h6v6"></path>
+                <a href="./index.html" class="active">Home</a>
+                <a href="./explore_recipes.html">Explore</a>
+                <a href="./create-recipe.html">Share Recipe</a>
+                <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle" type="button"
+                    aria-label="Enable dark mode" aria-pressed="false">
+                    <svg class="theme-toggle-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
                     </svg>
-                    <span>Home</span>
-                </a>
-                <a href="./explore_recipes.html">
-                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <path d="m20 20-4-4"></path>
+                    <svg class="theme-toggle-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42">
+                        </path>
                     </svg>
-                    <span>Explore</span>
-                </a>
-                <a href="./recipes.ditail.html">
-                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M6 3h12a2 2 0 0 1 2 2v16H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"></path>
-                        <path d="M6 21a3 3 0 0 1 0-6h14M9 7h7M9 11h7"></path>
-                    </svg>
-                    <span>Recipe Detail</span>
-                </a>
+                    <span class="sr-only" id="themeToggleLabel">Dark mode</span>
+                </button>
                 <div class="mobile-auth-slot" id="mobileAuthSlot"></div>
             </nav>
 
@@ -132,7 +133,8 @@
                     <a href="./explore_recipes.html?category=Seafood" class="category-chip">Seafood</a>
                     <a href="./explore_recipes.html?category=Quick%20Meals" class="category-chip">Quick Meals</a>
                     <a href="./explore_recipes.html?category=Desserts" class="category-chip">Desserts</a>
-                    <a href="./explore_recipes.html?category=Soups%20%26%20Curries" class="category-chip">Soups &amp; Curries</a>
+                    <a href="./explore_recipes.html?category=Soups%20%26%20Curries" class="category-chip">Soups &amp;
+                        Curries</a>
                 </div>
             </div>
         </section>
@@ -157,7 +159,8 @@
                         </div>
                         <div class="recipe-card-body">
                             <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Cambodian Fish Amok</a></h3>
-                            <p class="recipe-card-desc">Silky coconut fish curry infused with lemongrass, kaffir lime, and khmer kroeung paste, steamed gently in banana leaves.</p>
+                            <p class="recipe-card-desc">Silky coconut fish curry infused with lemongrass, kaffir lime,
+                                and khmer kroeung paste, steamed gently in banana leaves.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 40 mins</span>
                                 <span>• Medium</span>
@@ -175,13 +178,15 @@
 
                     <article class="recipe-card">
                         <div class="recipe-card-media">
-                            <img src="./images/dish-lok-lak.jpg" alt="Cambodian Beef Lok Lak with lime pepper dipping sauce">
+                            <img src="./images/dish-lok-lak.jpg"
+                                alt="Cambodian Beef Lok Lak with lime pepper dipping sauce">
                             <span class="recipe-card-badge">Khmer</span>
                             <span class="recipe-card-featured">★ Popular</span>
                         </div>
                         <div class="recipe-card-body">
                             <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Beef Lok Lak</a></h3>
-                            <p class="recipe-card-desc">Tender caramelized beef cubes served over crisp lettuce, tomatoes, and onions with tangy Kampot pepper lime sauce.</p>
+                            <p class="recipe-card-desc">Tender caramelized beef cubes served over crisp lettuce,
+                                tomatoes, and onions with tangy Kampot pepper lime sauce.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 25 mins</span>
                                 <span>• Easy</span>
@@ -199,13 +204,16 @@
 
                     <article class="recipe-card">
                         <div class="recipe-card-media">
-                            <img src="./images/dish-carbonara.jpg" alt="Classic Italian Spaghetti Carbonara with Parmesan">
+                            <img src="./images/dish-carbonara.jpg"
+                                alt="Classic Italian Spaghetti Carbonara with Parmesan">
                             <span class="recipe-card-badge">Italian</span>
                             <span class="recipe-card-featured">★ Popular</span>
                         </div>
                         <div class="recipe-card-body">
-                            <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Classic Spaghetti Carbonara</a></h3>
-                            <p class="recipe-card-desc">Creamy Roman pasta tossed with crispy pancetta, egg yolks, aged Parmesan cheese, and freshly cracked black pepper.</p>
+                            <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Classic Spaghetti
+                                    Carbonara</a></h3>
+                            <p class="recipe-card-desc">Creamy Roman pasta tossed with crispy pancetta, egg yolks, aged
+                                Parmesan cheese, and freshly cracked black pepper.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 20 mins</span>
                                 <span>• Easy</span>
@@ -242,8 +250,10 @@
                             <span class="recipe-card-badge">Thai</span>
                         </div>
                         <div class="recipe-card-body">
-                            <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Thai Green Curry Chicken</a></h3>
-                            <p class="recipe-card-desc">Fragrant emerald coconut curry simmered with tender chicken, crisp bell peppers, bamboo shoots, and fresh sweet basil.</p>
+                            <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Thai Green Curry Chicken</a>
+                            </h3>
+                            <p class="recipe-card-desc">Fragrant emerald coconut curry simmered with tender chicken,
+                                crisp bell peppers, bamboo shoots, and fresh sweet basil.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 30 mins</span>
                                 <span>• Medium</span>
@@ -266,7 +276,8 @@
                         </div>
                         <div class="recipe-card-body">
                             <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Garlic Butter Salmon</a></h3>
-                            <p class="recipe-card-desc">Crispy golden pan-seared salmon fillet basted in herb garlic butter and served with roasted asparagus and lemon.</p>
+                            <p class="recipe-card-desc">Crispy golden pan-seared salmon fillet basted in herb garlic
+                                butter and served with roasted asparagus and lemon.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 18 mins</span>
                                 <span>• Easy</span>
@@ -284,12 +295,14 @@
 
                     <article class="recipe-card">
                         <div class="recipe-card-media">
-                            <img src="./images/dish-mango-sticky-rice.jpg" alt="Thai Mango Sticky Rice dessert with coconut drizzle">
+                            <img src="./images/dish-mango-sticky-rice.jpg"
+                                alt="Thai Mango Sticky Rice dessert with coconut drizzle">
                             <span class="recipe-card-badge">Desserts</span>
                         </div>
                         <div class="recipe-card-body">
                             <h3 class="recipe-card-title"><a href="./recipes.ditail.html">Mango Sticky Rice</a></h3>
-                            <p class="recipe-card-desc">Sweet ripe golden mango paired with warm coconut glutinous rice, creamy drizzle, and toasted white sesame seeds.</p>
+                            <p class="recipe-card-desc">Sweet ripe golden mango paired with warm coconut glutinous rice,
+                                creamy drizzle, and toasted white sesame seeds.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 35 mins</span>
                                 <span>• Easy</span>
@@ -314,7 +327,8 @@
                 <div class="cta-banner">
                     <div>
                         <h2>Have a signature dish to share?</h2>
-                        <p>Create your free account, upload mouth-watering photos, and share your step-by-step recipe with food lovers around the world.</p>
+                        <p>Create your free account, upload mouth-watering photos, and share your step-by-step recipe
+                            with food lovers around the world.</p>
                     </div>
                     <a href="./create-recipe.html" class="btn btn-accent btn-lg">+ Share Your Recipe</a>
                 </div>
@@ -328,23 +342,24 @@
             <div class="footer-grid">
                 <div class="footer-brand">
                     <h3>Recipe<span>Hub</span></h3>
-                    <p>Good food tastes even better when it is shared. Built with HTML, CSS, JavaScript, and Supabase.</p>
+                    <p>Good food tastes even better when it is shared. Built with HTML, CSS, JavaScript, and Supabase.
+                    </p>
                 </div>
                 <div class="footer-col">
                     <h4>Explore</h4>
                     <ul>
                         <li><a href="./index.html">Home</a></li>
-                        <li><a href="./explore.html">All Recipes</a></li>
-                        <li><a href="./explore.html?sort=popular">Popular Dishes</a></li>
-                        <li><a href="./explore.html?sort=fastest">Quick Meals</a></li>
+                        <li><a href="./explore_recipes.html">All Recipes</a></li>
+                        <li><a href="./explore_recipes.html?sort=popular">Popular Dishes</a></li>
+                        <li><a href="./explore_recipes.html?sort=fastest">Quick Meals</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h4>Community</h4>
                     <ul>
                         <li><a href="./create-recipe.html">Create Recipe</a></li>
-                        <li><a href="./my-recipes.html">My Recipes</a></li>
-                        <li><a href="./profile.html">My Profile</a></li>
+                        <li><a href="./my_recipe.html">My Recipes</a></li>
+                        <li><a href="./my_profile.html">My Profile</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -367,5 +382,7 @@
     <script src="./js/auth.js"></script>
     <script src="./js/recipes.js"></script>
     <script src="./js/home.js"></script>
+    <script src="./js/theme.js"></script>
 </body>
+
 </html>

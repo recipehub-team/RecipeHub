@@ -56,17 +56,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             e.preventDefault();
             const q = searchInput.value.trim();
             window.location.href = q
-                ? `./explore.html?q=${encodeURIComponent(q)}`
-                : "./explore.html";
+                ? `./explore_recipes.html?q=${encodeURIComponent(q)}`
+                : "./explore_recipes.html";
         });
     }
 
-    // Render category chips linking to explore.html
+    // Render category chips linking to the explore page
     const catContainer = document.getElementById("homeCategories");
     if (catContainer && Array.isArray(cfg.CATEGORIES)) {
         catContainer.innerHTML = cfg.CATEGORIES.map(
             (cat) => `
-            <a href="./explore.html?category=${encodeURIComponent(cat)}" class="category-chip">
+            <a href="./explore_recipes.html?category=${encodeURIComponent(cat)}" class="category-chip">
                 ${RH.escapeHtml(cat)}
             </a>`
         ).join("");

@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             RH.renderGuardError(
                 "Recipe Not Found",
                 "We could not load this recipe for editing.",
-                "./my-recipes.html",
+                "./my_recipe.html",
                 "Go to My Recipes"
             );
             return;
@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             RH.renderGuardError(
                 "Permission Denied",
                 "You can only edit your own recipes.",
-                "./my-recipes.html",
+                "./my_recipe.html",
                 "Go to My Recipes"
             );
             return;

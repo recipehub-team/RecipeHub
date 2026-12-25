@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <div class="empty-icon">♡</div>
                         <h3>No Liked Recipes Yet</h3>
                         <p>Explore the community kitchen and tap the heart on dishes you want to save.</p>
-                        <a href="./explore.html" class="btn btn-primary btn-sm">Explore Recipes</a>
+                        <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Explore Recipes</a>
                     </div>`;
             } else {
                 likedGrid.innerHTML = validRecipes
