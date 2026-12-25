@@ -2659,6 +2659,75 @@ textarea.form-control {
     margin-bottom: 0;
 }
 
+/* Green + Orange Back Icon Button (Recipe Detail Page) */
+.detail-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px 6px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--green);
+    color: #ffffff;
+    border: 2px solid var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: var(--shadow-xs);
+    transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.detail-back-btn .back-icon-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background var(--transition), transform var(--transition);
+}
+
+.detail-back-btn .back-icon-circle svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+}
+
+.detail-back-btn:hover {
+    background: var(--accent);
+    border-color: var(--dark-green);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(217, 107, 39, 0.28);
+}
+
+.detail-back-btn:hover .back-icon-circle {
+    background: var(--dark-green);
+    transform: translateX(-2px);
+}
+
+.detail-back-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+body.dark-mode .detail-back-btn {
+    color: #0b130e;
+}
+
+body.dark-mode .detail-back-btn .back-icon-circle {
+    color: #ffffff;
+}
+
+body.dark-mode .detail-back-btn:hover {
+    color: #ffffff;
+}
+
+body.dark-mode .detail-back-btn:hover .back-icon-circle {
+    background: #14532f;
+}
+
 .detail-badges {
     display: flex;
     gap: 8px;

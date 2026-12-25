@@ -114,7 +114,15 @@
                     <span>›</span>
                     <span aria-current="page">${escapeHtml(recipe.title)}</span>
                 </nav>
-                <a href="./index.html" class="btn btn-outline btn-sm">← Back to Recipes</a>
+                <a href="./index.html" class="detail-back-btn" aria-label="Back to Recipes">
+                    <span class="back-icon-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5"></path>
+                            <path d="m12 19-7-7 7-7"></path>
+                        </svg>
+                    </span>
+                    <span>Back</span>
+                </a>
             </div>
 
             <section class="detail-hero">
@@ -497,7 +505,15 @@
                 <div class="empty-icon">🍽️</div>
                 <h3>Recipe Not Found</h3>
                 <p>We couldn't find a recipe matching "${escapeHtml(requestedId)}". Pick one of our featured dishes below to view full ingredients and steps.</p>
-                <a href="./index.html" class="btn btn-primary">Back to Home</a>
+                <a href="./index.html" class="detail-back-btn" aria-label="Back to Home">
+                    <span class="back-icon-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 12H5"></path>
+                            <path d="m12 19-7-7 7-7"></path>
+                        </svg>
+                    </span>
+                    <span>Back to Home</span>
+                </a>
             </div>
             <div class="recipe-grid">
                 ${LOCAL_RECIPES.slice(0, 3)
@@ -609,7 +625,15 @@
                         <span>›</span>
                         <span>${RH.escapeHtml(recipe.title)}</span>
                     </nav>
-                    <a href="./explore_recipes.html" class="btn btn-outline btn-sm">← Back to Recipes</a>
+                    <a href="./explore_recipes.html" class="detail-back-btn" aria-label="Back to Recipes">
+                        <span class="back-icon-circle" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 12H5"></path>
+                                <path d="m12 19-7-7 7-7"></path>
+                            </svg>
+                        </span>
+                        <span>Back</span>
+                    </a>
                 </div>
 
                 <section class="detail-hero">
