@@ -180,3 +180,76 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (latestGrid) latestGrid.innerHTML = "";
     }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("click", async (event) => {
+        const btn = event.target.closest(".card-action-pill");
+        if (!btn) return;
+
+        const actions = btn.closest(".recipe-card-actions");
+        const card = btn.closest(".recipe-card");
+
+        if (btn.classList.contains("card-like-pill")) {
+            const countEl = btn.querySelector(".card-action-count");
+            const isActive = btn.classList.toggle("active");
+            btn.setAttribute("aria-pressed", String(isActive));
+
+            if (countEl) {
+                const current = parseInt(countEl.textContent, 10) || 0;
+                countEl.textContent = String(Math.max(0, current + (isActive ? 1 : -1)));
+            }
+
+            if (isActive && actions) {
+                const dislikeBtn = actions.querySelector(".card-dislike-pill");
+                if (dislikeBtn) {
+                    dislikeBtn.classList.remove("active");
+                    dislikeBtn.setAttribute("aria-pressed", "false");
+                }
+            }
+            return;
+        }
+
+        if (btn.classList.contains("card-dislike-pill")) {
+            const isActive = btn.classList.toggle("active");
+            btn.setAttribute("aria-pressed", String(isActive));
+
+            if (isActive && actions) {
+                const likeBtn = actions.querySelector(".card-like-pill");
+                if (likeBtn && likeBtn.classList.contains("active")) {
+                    likeBtn.classList.remove("active");
+                    likeBtn.setAttribute("aria-pressed", "false");
+                    const countEl = likeBtn.querySelector(".card-action-count");
+                    if (countEl) {
+                        const current = parseInt(countEl.textContent, 10) || 0;
+                        countEl.textContent = String(Math.max(0, current - 1));
+                    }
+                }
+            }
+            return;
+        }
+
+        if (btn.classList.contains("card-share-pill")) {
+            const titleLink = card ? card.querySelector(".recipe-card-title a") : null;
+            const title = titleLink ? titleLink.textContent.trim() : "RecipeHub Recipe";
+            const url = titleLink ? titleLink.href : window.location.href;
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title, url });
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(url);
+                }
+                btn.classList.add("copied");
+                btn.setAttribute("title", "Link copied!");
+                setTimeout(() => {
+                    btn.classList.remove("copied");
+                    btn.setAttribute("title", "Share");
+                }, 1500);
+            } catch (err) {
+                if (err && err.name !== "AbortError") {
+                    console.warn("Could not share recipe:", err);
+                }
+            }
+        }
+    });
+});
