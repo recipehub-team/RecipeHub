@@ -5,16 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Search and filter homemade recipes by category, difficulty, cooking time, and popularity.">
-    <title>Explore Recipes | RecipeHub</title>
+        content="Search and filter homemade recipes by category, difficulty, cooking time, and popularity on Chom-En.">
+    <title>Explore Recipes | Chom-En</title>
     <link rel="stylesheet" href="./Css/style.css">
 </head>
 
 <body>
+    <!-- NAVIGATION -->
     <header class="header">
         <div class="navbar">
             <a href="./index.html" class="brand">
-                <img src="./images/Logo.png" alt="RecipeHub Logo">
+                <img src="./images/Logo.png" alt="Chom-En Logo">
                 <div class="brand-text">
                     <h2>Chom<span>-En</span></h2>
                     <small>DISCOVER · COOK · SHARE</small>
@@ -30,16 +31,36 @@
 
             <nav class="nav-links" id="navLinks">
                 <a href="./index.html">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10.5V20h13v-9.5"></path><path d="M9.5 20v-6h5v6"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11.5 12 4l9 7.5"></path>
+                        <path d="M5.5 10.5V20h13v-9.5"></path>
+                        <path d="M9.5 20v-6h5v6"></path>
+                    </svg>
                     <span>Home</span>
                 </a>
                 <a href="./explore_recipes.html" class="active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m16 16 4.5 4.5"></path>
+                    </svg>
                     <span>Explore</span>
                 </a>
                 <a href="./create-recipe.html">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg>
                     <span>Share Recipe</span>
+                </a>
+                <a href="./recipes.ditail.html">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 3h10v18H7z"></path>
+                        <path d="M10 7h4M10 11h4M10 15h4"></path>
+                    </svg>
+                    <span>Recipe Details</span>
                 </a>
                 <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle" type="button"
                     aria-label="Enable dark mode" aria-pressed="false">
@@ -61,7 +82,11 @@
 
             <div class="nav-actions" id="navAuthSlot">
                 <a href="./login.html" class="btn btn-outline btn-sm">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path>
+                    </svg>
                     <span>Log in</span>
                 </a>
                 <a href="./register.html" class="btn btn-primary btn-sm">Register</a>
@@ -74,7 +99,7 @@
             <div>
                 <span class="section-eyebrow">Community Cookbook</span>
                 <h1>Explore Recipes</h1>
-                <p>Search by dish name, browse categories, or filter by difficulty and cooking time.</p>
+                <p>Search by dish name, ingredient, or flavor — then click any card to view clear cooking instructions.</p>
             </div>
             <a href="./create-recipe.html" class="btn btn-accent">+ Share a Recipe</a>
         </div>
@@ -87,7 +112,7 @@
             <div class="filter-panel">
                 <div class="filter-row">
                     <input type="search" id="exploreSearch" class="form-control"
-                        placeholder="Search recipe title or description...">
+                        placeholder="Search dish, ingredient, tag, or cook..." aria-label="Search recipes">
                     <select id="exploreCategory" class="form-control" aria-label="Filter by category">
                         <option value="">All Categories</option>
                     </select>
@@ -111,12 +136,14 @@
 
             <div class="results-meta">
                 <strong id="exploreCount">Loading recipes...</strong>
+                <span id="exploreActiveFilters"></span>
             </div>
 
             <div class="recipe-grid" id="exploreGrid"></div>
         </div>
     </main>
 
+    <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
@@ -129,6 +156,8 @@
                     <ul>
                         <li><a href="./index.html">Home</a></li>
                         <li><a href="./explore_recipes.html">All Recipes</a></li>
+                        <li><a href="./explore_recipes.html?sort=popular">Popular Dishes</a></li>
+                        <li><a href="./explore_recipes.html?sort=fastest">Quick Meals</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -151,12 +180,10 @@
         </div>
     </footer>
 
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
     <script src="./js/theme.js"></script>
-    <script src="./js/config.js"></script>
-    <script src="./js/utils.js"></script>
-    <script src="./js/supabase-client.js"></script>
-    <script src="./js/auth.js"></script>
-    <script src="./js/recipes.js"></script>
+    <script src="./js/recipes-data.js"></script>
     <script src="./js/explore.js"></script>
 </body>
 
