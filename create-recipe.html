@@ -5,18 +5,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Create and publish a new recipe with photos, ingredients, and step-by-step instructions.">
-    <title>Share a Recipe | RecipeHub</title>
+        content="Create and publish a new recipe with clear details matching the Chom-En recipe detail page: photo, nutrition, scalable ingredients, titled steps, tips, and serving guide.">
+    <title>Share a Recipe | Chom-En</title>
     <link rel="stylesheet" href="./Css/style.css">
 </head>
 
 <body>
+    <!-- NAVIGATION -->
     <header class="header">
         <div class="navbar">
             <a href="./index.html" class="brand">
-                <img src="./images/Logo.png" alt="RecipeHub Logo">
+                <img src="./images/Logo.png" alt="Chom-En Logo">
                 <div class="brand-text">
-                    <h2>Recipe<span>Hub</span></h2>
+                    <h2>Chom<span>-En</span></h2>
                     <small>DISCOVER · COOK · SHARE</small>
                 </div>
             </a>
@@ -30,16 +31,36 @@
 
             <nav class="nav-links" id="navLinks">
                 <a href="./index.html">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10.5V20h13v-9.5"></path><path d="M9.5 20v-6h5v6"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11.5 12 4l9 7.5"></path>
+                        <path d="M5.5 10.5V20h13v-9.5"></path>
+                        <path d="M9.5 20v-6h5v6"></path>
+                    </svg>
                     <span>Home</span>
                 </a>
                 <a href="./explore_recipes.html">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m16 16 4.5 4.5"></path>
+                    </svg>
                     <span>Explore</span>
                 </a>
                 <a href="./create-recipe.html" class="active">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg>
                     <span>Share Recipe</span>
+                </a>
+                <a href="./recipes.ditail.html">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 3h10v18H7z"></path>
+                        <path d="M10 7h4M10 11h4M10 15h4"></path>
+                    </svg>
+                    <span>Recipe Details</span>
                 </a>
                 <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle" type="button"
                     aria-label="Enable dark mode" aria-pressed="false">
@@ -61,7 +82,11 @@
 
             <div class="nav-actions" id="navAuthSlot">
                 <a href="./login.html" class="btn btn-outline btn-sm">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path>
+                    </svg>
                     <span>Log in</span>
                 </a>
                 <a href="./register.html" class="btn btn-primary btn-sm">Register</a>
@@ -74,141 +99,324 @@
             <div>
                 <span class="section-eyebrow">Community Kitchen</span>
                 <h1 id="createPageTitle">Create New Recipe</h1>
-                <p id="createPageSubtitle">Share your favorite dish, upload a photo, and help others cook it at home.
-                </p>
+                <p id="createPageSubtitle">Fill in each clear section below — your recipe will appear with the exact
+                    full layout on the Recipe Details page.</p>
             </div>
-            <a href="./my_recipe.html" class="btn btn-outline">← My Recipes</a>
+            <a href="./recipes.ditail.html" class="btn btn-outline">← View Sample Detail Page</a>
         </div>
     </section>
 
     <main class="section">
-        <div class="container" id="guardContainer" style="max-width:880px;">
+        <div class="container" id="guardContainer">
+            <div class="detail-topbar">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a href="./index.html">Home</a>
+                    <span>›</span>
+                    <a href="./explore_recipes.html">Explore</a>
+                    <span>›</span>
+                    <span aria-current="page" id="createBreadcrumbCurrent">Share Recipe</span>
+                </nav>
+                <a href="./index.html" class="btn btn-outline btn-sm">← Back to Home</a>
+            </div>
+
             <div id="recipeFormAlert" class="alert hidden" role="alert"></div>
 
-            <form id="recipeForm" style="display:grid;gap:24px;">
-                <!-- Basic Info -->
-                <div class="card">
-                    <h2 class="card-title">1. Recipe Details</h2>
-
-                    <div class="form-group">
-                        <label for="recipeTitle" class="form-label">Recipe Title *</label>
-                        <input type="text" id="recipeTitle" class="form-control" maxlength="120" required
-                            placeholder="e.g., Traditional Khmer Fish Amok">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="recipeDescription" class="form-label">Short Description *</label>
-                        <textarea id="recipeDescription" class="form-control" rows="3" required
-                            placeholder="Tell the story behind this dish, what it tastes like, and why people will love it..."></textarea>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="recipeCategory" class="form-label">Category *</label>
-                            <select id="recipeCategory" class="form-control" required></select>
+            <div class="create-layout">
+                <form id="recipeForm" class="create-form-stack" novalidate>
+                    <!-- 1. BASIC INFO -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">1. Recipe Basics</h2>
+                            <small>Shown in the hero section</small>
                         </div>
+
                         <div class="form-group">
-                            <label for="recipeDifficulty" class="form-label">Difficulty *</label>
-                            <select id="recipeDifficulty" class="form-control" required>
-                                <option value="Easy">Easy</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Hard">Hard</option>
+                            <label for="recipeTitle" class="form-label">Recipe Title *</label>
+                            <input type="text" id="recipeTitle" class="form-control" maxlength="120" required
+                                placeholder="e.g., Traditional Khmer Fish Amok">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipeDescription" class="form-label">Short Description *</label>
+                            <textarea id="recipeDescription" class="form-control" rows="3" maxlength="500" required
+                                placeholder="Describe the flavor, texture, and story behind this dish so cooks know what to expect..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recipeCategory" class="form-label">Category *</label>
+                                <select id="recipeCategory" class="form-control" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="recipeDifficulty" class="form-label">Difficulty *</label>
+                                <select id="recipeDifficulty" class="form-control" required>
+                                    <option value="Easy">Easy</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Hard">Hard</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="recipePrepTime" class="form-label">⏱ Prep Time (min) *</label>
+                                <input type="number" id="recipePrepTime" class="form-control" min="0" max="1440"
+                                    value="15" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="recipeCookTime" class="form-label">🔥 Cook Time (min) *</label>
+                                <input type="number" id="recipeCookTime" class="form-control" min="0" max="2880"
+                                    value="25" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="recipeServings" class="form-label">🍽 Servings *</label>
+                                <input type="number" id="recipeServings" class="form-control" min="1" max="24" value="4"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="create-time-preview" id="totalTimePreview">
+                            🕒 Total Time: 40 mins · 4 servings
+                        </div>
+
+                        <div class="form-group" style="margin-top:18px;margin-bottom:0;">
+                            <span class="form-label">Dietary &amp; Style Tags (optional)</span>
+                            <div class="tag-selector" id="recipeTagSelector"></div>
+                            <span class="form-hint">Select tags that help customers quickly scan your dish.</span>
+                        </div>
+                    </section>
+
+                    <!-- 2. RECIPE PHOTO -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">2. Recipe Photo</h2>
+                            <small>Upload, paste URL, or pick a sample</small>
+                        </div>
+
+                        <div class="upload-dropzone" id="imageDropzone">
+                            <div style="font-size:32px;margin-bottom:8px;">📷</div>
+                            <strong id="dropzoneText" style="display:block;font-size:13px;color:var(--dark-green);">Click
+                                to upload or drag &amp; drop a food photo</strong>
+                            <small style="color:var(--text-soft);font-size:11px;">JPEG, PNG, WebP, or GIF · Max 5 MB</small>
+                            <input type="file" id="recipeImageFile" accept="image/jpeg,image/png,image/webp,image/gif"
+                                class="hidden">
+                            <img id="imagePreview" class="upload-preview hidden" alt="Recipe preview">
+                        </div>
+
+                        <div class="form-group" style="margin-top:16px;">
+                            <label for="recipeImageUrl" class="form-label">Or paste an image URL (optional)</label>
+                            <input type="url" id="recipeImageUrl" class="form-control"
+                                placeholder="https://example.com/your-dish.jpg">
+                            <span class="form-hint">If you upload a photo above, it will be used instead of the URL.</span>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <span class="form-label">Quick-pick a sample dish photo</span>
+                            <div class="sample-photo-grid" id="samplePhotoGrid"></div>
+                        </div>
+                    </section>
+
+                    <!-- 3. AUTHOR CARD -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">3. Author Card Details</h2>
+                            <small>Shown below the prep &amp; cook summary</small>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="authorName" class="form-label">Your Name / Cook Name</label>
+                                <input type="text" id="authorName" class="form-control" maxlength="60"
+                                    placeholder="e.g., Sokha Chan">
+                            </div>
+                            <div class="form-group">
+                                <label for="authorCuisine" class="form-label">Cuisine Specialty</label>
+                                <input type="text" id="authorCuisine" class="form-control" maxlength="60"
+                                    placeholder="e.g., Khmer Home Cooking">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="authorNote" class="form-label">Short Cook's Note (optional)</label>
+                            <input type="text" id="authorNote" class="form-control" maxlength="180"
+                                placeholder="e.g., Steaming gently keeps the coconut custard feather-light.">
+                        </div>
+                    </section>
+
+                    <!-- 4. NUTRITION SNAPSHOT -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">4. Nutrition Snapshot</h2>
+                            <small>Estimated per serving (optional)</small>
+                        </div>
+
+                        <div class="form-row-4">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="nutCalories" class="form-label">Calories</label>
+                                <input type="text" id="nutCalories" class="form-control" maxlength="20"
+                                    placeholder="e.g., 340 kcal">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="nutProtein" class="form-label">Protein</label>
+                                <input type="text" id="nutProtein" class="form-control" maxlength="20"
+                                    placeholder="e.g., 28 g">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="nutCarbs" class="form-label">Carbohydrates</label>
+                                <input type="text" id="nutCarbs" class="form-control" maxlength="20"
+                                    placeholder="e.g., 11 g">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="nutFat" class="form-label">Fat</label>
+                                <input type="text" id="nutFat" class="form-control" maxlength="20"
+                                    placeholder="e.g., 21 g">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. INGREDIENTS -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">5. Ingredients (<span id="ingredientCountLabel">0</span>)</h2>
+                            <small>Supports live serving scaling on the detail page</small>
+                        </div>
+
+                        <div class="dynamic-list" id="ingredientsBuilder"></div>
+                        <button type="button" class="btn btn-soft btn-sm" id="addIngredientBtn">+ Add Ingredient</button>
+                    </section>
+
+                    <!-- 6. STEP-BY-STEP INSTRUCTIONS -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">6. Step-by-Step Instructions (<span id="stepCountLabel">0</span>)</h2>
+                            <small>Add clear step titles &amp; timing chips</small>
+                        </div>
+
+                        <div class="dynamic-list" id="stepsBuilder"></div>
+                        <button type="button" class="btn btn-soft btn-sm" id="addStepBtn">+ Add Step</button>
+                    </section>
+
+                    <!-- 7. CHEF'S TIPS & SERVING GUIDE -->
+                    <section class="card">
+                        <div class="create-card-head">
+                            <h2 class="card-title">7. Chef's Tips &amp; Serving Guide</h2>
+                            <small>Matches the tips card on the detail page</small>
+                        </div>
+
+                        <div class="form-group">
+                            <span class="form-label">Helpful Cooking Tips (optional)</span>
+                            <div class="dynamic-list" id="tipsBuilder"></div>
+                            <button type="button" class="btn btn-soft btn-sm" id="addTipBtn">+ Add Tip</button>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="recipeServeWith" class="form-label">🍚 What to Serve With</label>
+                                <textarea id="recipeServeWith" class="form-control" rows="2" maxlength="300"
+                                    placeholder="e.g., Steamed jasmine rice, crisp cucumber slices, and fresh herbs."></textarea>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="recipeStorage" class="form-label">📦 Storage &amp; Reheating</label>
+                                <textarea id="recipeStorage" class="form-control" rows="2" maxlength="300"
+                                    placeholder="e.g., Store in an airtight container in the fridge for up to 2 days."></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 8. PUBLISH CONTROLS -->
+                    <section class="card create-publish-bar">
+                        <div style="min-width:220px;">
+                            <label for="recipeStatus" class="form-label" style="margin-bottom:4px;">Visibility</label>
+                            <select id="recipeStatus" class="form-control">
+                                <option value="published">Published (view on Recipe Details)</option>
+                                <option value="draft">Save as Draft</option>
                             </select>
                         </div>
-                    </div>
-
-                    <div class="form-row-3">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="recipePrepTime" class="form-label">Prep Time (min) *</label>
-                            <input type="number" id="recipePrepTime" class="form-control" min="0" max="1440" value="15"
-                                required>
+                        <div class="create-publish-actions">
+                            <button type="button" class="btn btn-outline" id="resetFormBtn">Clear Form</button>
+                            <button type="submit" id="saveRecipeBtn" class="btn btn-primary btn-lg">Publish &amp; View Recipe →</button>
                         </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="recipeCookTime" class="form-label">Cook Time (min) *</label>
-                            <input type="number" id="recipeCookTime" class="form-control" min="0" max="2880" value="25"
-                                required>
+                    </section>
+                </form>
+
+                <!-- LIVE PREVIEW SIDEBAR -->
+                <aside class="create-sidebar" aria-label="Live recipe preview">
+                    <div class="card create-preview-card">
+                        <div class="create-card-head" style="margin-bottom:14px;">
+                            <h2 class="card-title" style="font-size:15px;">Live Detail Preview</h2>
+                            <small>Updates as you type</small>
                         </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label for="recipeServings" class="form-label">Servings *</label>
-                            <input type="number" id="recipeServings" class="form-control" min="1" max="100" value="4"
-                                required>
+
+                        <div class="create-preview-media">
+                            <img id="previewCardImg" src="./images/dish-amok.jpg" alt="Live recipe preview">
+                        </div>
+
+                        <div class="create-preview-badges">
+                            <span class="badge badge-orange" id="previewCategoryBadge">Khmer</span>
+                            <span class="badge badge-gold" id="previewDifficultyBadge">Medium</span>
+                        </div>
+
+                        <h3 class="create-preview-title" id="previewTitle">Your Recipe Title</h3>
+                        <p class="create-preview-desc" id="previewDesc">Add a short description so cooks know what
+                            makes your dish delicious.</p>
+
+                        <div class="create-preview-meta">
+                            <div class="create-preview-stat">
+                                <small>Total Time</small>
+                                <strong id="previewTotalTime">40 mins</strong>
+                            </div>
+                            <div class="create-preview-stat">
+                                <small>Servings</small>
+                                <strong id="previewServings">4 servings</strong>
+                            </div>
+                            <div class="create-preview-stat">
+                                <small>Ingredients</small>
+                                <strong id="previewIngCount">0 items</strong>
+                            </div>
+                            <div class="create-preview-stat">
+                                <small>Instructions</small>
+                                <strong id="previewStepCount">0 steps</strong>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Image Upload -->
-                <div class="card">
-                    <h2 class="card-title">2. Recipe Photo</h2>
-
-                    <div class="upload-dropzone" id="imageDropzone">
-                        <div style="font-size:32px;margin-bottom:8px;">📷</div>
-                        <strong id="dropzoneText" style="display:block;font-size:13px;color:var(--dark-green);">Click to
-                            upload or drag &amp; drop a food photo</strong>
-                        <small style="color:var(--text-soft);font-size:11px;">JPEG, PNG, WebP, or GIF · Max 5 MB (stored
-                            in Supabase Storage)</small>
-                        <input type="file" id="recipeImageFile" accept="image/jpeg,image/png,image/webp,image/gif"
-                            class="hidden">
-                        <img id="imagePreview" class="upload-preview hidden" alt="Recipe preview">
+                    <div class="card create-preview-card">
+                        <h3 style="font-size:14px;color:var(--dark-green);margin-bottom:12px;">Readiness Checklist</h3>
+                        <ul class="create-checklist" id="readinessChecklist">
+                            <li data-check="title"><span class="create-checklist-dot">✓</span><span>Clear recipe title</span></li>
+                            <li data-check="desc"><span class="create-checklist-dot">✓</span><span>Short description</span></li>
+                            <li data-check="photo"><span class="create-checklist-dot">✓</span><span>Dish photo selected</span></li>
+                            <li data-check="ingredients"><span class="create-checklist-dot">✓</span><span>At least 1 ingredient</span></li>
+                            <li data-check="steps"><span class="create-checklist-dot">✓</span><span>At least 1 instruction step</span></li>
+                        </ul>
                     </div>
-
-                    <div class="form-group" style="margin-top:16px;margin-bottom:0;">
-                        <label for="recipeImageUrl" class="form-label">Or paste an image URL (optional)</label>
-                        <input type="url" id="recipeImageUrl" class="form-control"
-                            placeholder="https://example.com/your-dish.jpg">
-                        <span class="form-hint">If you upload a file above, the uploaded photo will be used.</span>
-                    </div>
-                </div>
-
-                <!-- Ingredients -->
-                <div class="card">
-                    <h2 class="card-title">3. Ingredients</h2>
-                    <div class="dynamic-list" id="ingredientsBuilder"></div>
-                    <button type="button" class="btn btn-soft btn-sm" id="addIngredientBtn">+ Add Ingredient</button>
-                </div>
-
-                <!-- Steps -->
-                <div class="card">
-                    <h2 class="card-title">4. Cooking Instructions</h2>
-                    <div class="dynamic-list" id="stepsBuilder"></div>
-                    <button type="button" class="btn btn-soft btn-sm" id="addStepBtn">+ Add Step</button>
-                </div>
-
-                <!-- Publish Controls -->
-                <div class="card"
-                    style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
-                    <div style="min-width:220px;">
-                        <label for="recipeStatus" class="form-label" style="margin-bottom:4px;">Visibility</label>
-                        <select id="recipeStatus" class="form-control">
-                            <option value="published">Published (visible to everyone)</option>
-                            <option value="draft">Save as Draft (only visible to you)</option>
-                        </select>
-                    </div>
-                    <div style="display:flex;gap:10px;">
-                        <a href="./my_recipe.html" class="btn btn-outline">Cancel</a>
-                        <button type="submit" id="saveRecipeBtn" class="btn btn-primary btn-lg">Publish Recipe</button>
-                    </div>
-                </div>
-            </form>
+                </aside>
+            </div>
         </div>
     </main>
 
+    <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Chom<span>-En</span></h3>
+                    <p>Good food tastes even better when it is shared. Explore step-by-step dishes crafted by home cooks.</p>
+                </div>
                 <div class="footer-col">
                     <h4>Explore</h4>
                     <ul>
                         <li><a href="./index.html">Home</a></li>
-                        <li><a href="./explore_recipes.html">Explore Recipes</a></li>
-                        <li><a href="./create-recipe.html">Share Recipe</a></li>
+                        <li><a href="./explore_recipes.html">All Recipes</a></li>
+                        <li><a href="./recipes.ditail.html">Recipe Details</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
-                    <h4>My RecipeHub</h4>
+                    <h4>Community</h4>
                     <ul>
+                        <li><a href="./create-recipe.html">Create Recipe</a></li>
                         <li><a href="./my_recipe.html">My Recipes</a></li>
                         <li><a href="./my_profile.html">My Profile</a></li>
-                        <li><a href="./recipes.ditail.html">Recipe Details</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -223,13 +431,10 @@
         </div>
     </footer>
 
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
     <script src="./js/theme.js"></script>
-    <script src="./js/home.js"></script>
-    <script src="./js/profile.js"></script>
-    <script src="./js/my-recipes.js"></script>
     <script src="./js/create-recipe.js"></script>
-    <script src="./js/explore.js"></script>
-    <script src="./js/recipe-detail.js"></script>
 </body>
 
 </html>

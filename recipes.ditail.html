@@ -1,83 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="View ingredients, cooking steps, likes, and community comments for this recipe.">
+    <meta name="description"
+        content="View clear recipe information including prep and cook time, nutrition summary, scalable ingredients, step-by-step instructions, chef tips, and community comments.">
     <title>Recipe Details | RecipeHub</title>
     <link rel="stylesheet" href="./Css/style.css">
 </head>
+
 <body>
-    <header class="header">
-        <div class="navbar">
-            <a href="./index.html" class="brand">
-                <img src="./images/Logo.png" alt="RecipeHub Logo">
-                <div class="brand-text">
-                    <h2>Recipe<span>Hub</span></h2>
-                    <small>DISCOVER · COOK · SHARE</small>
-                </div>
-            </a>
-
-            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-
-            <nav class="nav-links" id="navLinks">
-                <a href="./index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10.5V20h13v-9.5"></path><path d="M9.5 20v-6h5v6"></path></svg><span>Home</span></a>
-                <a href="./explore_recipes.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><span>Explore</span></a>
-                <a href="./create-recipe.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Share Recipe</span></a>
-                <a href="./my_recipe.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg><span>My Recipes</span></a>
-                <a href="./my_profile.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path></svg><span>My Profile</span></a>
-                <a href="./recipes.ditail.html" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18H7z"></path><path d="M10 7h4M10 11h4M10 15h4"></path></svg><span>Recipe Details</span></a>
-                <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle" type="button"
-                    aria-label="Enable dark mode" aria-pressed="false">
-                    <svg class="theme-toggle-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
-                    </svg>
-                    <svg class="theme-toggle-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <path
-                            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42">
-                        </path>
-                    </svg>
-                    <span class="sr-only" id="themeToggleLabel">Dark mode</span>
-                </button>
-                <div class="mobile-auth-slot" id="mobileAuthSlot"></div>
-            </nav>
-
-            <div class="nav-actions" id="navAuthSlot">
-                <a href="./login.html" class="btn btn-outline btn-sm">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path></svg>
-                    <span>Log in</span>
-                </a>
-                <a href="./register.html" class="btn btn-primary btn-sm">Register</a>
-            </div>
-        </div>
-    </header>
-
     <main class="section">
         <div class="container" id="recipeDetailContainer">
             <div class="guard-screen">
                 <div>
                     <div class="spinner"></div>
-                    <p style="font-size:13px;">Loading recipe...</p>
+                    <p style="font-size:13px;">Loading recipe details...</p>
                 </div>
             </div>
         </div>
     </main>
 
+    <!-- FOOTER -->
     <footer class="site-footer">
         <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Chom<span>-En</span></h3>
+                    <p>Good food tastes even better when it is shared. Explore step-by-step dishes crafted by home cooks.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Explore</h4>
+                    <ul>
+                        <li><a href="./index.html">Home</a></li>
+                        <li><a href="./explore_recipes.html">All Recipes</a></li>
+                        <li><a href="./explore_recipes.html?sort=popular">Popular Dishes</a></li>
+                        <li><a href="./explore_recipes.html?sort=fastest">Quick Meals</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Community</h4>
+                    <ul>
+                        <li><a href="./create-recipe.html">Create Recipe</a></li>
+                        <li><a href="./my_recipe.html">My Recipes</a></li>
+                        <li><a href="./my_profile.html">My Profile</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Account</h4>
+                    <ul>
+                        <li><a href="./login.html">Log in</a></li>
+                        <li><a href="./register.html">Register</a></li>
+                    </ul>
+                </div>
+            </div>
             <div class="footer-bottom">© 2026 RecipeHub. All rights reserved.</div>
         </div>
     </footer>
 
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
     <script src="./js/theme.js"></script>
-    <script src="./js/home.js"></script>
-    <script src="./js/profile.js"></script>
-    <script src="./js/my-recipes.js"></script>
-    <script src="./js/create-recipe.js"></script>
-    <script src="./js/explore.js"></script>
+    <script src="./js/recipes-data.js"></script>
     <script src="./js/recipe-detail.js"></script>
 </body>
+
 </html>
