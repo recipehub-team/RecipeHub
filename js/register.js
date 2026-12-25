@@ -36,7 +36,7 @@ if (menuToggle && navLinks) {
 
 // Alert Sound
 const form = document.getElementById("registerForm");
-const alertSound = new Audio("/Frontend/Audio/done.mp3");
+const alertSound = new Audio("Audio/done.mp3");
 
 form.addEventListener('submit', (e) => {
     e.preventDefault();
