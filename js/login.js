@@ -41,20 +41,51 @@ const sound = new Audio(new URL("../Audio/done.mp3", import.meta.url).href);
 co.addEventListener('submit', (e) => {
     e.preventDefault();
 
+    // Get Value
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    if (!email || !password) {
+        alert('Please enter both your email and password.');
+        return;
+    }
+
+    // Check if the user registered earlier to grab their saved name
+    let fullName = email.split('@')[0];
+    try {
+        const savedUsers = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
+        const matchedUser = savedUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
+        if (matchedUser && matchedUser.name) {
+            fullName = matchedUser.name;
+        }
+    } catch (_e) {
+        // Ignore storage read errors
+    }
+
+    // Save logged-in user session
+    try {
+        localStorage.setItem('recipehub_user', JSON.stringify({
+            email,
+            name: fullName,
+            avatar: './images/User.png',
+            loggedIn: true,
+        }));
+    } catch (_e) {
+        // Ignore storage write errors
+    }
+
     // alert sound
     sound.currentTime = 0;
     sound.play().catch((error) => {
         console.error("Could not play the confirmation sound:", error);
     });
-    alert('You have succesful!')
+    alert('You have succesful!');
 
-    // Get Value
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value.trim();
-    console.log("Login values captured.", {
-        emailEntered: Boolean(email),
-        passwordEntered: Boolean(password),
-    });
+    // Redirect back to requested page (e.g., share page) or home
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get('next');
+    const safeNext = next && /^[a-zA-Z0-9._-]+\.html$/.test(next) ? `./${next}` : './index.html';
+    window.location.href = safeNext;
 });
 
 // Show the Password

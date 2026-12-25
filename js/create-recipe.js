@@ -162,6 +162,36 @@
         if (useSupabase) {
             const ok = await RH.auth.requireAuth();
             if (!ok) return;
+        } else {
+            let currentUser = null;
+            try {
+                const raw = localStorage.getItem("recipehub_user");
+                currentUser = raw ? JSON.parse(raw) : null;
+            } catch (_e) {
+                currentUser = null;
+            }
+
+            if (!currentUser || !currentUser.loggedIn) {
+                const guardContainer = document.getElementById("guardContainer");
+                if (guardContainer) {
+                    const returnPage = window.location.pathname.split("/").pop() || "create-recipe.html";
+                    const nextParam = encodeURIComponent(returnPage);
+                    guardContainer.innerHTML = `
+                        <div class="card" style="max-width:540px;margin:32px auto;padding:40px 28px;text-align:center;">
+                            <div style="font-size:44px;margin-bottom:14px;" aria-hidden="true">🔒</div>
+                            <h2 style="font-size:22px;color:var(--dark-green);margin-bottom:10px;">Please log in to your account</h2>
+                            <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin-bottom:24px;">
+                                Only members with an account can share recipes. Please log in or create a free account to continue.
+                            </p>
+                            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                                <a href="./login.html?next=${nextParam}" class="btn btn-primary">Log in</a>
+                                <a href="./register.html?next=${nextParam}" class="btn btn-outline">Register</a>
+                            </div>
+                        </div>
+                    `;
+                }
+                return;
+            }
         }
 
         const params = new URLSearchParams(window.location.search);

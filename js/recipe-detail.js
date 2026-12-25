@@ -53,9 +53,8 @@
                         <li class="${isChecked ? "checked" : ""}" data-ing-index="${idx}">
                             <input type="checkbox" ${isChecked ? "checked" : ""} aria-label="Check ${escapeHtml(ing.item)}">
                             <span>
-                                ${qtyText ? `<strong class="ingredient-qty">${escapeHtml(qtyText)}</strong> ` : ""}${escapeHtml(ing.item)}${
-                                    ing.note ? ` <span class="ingredient-note">(${escapeHtml(ing.note)})</span>` : ""
-                                }
+                                ${qtyText ? `<strong class="ingredient-qty">${escapeHtml(qtyText)}</strong> ` : ""}${escapeHtml(ing.item)}${ing.note ? ` <span class="ingredient-note">(${escapeHtml(ing.note)})</span>` : ""
+                        }
                             </span>
                         </li>`;
                 })
@@ -81,13 +80,12 @@
                                     <small>${escapeHtml(c.date)}</small>
                                 </div>
                                 <p class="comment-text">${escapeHtml(c.text)}</p>
-                                ${
-                                    c.isLocal
-                                        ? `<div class="comment-actions">
+                                ${c.isLocal
+                            ? `<div class="comment-actions">
                                                 <button type="button" class="text-action-btn danger" data-delete-local-comment="${escapeHtml(c.id)}">🗑 Delete</button>
                                            </div>`
-                                        : ""
-                                }
+                            : ""
+                        }
                             </div>
                         </article>`;
                 })
@@ -140,13 +138,12 @@
                     <h1>${escapeHtml(recipe.title)}</h1>
                     <p class="detail-desc">${escapeHtml(recipe.description)}</p>
 
-                    ${
-                        recipe.tags && recipe.tags.length
-                            ? `<div class="detail-diet-tags">${recipe.tags
-                                  .map((t) => `<span class="detail-tag">${escapeHtml(t)}</span>`)
-                                  .join("")}</div>`
-                            : ""
-                    }
+                    ${recipe.tags && recipe.tags.length
+                ? `<div class="detail-diet-tags">${recipe.tags
+                    .map((t) => `<span class="detail-tag">${escapeHtml(t)}</span>`)
+                    .join("")}</div>`
+                : ""
+            }
 
                     <div class="detail-meta-grid">
                         <div class="meta-box">
@@ -183,14 +180,13 @@
                         </button>
                         <button type="button" class="btn btn-outline" id="printRecipeBtn">🖨 Print</button>
                         <button type="button" class="btn btn-outline" id="shareRecipeBtn">🔗 Share Link</button>
-                        ${
-                            recipe.isCustom
-                                ? `
+                        ${recipe.isCustom
+                ? `
                                 <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">✏️ Edit</a>
                                 <button type="button" class="btn btn-danger-outline" id="deleteCustomRecipeBtn">🗑 Delete</button>
                                 `
-                                : ""
-                        }
+                : ""
+            }
                     </div>
                 </div>
             </section>
@@ -247,8 +243,8 @@
                     <h2 class="card-title">Step-by-Step Instructions (${recipe.steps.length} steps)</h2>
                     <ol class="steps-list">
                         ${recipe.steps
-                            .map(
-                                (step, idx) => `
+                .map(
+                    (step, idx) => `
                             <li>
                                 <span class="step-badge">${idx + 1}</span>
                                 <div class="step-content">
@@ -257,8 +253,8 @@
                                     ${step.meta ? `<span class="step-meta">${escapeHtml(step.meta)}</span>` : ""}
                                 </div>
                             </li>`
-                            )
-                            .join("")}
+                )
+                .join("")}
                     </ol>
                 </div>
             </section>
@@ -268,14 +264,14 @@
                 <div class="detail-tips-grid">
                     <ul class="tips-list">
                         ${recipe.tips
-                            .map(
-                                (tip) => `
+                .map(
+                    (tip) => `
                             <li>
                                 <span class="tips-icon" aria-hidden="true">💡</span>
                                 <span>${escapeHtml(tip)}</span>
                             </li>`
-                            )
-                            .join("")}
+                )
+                .join("")}
                     </ul>
                     <div class="serving-storage-stack">
                         <div class="info-callout">
@@ -323,8 +319,8 @@
                 </div>
                 <div class="recipe-grid">
                     ${relatedRecipes
-                        .map(
-                            (r) => `
+                .map(
+                    (r) => `
                         <article class="recipe-card">
                             <div class="recipe-card-media">
                                 <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}" class="recipe-card-media-link">
@@ -355,8 +351,8 @@
                                 </div>
                             </div>
                         </article>`
-                        )
-                        .join("")}
+                )
+                .join("")}
                 </div>
             </section>
         `;
@@ -517,8 +513,8 @@
             </div>
             <div class="recipe-grid">
                 ${LOCAL_RECIPES.slice(0, 3)
-                    .map(
-                        (r) => `
+                .map(
+                    (r) => `
                     <article class="recipe-card">
                         <div class="recipe-card-media">
                             <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}" class="recipe-card-media-link">
@@ -536,8 +532,8 @@
                             </div>
                         </div>
                     </article>`
-                    )
-                    .join("")}
+                )
+                .join("")}
             </div>
         `;
     }
@@ -690,14 +686,13 @@
                             </button>
                             <button type="button" class="btn btn-outline" id="printRecipeBtn">🖨 Print</button>
                             <button type="button" class="btn btn-outline" id="shareRecipeBtn">🔗 Share Link</button>
-                            ${
-                                canManage
-                                    ? `
+                            ${canManage
+                    ? `
                                     <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">✏️ Edit</a>
                                     <button type="button" class="btn btn-danger-outline" id="deleteRecipeBtn">🗑 Delete</button>
                                     `
-                                    : ""
-                            }
+                    : ""
+                }
                         </div>
                     </div>
                 </section>
@@ -706,38 +701,36 @@
                     <div class="card">
                         <h2 class="card-title">Ingredients (${ingredients.length})</h2>
                         <ul class="ingredients-list" id="ingredientsList">
-                            ${
-                                ingredients.length
-                                    ? ingredients
-                                          .map(
-                                              (item) => `
+                            ${ingredients.length
+                    ? ingredients
+                        .map(
+                            (item) => `
                                         <li>
                                             <input type="checkbox" aria-label="Check ingredient">
                                             <span>${RH.escapeHtml(item)}</span>
                                         </li>`
-                                          )
-                                          .join("")
-                                    : "<li><span>No ingredients listed.</span></li>"
-                            }
+                        )
+                        .join("")
+                    : "<li><span>No ingredients listed.</span></li>"
+                }
                         </ul>
                     </div>
 
                     <div class="card">
                         <h2 class="card-title">Step-by-Step Instructions (${instructions.length} steps)</h2>
                         <ol class="steps-list">
-                            ${
-                                instructions.length
-                                    ? instructions
-                                          .map(
-                                              (step, i) => `
+                            ${instructions.length
+                    ? instructions
+                        .map(
+                            (step, i) => `
                                         <li>
                                             <span class="step-badge">${i + 1}</span>
                                             <div class="step-text">${RH.escapeHtml(step)}</div>
                                         </li>`
-                                          )
-                                          .join("")
-                                    : "<li><span>No instructions listed.</span></li>"
-                            }
+                        )
+                        .join("")
+                    : "<li><span>No instructions listed.</span></li>"
+                }
                         </ol>
                     </div>
                 </section>

@@ -40,12 +40,64 @@ const alertSound = new Audio("Audio/done.mp3");
 
 form.addEventListener('submit', (e) => {
     e.preventDefault();
+
+    const nameInput = document.getElementById('regFullName');
+    const emailInput = document.getElementById('regEmail');
+    const passwordInput = document.getElementById('regPassword');
+    const confirmInput = document.getElementById('regConfirmPassword');
+
+    const fullName = nameInput ? nameInput.value.trim() : '';
+    const email = emailInput ? emailInput.value.trim() : '';
+    const password = passwordInput ? passwordInput.value : '';
+    const confirmPassword = confirmInput ? confirmInput.value : '';
+
+    if (!fullName || !email || !password) {
+        alert('Please fill in your name, email, and password.');
+        return;
+    }
+
+    if (password.length < 6) {
+        alert('Password must be at least 6 characters.');
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert('Passwords do not match.');
+        return;
+    }
+
+    try {
+        const users = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
+        const existingIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
+        const record = { name: fullName, email };
+        if (existingIndex >= 0) {
+            users[existingIndex] = record;
+        } else {
+            users.push(record);
+        }
+        localStorage.setItem('recipehub_registered_users', JSON.stringify(users));
+        localStorage.setItem('recipehub_user', JSON.stringify({
+            email,
+            name: fullName,
+            avatar: './images/User.png',
+            loggedIn: true,
+        }));
+    } catch (_e) {
+        // Ignore storage errors
+    }
+
     alertSound.currentTime = 0;
-    alertSound.play();
+    alertSound.play().catch((error) => {
+        console.error("Could not play the confirmation sound:", error);
+    });
 
     // alert 
     alert("Registration successful!");
 
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get('next');
+    const safeNext = next && /^[a-zA-Z0-9._-]+\.html$/.test(next) ? `./${next}` : './index.html';
+    window.location.href = safeNext;
 });
 // Show or hide each password field independently.
 const passwordToggles = document.querySelectorAll('[data-toggle-password]');

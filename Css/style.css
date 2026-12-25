@@ -409,38 +409,50 @@ body.dark-mode .theme-icon-sun {
 }
 
 .user-menu-trigger {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 5px 12px 5px 6px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    padding: 0;
     background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-pill);
+    border: 2px solid var(--green);
+    border-radius: 50%;
+    overflow: hidden;
     cursor: pointer;
-    transition: all var(--transition);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
     color: var(--text);
     font-weight: 700;
     font-size: 12px;
+    flex-shrink: 0;
 }
 
-.user-menu-trigger:hover {
-    border-color: var(--green);
-    background: var(--light-green);
+.user-menu-trigger:hover,
+.user-menu.open .user-menu-trigger {
+    border-color: var(--dark-green);
+    box-shadow: 0 0 0 3px var(--light-green);
+    transform: translateY(-1px);
 }
 
 .nav-avatar {
-    width: 32px;
-    height: 32px;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     object-fit: cover;
+    object-position: center 20%;
     background: var(--accent-soft);
     color: var(--accent-dark);
-    display: grid;
-    place-items: center;
+    display: block;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1;
     flex-shrink: 0;
-    border: 1.5px solid var(--border);
+    border: none;
+}
+
+.mobile-auth-slot .nav-avatar {
+    width: 38px;
+    height: 38px;
+    border: 2px solid var(--green);
 }
 
 .user-menu-dropdown {
@@ -2456,15 +2468,16 @@ textarea.form-control {
     .nav-actions .user-menu-trigger {
         width: 42px;
         height: 42px;
-        padding: 4px;
+        padding: 0;
         border-radius: 50%;
         justify-content: center;
+        overflow: hidden;
         font-size: 0;
     }
 
     .nav-actions .nav-avatar {
-        width: 32px;
-        height: 32px;
+        width: 100%;
+        height: 100%;
     }
 
     .mobile-auth-slot {
