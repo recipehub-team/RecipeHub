@@ -155,23 +155,25 @@
     document.addEventListener("DOMContentLoaded", async () => {
         initMobileNav();
 
+        if (!document.getElementById("recipeForm")) return;
+
         const RH = window.RecipeHub;
         const cfg = window.RECIPEHUB_CONFIG || {};
         const useSupabase = Boolean(RH && typeof RH.isConfigured === "function" && RH.isConfigured());
+        let currentLocalUser = null;
 
         if (useSupabase) {
             const ok = await RH.auth.requireAuth();
             if (!ok) return;
         } else {
-            let currentUser = null;
             try {
                 const raw = localStorage.getItem("recipehub_user");
-                currentUser = raw ? JSON.parse(raw) : null;
+                currentLocalUser = raw ? JSON.parse(raw) : null;
             } catch (_e) {
-                currentUser = null;
+                currentLocalUser = null;
             }
 
-            if (!currentUser || !currentUser.loggedIn) {
+            if (!currentLocalUser || !currentLocalUser.loggedIn) {
                 const guardContainer = document.getElementById("guardContainer");
                 if (guardContainer) {
                     const returnPage = window.location.pathname.split("/").pop() || "create-recipe.html";
@@ -816,6 +818,10 @@
                 status: statusSelect.value || "published",
                 is_featured: false,
                 isCustom: true,
+                ownerEmail:
+                    (existingRecipe && existingRecipe.ownerEmail) ||
+                    (currentLocalUser && currentLocalUser.email) ||
+                    "",
                 prep_time: Math.max(0, parseInt(prepInput.value, 10) || 0),
                 cook_time: Math.max(0, parseInt(cookInput.value, 10) || 0),
                 servings: Math.min(24, Math.max(1, parseInt(servingsInput.value, 10) || 1)),
@@ -831,8 +837,11 @@
                     fat: nutFatInput.value.trim() || "—",
                 },
                 author: {
-                    name: authorNameInput.value.trim() || "Home Cook",
-                    avatar: "./images/User.png",
+                    name:
+                        authorNameInput.value.trim() ||
+                        (currentLocalUser && currentLocalUser.name) ||
+                        "Home Cook",
+                    avatar: (currentLocalUser && currentLocalUser.avatar) || "./images/User.png",
                     cuisine: authorCuisineInput.value.trim() || `${categorySelect.value} Kitchen`,
                     date: existingRecipe && existingRecipe.author ? existingRecipe.author.date : today,
                     note:
@@ -870,12 +879,12 @@
             submitBtn.textContent = existingRecipe ? "Saving..." : "Publishing...";
             showToast(
                 existingRecipe
-                    ? "Recipe updated! Opening details page..."
-                    : "Recipe published! Opening details page...",
+                    ? "Recipe updated in My Recipes!"
+                    : "Recipe saved to My Recipes!",
                 "success"
             );
             setTimeout(() => {
-                window.location.href = `./recipes.ditail.html?id=${encodeURIComponent(recipeId)}`;
+                window.location.href = "./my_recipe.html";
             }, 450);
         });
     });
