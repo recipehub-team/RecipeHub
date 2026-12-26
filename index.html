@@ -7,7 +7,7 @@
     <meta name="description"
         content="Discover, cook, and share delicious homemade recipes with the RecipeHub community.">
     <title>RecipeHub | Share &amp; Discover Recipes</title>
-    <link rel="stylesheet" href="./Css/style.css">
+    <link rel="stylesheet" href="./Css/style.css?v=4">
 </head>
 
 <body>
@@ -92,11 +92,17 @@
                     and publish the recipes that bring family and friends around the table.
                 </p>
 
-                <form class="search-bar" id="heroSearchForm">
-                    <span class="search-icon" aria-hidden="true">⌕</span>
-                    <input type="search" id="heroSearchInput" placeholder="Search recipes, categories, flavors...">
-                    <button type="submit">Explore →</button>
-                </form>
+                <div class="hero-search-wrap" id="heroSearchWrap">
+                    <form class="search-bar" id="heroSearchForm" role="search">
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <input type="search" id="heroSearchInput"
+                            placeholder="Search recipes, categories, flavors..."
+                            autocomplete="off" aria-autocomplete="list"
+                            aria-expanded="false" aria-controls="heroSearchResults">
+                        <button type="submit">Explore →</button>
+                    </form>
+                    <div class="search-results-dropdown" id="heroSearchResults" role="listbox" aria-label="Search suggestions" hidden></div>
+                </div>
 
                 <div class="hero-stats">
                     <div class="hero-stat">
@@ -114,16 +120,41 @@
                 </div>
             </div>
 
-            <div class="hero-image">
-                <img src="./images/Banner.png" alt="Traditional home-cooked dishes arranged on a warm wooden table">
+            <div class="hero-image" id="heroSlider" aria-roledescription="carousel" aria-label="Featured dishes">
+                <div class="hero-slider-track" id="heroSliderTrack">
+                    <img src="./images/Banner.png" alt="Traditional home-cooked dishes arranged on a warm wooden table"
+                        class="hero-slide is-active" data-title="Made with love" data-subtitle="Real recipes by real cooks">
+                    <img src="./images/dish-amok.jpg" alt="Cambodian Fish Amok served in a banana leaf bowl"
+                        class="hero-slide" data-title="Cambodian Fish Amok" data-subtitle="Khmer · 40 mins · Medium"
+                        data-href="./recipes.ditail.html?id=cambodian-fish-amok">
+                    <img src="./images/dish-lok-lak.jpg" alt="Cambodian Beef Lok Lak with lime pepper dipping sauce"
+                        class="hero-slide" data-title="Beef Lok Lak" data-subtitle="Khmer · 25 mins · Easy"
+                        data-href="./recipes.ditail.html?id=beef-lok-lak">
+                    <img src="./images/dish-carbonara.jpg" alt="Classic Italian Spaghetti Carbonara with Parmesan"
+                        class="hero-slide" data-title="Classic Spaghetti Carbonara" data-subtitle="Italian · 20 mins · Easy"
+                        data-href="./recipes.ditail.html?id=classic-spaghetti-carbonara">
+                    <img src="./images/dish-korean-kimchi.jpg" alt="Homemade Korean Kimchi with scallions and sesame seeds"
+                        class="hero-slide" data-title="Korean Kimchi" data-subtitle="Korean · 30 mins · Easy"
+                        data-href="./recipes.ditail.html?id=korean-kimchi">
+                    <img src="./images/dish-salmon.jpg" alt="Garlic Butter Pan-Seared Salmon with asparagus"
+                        class="hero-slide" data-title="Garlic Butter Salmon" data-subtitle="Seafood · 18 mins · Easy"
+                        data-href="./recipes.ditail.html?id=garlic-butter-salmon">
+                    <img src="./images/dish-mango-sticky-rice.jpg" alt="Mango Sticky Rice dessert with coconut drizzle"
+                        class="hero-slide" data-title="Mango Sticky Rice" data-subtitle="Desserts · 35 mins · Easy"
+                        data-href="./recipes.ditail.html?id=mango-sticky-rice">
+
+                    <button type="button" class="hero-slider-arrow prev" id="heroSlidePrev" aria-label="Previous dish">‹</button>
+                    <button type="button" class="hero-slider-arrow next" id="heroSlideNext" aria-label="Next dish">›</button>
+                    <div class="hero-slider-dots" id="heroSliderDots" aria-label="Choose featured dish"></div>
+                </div>
                 <span class="floating-badge-top">🔥 Fresh from the community</span>
-                <div class="floating-card">
+                <a href="./explore_recipes.html" class="floating-card" id="heroFloatingCard">
                     <span class="floating-icon" aria-hidden="true">♡</span>
                     <div>
-                        <strong>Made with love</strong>
-                        <small>Real recipes by real cooks</small>
+                        <strong id="heroSlideTitle">Made with love</strong>
+                        <small id="heroSlideSubtitle">Real recipes by real cooks</small>
                     </div>
-                </div>
+                </a>
             </div>
         </section>
 
@@ -141,7 +172,7 @@
                 <div class="category-strip" id="homeCategories">
                     <a href="./explore_recipes.html?category=Khmer" class="category-chip">Khmer</a>
                     <a href="./explore_recipes.html?category=Italian" class="category-chip">Italian</a>
-                    <a href="./explore_recipes.html?category=Thai" class="category-chip">Thai</a>
+                    <a href="./explore_recipes.html?category=Korean" class="category-chip">Korean</a>
                     <a href="./explore_recipes.html?category=Seafood" class="category-chip">Seafood</a>
                     <a href="./explore_recipes.html?category=Quick%20Meals" class="category-chip">Quick Meals</a>
                     <a href="./explore_recipes.html?category=Desserts" class="category-chip">Desserts</a>
@@ -339,19 +370,19 @@
                 <div class="recipe-grid" id="latestRecipesGrid">
                     <article class="recipe-card">
                         <div class="recipe-card-media">
-                            <a href="./recipes.ditail.html?id=thai-green-curry-chicken" class="recipe-card-media-link">
-                                <img src="./images/dish-green-curry.jpg" alt="Thai Green Curry Chicken with jasmine rice">
+                            <a href="./recipes.ditail.html?id=korean-kimchi" class="recipe-card-media-link">
+                                <img src="./images/dish-korean-kimchi.jpg" alt="Homemade Korean Kimchi with scallions and sesame seeds">
                             </a>
-                            <span class="recipe-card-badge">Thai</span>
+                            <span class="recipe-card-badge">Korean</span>
                         </div>
                         <div class="recipe-card-body">
-                            <h3 class="recipe-card-title"><a href="./recipes.ditail.html?id=thai-green-curry-chicken">Thai Green Curry Chicken</a>
+                            <h3 class="recipe-card-title"><a href="./recipes.ditail.html?id=korean-kimchi">Korean Kimchi</a>
                             </h3>
-                            <p class="recipe-card-desc">Fragrant emerald coconut curry simmered with tender chicken,
-                                crisp bell peppers, bamboo shoots, and fresh sweet basil.</p>
+                            <p class="recipe-card-desc">Crisp, tangy, spicy napa cabbage kimchi tossed in rich gochugaru
+                                chili paste with garlic, ginger, scallions, carrots, and toasted sesame seeds.</p>
                             <div class="recipe-card-meta">
                                 <span>⏱ 30 mins</span>
-                                <span>• Medium</span>
+                                <span>• Easy</span>
                                 <span>• 4 servings</span>
                             </div>
                             <div class="recipe-card-footer">
@@ -384,7 +415,7 @@
                                 </div>
                             </div>
                             <div class="recipe-card-view-row">
-                                <a href="./recipes.ditail.html?id=thai-green-curry-chicken" class="recipe-card-view-link">View Recipe →</a>
+                                <a href="./recipes.ditail.html?id=korean-kimchi" class="recipe-card-view-link">View Recipe →</a>
                             </div>
                         </div>
                     </article>
@@ -444,7 +475,7 @@
                         <div class="recipe-card-media">
                             <a href="./recipes.ditail.html?id=mango-sticky-rice" class="recipe-card-media-link">
                                 <img src="./images/dish-mango-sticky-rice.jpg"
-                                    alt="Thai Mango Sticky Rice dessert with coconut drizzle">
+                                    alt="Mango Sticky Rice dessert with coconut drizzle">
                             </a>
                             <span class="recipe-card-badge">Desserts</span>
                         </div>
@@ -545,7 +576,7 @@
                     </ul>
                 </div>
             </div>
-            <div class="footer-bottom">© 2026 RecipeHub. All rights reserved.</div>
+            <div class="footer-bottom">© 2026 Chom-En. All rights reserved.</div>
         </div>
     </footer>
 
@@ -555,7 +586,8 @@
     <script src="./js/supabase-client.js"></script>
     <script src="./js/auth.js"></script>
     <script src="./js/recipes.js"></script>
-    <script src="./js/home.js"></script>
+    <script src="./js/recipes-data.js"></script>
+    <script src="./js/home.js?v=2"></script>
     <script src="./js/theme.js"></script>
 </body>
 

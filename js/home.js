@@ -48,10 +48,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const cfg = window.RECIPEHUB_CONFIG || {};
     await RH.auth.init();
 
-    // Wire hero search form
+    // Wire hero search form (skip if live search already initialized)
     const searchForm = document.getElementById("heroSearchForm");
     const searchInput = document.getElementById("heroSearchInput");
-    if (searchForm && searchInput) {
+    if (searchForm && searchInput && !searchForm.dataset.searchReady) {
         searchForm.addEventListener("submit", (e) => {
             e.preventDefault();
             const q = searchInput.value.trim();
@@ -253,3 +253,471 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const wrap = document.getElementById("heroSearchWrap");
+    const form = document.getElementById("heroSearchForm");
+    const input = document.getElementById("heroSearchInput");
+    const dropdown = document.getElementById("heroSearchResults");
+    if (!wrap || !form || !input || !dropdown) return;
+
+    form.dataset.searchReady = "true";
+
+    const D = window.ChomEnData;
+    const escapeHtml = D && typeof D.escapeHtml === "function"
+        ? D.escapeHtml
+        : (v) => String(v ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    const formatDuration = D && typeof D.formatDuration === "function"
+        ? D.formatDuration
+        : (mins) => `${Number(mins) || 0} mins`;
+
+    function getCatalog() {
+        if (D && typeof D.getPublishedRecipes === "function") {
+            return D.getPublishedRecipes();
+        }
+        return [];
+    }
+
+    function highlightText(text, query) {
+        const safeStr = String(text ?? "");
+        const trimmed = query.trim();
+        if (!trimmed) return escapeHtml(safeStr);
+
+        const lower = safeStr.toLowerCase();
+        const needle = trimmed.toLowerCase();
+        let index = lower.indexOf(needle);
+        if (index === -1) return escapeHtml(safeStr);
+
+        let result = "";
+        let last = 0;
+        while (index !== -1) {
+            result += escapeHtml(safeStr.slice(last, index));
+            result += `<mark class="search-highlight">${escapeHtml(safeStr.slice(index, index + needle.length))}</mark>`;
+            last = index + needle.length;
+            index = lower.indexOf(needle, last);
+        }
+        result += escapeHtml(safeStr.slice(last));
+        return result;
+    }
+
+    function getMatchReason(recipe, q) {
+        const needle = q.toLowerCase();
+        if (String(recipe.title || "").toLowerCase().includes(needle)) return "";
+        if (String(recipe.category || "").toLowerCase().includes(needle)) {
+            return `Category: ${recipe.category}`;
+        }
+        if (Array.isArray(recipe.tags)) {
+            const tag = recipe.tags.find((t) => String(t).toLowerCase().includes(needle));
+            if (tag) return `Flavor/Tag: ${tag}`;
+        }
+        if (Array.isArray(recipe.ingredients)) {
+            const ing = recipe.ingredients.find((i) => {
+                const name = typeof i === "string" ? i : i && i.item ? i.item : "";
+                return name.toLowerCase().includes(needle);
+            });
+            if (ing) {
+                const name = typeof ing === "string" ? ing : ing.item;
+                return `Ingredient: ${name}`;
+            }
+        }
+        if (recipe.author && String(recipe.author.name || "").toLowerCase().includes(needle)) {
+            return `By ${recipe.author.name}`;
+        }
+        return "";
+    }
+
+    function matchesRecipe(recipe, q) {
+        const needle = q.toLowerCase();
+        const haystacks = [
+            recipe.title,
+            recipe.description,
+            recipe.category,
+            recipe.difficulty,
+            recipe.author && recipe.author.name,
+            Array.isArray(recipe.tags) ? recipe.tags.join(" ") : "",
+            Array.isArray(recipe.ingredients)
+                ? recipe.ingredients.map((i) => (typeof i === "string" ? i : i && i.item ? i.item : "")).join(" ")
+                : "",
+        ];
+        return haystacks.some((h) => String(h || "").toLowerCase().includes(needle));
+    }
+
+    let activeIndex = -1;
+
+    function getNavigableItems() {
+        return Array.from(dropdown.querySelectorAll("[data-search-option]"));
+    }
+
+    function setActiveIndex(nextIndex) {
+        const items = getNavigableItems();
+        items.forEach((el) => el.classList.remove("is-active"));
+        if (!items.length || nextIndex < 0) {
+            activeIndex = -1;
+            return;
+        }
+        activeIndex = (nextIndex + items.length) % items.length;
+        const target = items[activeIndex];
+        target.classList.add("is-active");
+        target.scrollIntoView({ block: "nearest" });
+    }
+
+    function openDropdown() {
+        dropdown.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+    }
+
+    function closeDropdown() {
+        dropdown.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        activeIndex = -1;
+    }
+
+    function renderRecipeRow(recipe, query) {
+        const totalTime = (Number(recipe.prep_time) || 0) + (Number(recipe.cook_time) || 0);
+        const detailUrl = `./recipes.ditail.html?id=${encodeURIComponent(recipe.id)}`;
+        const reason = query ? getMatchReason(recipe, query) : "";
+        const metaParts = [recipe.category, formatDuration(totalTime), recipe.difficulty].filter(Boolean);
+        const metaHtml = reason
+            ? `${escapeHtml(metaParts.join(" · "))} · ${highlightText(reason, query)}`
+            : escapeHtml(metaParts.join(" · "));
+
+        return `
+            <a href="${detailUrl}" class="search-result-item" role="option" data-search-option>
+                <img src="${escapeHtml(recipe.image_url)}" alt="${escapeHtml(recipe.title)}" class="search-result-thumb">
+                <div class="search-result-info">
+                    <span class="search-result-title">${highlightText(recipe.title, query)}</span>
+                    <span class="search-result-meta">${metaHtml}</span>
+                </div>
+                <span class="search-result-arrow" aria-hidden="true">→</span>
+            </a>`;
+    }
+
+    function renderResults(rawQuery) {
+        const query = rawQuery.trim();
+        const recipes = getCatalog();
+        activeIndex = -1;
+
+        if (!query) {
+            dropdown.innerHTML = "";
+            closeDropdown();
+            return;
+        }
+
+        if (!recipes.length) {
+            dropdown.innerHTML = `
+                <div class="search-dropdown-empty">
+                    <strong>Press Enter to search recipes</strong>
+                    Find dishes, categories, and flavors on the Explore page.
+                </div>
+                <a href="./explore_recipes.html?q=${encodeURIComponent(query)}"
+                   class="search-dropdown-footer" data-search-option>
+                    <span>Explore all recipes</span>
+                    <span aria-hidden="true">→</span>
+                </a>`;
+            openDropdown();
+            return;
+        }
+
+        const categories = Array.from(new Set(recipes.map((r) => r.category).filter(Boolean)));
+
+        const qLower = query.toLowerCase();
+        const matchedCategories = categories.filter((c) => c.toLowerCase().includes(qLower));
+        const matchedRecipes = recipes
+            .filter((r) => matchesRecipe(r, query))
+            .sort((a, b) => {
+                const aTitle = String(a.title || "").toLowerCase().startsWith(qLower) ? 1 : 0;
+                const bTitle = String(b.title || "").toLowerCase().startsWith(qLower) ? 1 : 0;
+                if (aTitle !== bTitle) return bTitle - aTitle;
+                const aHas = String(a.title || "").toLowerCase().includes(qLower) ? 1 : 0;
+                const bHas = String(b.title || "").toLowerCase().includes(qLower) ? 1 : 0;
+                if (aHas !== bHas) return bHas - aHas;
+                return (Number(b.likes) || 0) - (Number(a.likes) || 0);
+            });
+
+        if (!matchedCategories.length && !matchedRecipes.length) {
+            dropdown.innerHTML = `
+                <div class="search-dropdown-empty">
+                    <strong>No matches for "${escapeHtml(query)}"</strong>
+                    Try searching for Khmer, salmon, garlic, curry, or mango.
+                </div>
+                <a href="./explore_recipes.html" class="search-dropdown-footer" data-search-option>
+                    <span>Browse all recipes</span>
+                    <span aria-hidden="true">→</span>
+                </a>`;
+            openDropdown();
+            return;
+        }
+
+        const visibleRecipes = matchedRecipes.slice(0, 5);
+        const catSection = matchedCategories.length
+            ? `
+                <div class="search-dropdown-section">
+                    <div class="search-dropdown-label"><span>Categories</span></div>
+                    <div class="search-dropdown-chips">
+                        ${matchedCategories.map((cat) => `
+                            <a href="./explore_recipes.html?category=${encodeURIComponent(cat)}"
+                               class="search-dropdown-chip" data-search-option>
+                                ${highlightText(cat, query)}
+                            </a>`).join("")}
+                    </div>
+                </div>`
+            : "";
+
+        const recipeSection = visibleRecipes.length
+            ? `
+                <div class="search-dropdown-section">
+                    <div class="search-dropdown-label">
+                        <span>Matching Recipes</span>
+                        <span>${matchedRecipes.length} found</span>
+                    </div>
+                </div>
+                <div class="search-result-list">
+                    ${visibleRecipes.map((r) => renderRecipeRow(r, query)).join("")}
+                </div>`
+            : "";
+
+        const footerUrl = `./explore_recipes.html?q=${encodeURIComponent(query)}`;
+        const footerLabel = matchedRecipes.length
+            ? `See all ${matchedRecipes.length} result${matchedRecipes.length === 1 ? "" : "s"} for "${escapeHtml(query)}"`
+            : `Search "${escapeHtml(query)}" on Explore`;
+
+        dropdown.innerHTML = `
+            ${catSection}
+            ${recipeSection}
+            <a href="${footerUrl}" class="search-dropdown-footer" data-search-option>
+                <span>${footerLabel}</span>
+                <span aria-hidden="true">→</span>
+            </a>`;
+        openDropdown();
+    }
+
+    input.addEventListener("focus", () => {
+        if (input.value.trim()) {
+            renderResults(input.value);
+        }
+    });
+
+    input.addEventListener("input", () => {
+        renderResults(input.value);
+    });
+
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            if (!input.value.trim()) return;
+            event.preventDefault();
+            if (dropdown.hidden) {
+                renderResults(input.value);
+            }
+            setActiveIndex(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+        } else if (event.key === "Escape") {
+            closeDropdown();
+            input.blur();
+        }
+    });
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const items = getNavigableItems();
+        if (!dropdown.hidden && activeIndex >= 0 && items[activeIndex]) {
+            window.location.href = items[activeIndex].href;
+            return;
+        }
+        const q = input.value.trim();
+        if (!q) {
+            window.location.href = "./explore_recipes.html";
+            return;
+        }
+
+        const recipes = getCatalog();
+        const qLower = q.toLowerCase();
+        const matchedRecipes = recipes.filter((r) => matchesRecipe(r, q));
+        const exactTitle = matchedRecipes.find((r) => String(r.title || "").toLowerCase() === qLower);
+
+        if (exactTitle) {
+            window.location.href = `./recipes.ditail.html?id=${encodeURIComponent(exactTitle.id)}`;
+            return;
+        }
+
+        if (matchedRecipes.length === 1) {
+            window.location.href = `./recipes.ditail.html?id=${encodeURIComponent(matchedRecipes[0].id)}`;
+            return;
+        }
+
+        const exactCategory = recipes
+            .map((r) => r.category)
+            .find((c) => c && c.toLowerCase() === qLower);
+        if (exactCategory) {
+            window.location.href = `./explore_recipes.html?category=${encodeURIComponent(exactCategory)}`;
+            return;
+        }
+
+        window.location.href = `./explore_recipes.html?q=${encodeURIComponent(q)}`;
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!wrap.contains(event.target)) {
+            closeDropdown();
+        }
+    });
+});
+
+function initHeroSlider() {
+    const slider = document.getElementById("heroSlider");
+    const track = document.getElementById("heroSliderTrack");
+    const dotsWrap = document.getElementById("heroSliderDots");
+    const prevBtn = document.getElementById("heroSlidePrev");
+    const nextBtn = document.getElementById("heroSlideNext");
+    const cardLink = document.getElementById("heroFloatingCard");
+    const titleEl = document.getElementById("heroSlideTitle");
+    const subtitleEl = document.getElementById("heroSlideSubtitle");
+
+    if (!slider || !track) return;
+
+    const slides = Array.from(track.querySelectorAll(".hero-slide"));
+    if (slides.length < 2) return;
+
+    let currentIndex = slides.findIndex((img) => img.classList.contains("is-active"));
+    if (currentIndex < 0) currentIndex = 0;
+
+    let wheelLocked = false;
+    let autoplayTimer = null;
+    let isHovered = false;
+
+    const dots = slides.map((img, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = `hero-slider-dot${i === currentIndex ? " is-active" : ""}`;
+        dot.setAttribute("aria-label", `Show slide ${i + 1}: ${img.dataset.title || img.alt}`);
+        dot.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showSlide(i);
+            restartAutoplay();
+        });
+        if (dotsWrap) dotsWrap.appendChild(dot);
+        return dot;
+    });
+
+    function showSlide(next) {
+        currentIndex = (next + slides.length) % slides.length;
+        slides.forEach((img, i) => img.classList.toggle("is-active", i === currentIndex));
+        dots.forEach((dot, i) => dot.classList.toggle("is-active", i === currentIndex));
+
+        const activeSlide = slides[currentIndex];
+        if (titleEl && activeSlide.dataset.title) {
+            titleEl.textContent = activeSlide.dataset.title;
+        }
+        if (subtitleEl && activeSlide.dataset.subtitle) {
+            subtitleEl.textContent = activeSlide.dataset.subtitle;
+        }
+        if (cardLink) {
+            cardLink.setAttribute("href", activeSlide.dataset.href || "./explore_recipes.html");
+        }
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        if (isHovered) return;
+        autoplayTimer = setInterval(() => {
+            showSlide(currentIndex + 1);
+        }, 3000);
+    }
+
+    function stopAutoplay() {
+        if (autoplayTimer) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+    }
+
+    function restartAutoplay() {
+        startAutoplay();
+    }
+
+    // Mouse wheel scroll over the banner changes slides one by one
+    track.addEventListener("wheel", (event) => {
+        if (Math.abs(event.deltaY) < 4 && Math.abs(event.deltaX) < 4) return;
+        event.preventDefault();
+        if (wheelLocked) return;
+        wheelLocked = true;
+        const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+        showSlide(currentIndex + (delta > 0 ? 1 : -1));
+        restartAutoplay();
+        setTimeout(() => {
+            wheelLocked = false;
+        }, 450);
+    }, { passive: false });
+
+    // Touch swipe left/right
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let swiped = false;
+
+    track.addEventListener("touchstart", (event) => {
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        swiped = false;
+        stopAutoplay();
+    }, { passive: true });
+
+    track.addEventListener("touchend", (event) => {
+        const dx = touchStartX - event.changedTouches[0].clientX;
+        const dy = touchStartY - event.changedTouches[0].clientY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            swiped = true;
+            showSlide(currentIndex + (dx > 0 ? 1 : -1));
+        }
+        startAutoplay();
+    }, { passive: true });
+
+    // Click on the image advances to the next slide
+    track.addEventListener("click", (event) => {
+        if (event.target.closest(".hero-slider-arrow, .hero-slider-dots")) return;
+        if (swiped) {
+            swiped = false;
+            return;
+        }
+        showSlide(currentIndex + 1);
+        restartAutoplay();
+    });
+
+    if (prevBtn) {
+        prevBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showSlide(currentIndex - 1);
+            restartAutoplay();
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showSlide(currentIndex + 1);
+            restartAutoplay();
+        });
+    }
+
+    slider.addEventListener("mouseenter", () => {
+        isHovered = true;
+        stopAutoplay();
+    });
+
+    slider.addEventListener("mouseleave", () => {
+        isHovered = false;
+        startAutoplay();
+    });
+
+    showSlide(currentIndex);
+    startAutoplay();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initHeroSlider);
+} else {
+    initHeroSlider();
+}

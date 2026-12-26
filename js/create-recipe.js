@@ -10,7 +10,7 @@
     const DEFAULT_CATEGORIES = [
         "Khmer",
         "Italian",
-        "Thai",
+        "Korean",
         "Seafood",
         "Quick Meals",
         "Desserts",
@@ -37,7 +37,7 @@
         { url: "./images/dish-amok.jpg", label: "Cambodian Fish Amok" },
         { url: "./images/dish-lok-lak.jpg", label: "Beef Lok Lak" },
         { url: "./images/dish-carbonara.jpg", label: "Spaghetti Carbonara" },
-        { url: "./images/dish-green-curry.jpg", label: "Thai Green Curry" },
+        { url: "./images/dish-korean-kimchi.jpg", label: "Korean Kimchi" },
         { url: "./images/dish-salmon.jpg", label: "Garlic Butter Salmon" },
         { url: "./images/dish-mango-sticky-rice.jpg", label: "Mango Sticky Rice" },
     ];
