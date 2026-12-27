@@ -841,7 +841,7 @@
                         authorNameInput.value.trim() ||
                         (currentLocalUser && currentLocalUser.name) ||
                         "Home Cook",
-                    avatar: (currentLocalUser && currentLocalUser.avatar) || "./images/User.png",
+                    avatar: (currentLocalUser && currentLocalUser.avatar) || "./images/default-avatar.jpg",
                     cuisine: authorCuisineInput.value.trim() || `${categorySelect.value} Kitchen`,
                     date: existingRecipe && existingRecipe.author ? existingRecipe.author.date : today,
                     note:

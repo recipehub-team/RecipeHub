@@ -79,7 +79,7 @@ function renderLocalAuthNav() {
 
     const displayName = escape(currentUser.name || currentUser.email || "Member");
     const displayEmail = escape(currentUser.email || "");
-    const avatarSrc = escape(currentUser.avatar || "./images/User.png");
+    const avatarSrc = escape(currentUser.avatar || "./images/default-avatar.jpg");
 
     const desktopHtml = `
         <div class="user-menu" data-local-user-menu>

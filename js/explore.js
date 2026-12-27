@@ -290,8 +290,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         return haystacks.some((h) => String(h || "").toLowerCase().includes(t));
     }
 
-    function renderCardHtml(recipe, likesMap) {
+    function renderCardHtml(recipe, likesMap, dislikesMap = {}) {
         const isLiked = Boolean(likesMap[recipe.id]);
+        const isDisliked = Boolean(dislikesMap[recipe.id]);
         const likeCount = (Number(recipe.likes) || 0) + (isLiked ? 1 : 0);
         const totalTime = (Number(recipe.prep_time) || 0) + (Number(recipe.cook_time) || 0);
         const detailUrl = `./recipes.ditail.html?id=${encodeURIComponent(recipe.id)}`;
@@ -335,10 +336,20 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <img src="${escapeHtml(author.avatar || "./images/User.png")}" alt="${escapeHtml(author.name)}" class="recipe-author-avatar">
                             <span>${escapeHtml(author.name)}</span>
                         </div>
-                        <button type="button" class="like-pill-btn ${isLiked ? "liked" : ""}" data-like-id="${escapeHtml(recipe.id)}" aria-pressed="${isLiked}" aria-label="Like ${escapeHtml(recipe.title)}">
-                            <span data-heart>${isLiked ? "♥" : "♡"}</span>
-                            <span data-count>${likeCount}</span>
-                        </button>
+                        <div class="recipe-card-actions">
+                            <button type="button" class="card-action-pill card-like-pill ${isLiked ? "active" : ""}" data-like-id="${escapeHtml(recipe.id)}" aria-pressed="${isLiked}" aria-label="Like ${escapeHtml(recipe.title)}" title="Like">
+                                <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                </svg>
+                                <span class="card-action-count" data-count>${likeCount}</span>
+                            </button>
+                            <button type="button" class="card-action-pill card-dislike-pill ${isDisliked ? "active" : ""}" data-dislike-id="${escapeHtml(recipe.id)}" aria-pressed="${isDisliked}" aria-label="Dislike ${escapeHtml(recipe.title)}" title="Heartbreak">
+                                <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                    <path d="m12 13-1-1 2-2-3-3 2-2"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                     <div class="recipe-card-view-row">
                         <a href="${detailUrl}" class="recipe-card-view-link">View Recipe →</a>
@@ -354,6 +365,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const difficulty = difficultySelect.value;
         const sort = sortSelect.value;
         const likesMap = D.getLikesMap();
+        const dislikesMap = D.readJsonStorage("recipehub_detail_dislikes_v1", {});
 
         syncUrl(q, category, difficulty, sort);
         updateActiveSummary(q, category, difficulty);
@@ -397,22 +409,98 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
-        grid.innerHTML = results.map((r) => renderCardHtml(r, likesMap)).join("");
+        grid.innerHTML = results.map((r) => renderCardHtml(r, likesMap, dislikesMap)).join("");
+
+        function saveExploreSnapshot(recipe) {
+            const snapshots = D.readJsonStorage("recipehub_reaction_recipes_v1", {});
+            snapshots[recipe.id] = {
+                id: recipe.id,
+                title: recipe.title,
+                image_url: recipe.image_url,
+                category: recipe.category,
+                description: recipe.description,
+                href: `./recipes.ditail.html?id=${encodeURIComponent(recipe.id)}`,
+            };
+            D.writeJsonStorage("recipehub_reaction_recipes_v1", snapshots);
+        }
 
         grid.querySelectorAll("[data-like-id]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const id = btn.dataset.likeId;
                 const recipe = allPublished.find((r) => r.id === id);
                 if (!recipe) return;
-                const liked = D.toggleLocalLike(id);
-                const count = (Number(recipe.likes) || 0) + (liked ? 1 : 0);
-                btn.classList.toggle("liked", liked);
-                btn.setAttribute("aria-pressed", String(liked));
-                btn.querySelector("[data-heart]").textContent = liked ? "♥" : "♡";
-                btn.querySelector("[data-count]").textContent = String(count);
+
+                const likes = D.readJsonStorage("recipehub_detail_likes_v1", {});
+                const dislikes = D.readJsonStorage("recipehub_detail_dislikes_v1", {});
+                const isActive = !Boolean(likes[id]);
+
+                if (isActive) {
+                    likes[id] = true;
+                    delete dislikes[id];
+                    saveExploreSnapshot(recipe);
+                } else {
+                    delete likes[id];
+                }
+
+                D.writeJsonStorage("recipehub_detail_likes_v1", likes);
+                D.writeJsonStorage("recipehub_detail_dislikes_v1", dislikes);
+
+                const count = (Number(recipe.likes) || 0) + (isActive ? 1 : 0);
+                btn.classList.toggle("active", isActive);
+                btn.setAttribute("aria-pressed", String(isActive));
+                const countEl = btn.querySelector("[data-count]");
+                if (countEl) countEl.textContent = String(count);
+
+                const actions = btn.closest(".recipe-card-actions");
+                const dislikeBtn = actions ? actions.querySelector("[data-dislike-id]") : null;
+                if (dislikeBtn && isActive) {
+                    dislikeBtn.classList.remove("active");
+                    dislikeBtn.setAttribute("aria-pressed", "false");
+                }
+
                 showToast(
-                    liked ? `Saved "${recipe.title}"!` : `Removed "${recipe.title}" from saved.`,
+                    isActive ? `Saved "${recipe.title}" to My Recipes!` : `Removed "${recipe.title}" from saved.`,
                     "success"
+                );
+            });
+        });
+
+        grid.querySelectorAll("[data-dislike-id]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const id = btn.dataset.dislikeId;
+                const recipe = allPublished.find((r) => r.id === id);
+                if (!recipe) return;
+
+                const likes = D.readJsonStorage("recipehub_detail_likes_v1", {});
+                const dislikes = D.readJsonStorage("recipehub_detail_dislikes_v1", {});
+                const isActive = !Boolean(dislikes[id]);
+
+                if (isActive) {
+                    dislikes[id] = true;
+                    delete likes[id];
+                    saveExploreSnapshot(recipe);
+                } else {
+                    delete dislikes[id];
+                }
+
+                D.writeJsonStorage("recipehub_detail_likes_v1", likes);
+                D.writeJsonStorage("recipehub_detail_dislikes_v1", dislikes);
+
+                btn.classList.toggle("active", isActive);
+                btn.setAttribute("aria-pressed", String(isActive));
+
+                const actions = btn.closest(".recipe-card-actions");
+                const likeBtn = actions ? actions.querySelector("[data-like-id]") : null;
+                if (likeBtn && isActive) {
+                    likeBtn.classList.remove("active");
+                    likeBtn.setAttribute("aria-pressed", "false");
+                    const countEl = likeBtn.querySelector("[data-count]");
+                    if (countEl) countEl.textContent = String(Number(recipe.likes) || 0);
+                }
+
+                showToast(
+                    isActive ? `Added "${recipe.title}" to Disliked Recipes.` : `Removed dislike from "${recipe.title}".`,
+                    "info"
                 );
             });
         });

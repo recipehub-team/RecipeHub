@@ -52,70 +52,79 @@
         </div>
     </header>
 
-    <section class="page-header">
-        <div class="container page-header-inner">
-            <div>
-                <span class="section-eyebrow">Account Settings</span>
-                <h1>My Profile</h1>
-                <p>Personalize your cook profile, view liked dishes, and manage your security.</p>
-            </div>
-            <a href="./admin/index.html" class="btn btn-accent hidden" id="profileAdminShortcut">🛡️ Open Admin Dashboard</a>
-        </div>
-    </section>
-
-    <main class="section">
+    <main class="section profile-page">
         <div class="container" id="guardContainer">
-            <div class="profile-layout">
-                <!-- Sidebar Card -->
-                <aside class="card profile-sidebar-card">
-                    <div id="profileAvatarWrap"></div>
-                    <input type="file" id="avatarFileInput" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
-                    <button type="button" class="btn btn-outline btn-sm" id="uploadAvatarBtn" style="margin-bottom:16px;">Change Photo</button>
+            <div class="profile-modern-shell">
+                <!-- Profile Hero / Cover Banner Card -->
+                <section class="profile-hero-card">
+                    <div class="profile-cover-banner">
+                        <a href="./admin/index.html" class="btn btn-accent btn-sm hidden profile-admin-btn" id="profileAdminShortcut">🛡️ Admin Dashboard</a>
+                    </div>
 
-                    <h2 id="profileSidebarName" style="font-size:19px;">—</h2>
-                    <p id="profileSidebarUsername" style="font-size:12px;margin:4px 0 10px;">—</p>
-                    <span id="profileSidebarRole" class="badge badge-green">Member</span>
-                    <small id="profileSidebarJoined" style="display:block;color:var(--text-soft);font-size:11px;margin-top:12px;">—</small>
-
-                    <div class="profile-stats-row">
-                        <div>
-                            <strong id="profileStatRecipes" style="display:block;font-size:20px;color:var(--dark-green);">0</strong>
-                            <small style="font-size:11px;color:var(--text-soft);">Recipes</small>
+                    <div class="profile-hero-body">
+                        <div class="profile-avatar-stack">
+                            <div id="profileAvatarWrap">
+                                <img src="./images/default-avatar.jpg" alt="Profile photo" class="profile-avatar-lg">
+                            </div>
+                            <input type="file" id="avatarFileInput" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
+                            <button type="button" class="profile-avatar-edit-btn" id="uploadAvatarBtn" title="Change photo" aria-label="Change photo">📷</button>
                         </div>
-                        <div>
-                            <strong id="profileStatLikes" style="display:block;font-size:20px;color:var(--accent);">0</strong>
-                            <small style="font-size:11px;color:var(--text-soft);">Liked</small>
+
+                        <div class="profile-identity">
+                            <div class="profile-name-row">
+                                <h1 id="profileSidebarName">Home Cook</h1>
+                                <span id="profileSidebarRole" class="badge badge-green">Member</span>
+                            </div>
+                            <p id="profileSidebarUsername" class="profile-handle">—</p>
+                            <small id="profileSidebarJoined" class="profile-joined">—</small>
+                        </div>
+
+                        <div class="profile-hero-actions">
+                            <a href="./my_recipe.html" class="btn btn-outline btn-sm">My Recipes</a>
+                            <a href="./create-recipe.html" class="btn btn-primary btn-sm">+ Share Recipe</a>
                         </div>
                     </div>
 
-                    <div style="margin-top:18px;display:grid;gap:8px;">
-                        <a href="./my_recipe.html" class="btn btn-soft btn-sm btn-block">Manage My Recipes</a>
-                        <a href="./create-recipe.html" class="btn btn-primary btn-sm btn-block">+ Share New Recipe</a>
+                    <div class="profile-metrics-bar">
+                        <div class="profile-metric">
+                            <strong id="profileStatRecipes">0</strong>
+                            <span>Recipes Shared</span>
+                        </div>
+                        <div class="profile-metric">
+                            <strong id="profileStatLikes">0</strong>
+                            <span>Liked Recipes</span>
+                        </div>
                     </div>
-                </aside>
+                </section>
 
-                <!-- Main Tabs -->
-                <div>
-                    <div class="tabs">
-                        <button type="button" class="tab-btn active" data-tab="tabEditProfile">Edit Profile</button>
-                        <button type="button" class="tab-btn" data-tab="tabLikedRecipes">Liked Recipes</button>
-                        <button type="button" class="tab-btn" data-tab="tabSecurity">Password &amp; Security</button>
+                <!-- Centered Pill Tabs -->
+                <div class="profile-tabs-wrap">
+                    <div class="tabs profile-pill-tabs" role="tablist" aria-label="Profile sections">
+                        <button type="button" class="tab-btn active" data-tab="tabEditProfile" role="tab">Edit Profile</button>
+                        <button type="button" class="tab-btn" data-tab="tabLikedRecipes" role="tab">Liked Recipes</button>
+                        <button type="button" class="tab-btn" data-tab="tabSecurity" role="tab">Password &amp; Security</button>
                     </div>
+                </div>
 
+                <!-- Tab Content -->
+                <div class="profile-content-area">
                     <!-- Edit Profile -->
-                    <section class="tab-panel active card" id="tabEditProfile">
-                        <h2 class="card-title">Profile Information</h2>
+                    <section class="tab-panel active card profile-panel-card" id="tabEditProfile">
+                        <div class="profile-panel-head">
+                            <h2>Profile Information</h2>
+                            <p>Update your personal details and cooking specialty.</p>
+                        </div>
                         <div id="profileAlert" class="alert hidden" role="alert"></div>
 
                         <form id="profileUpdateForm">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="profileFullName" class="form-label">Full Name</label>
-                                    <input type="text" id="profileFullName" class="form-control" required>
+                                    <input type="text" id="profileFullName" class="form-control" required placeholder="Your full name">
                                 </div>
                                 <div class="form-group">
                                     <label for="profileUsername" class="form-label">Username</label>
-                                    <input type="text" id="profileUsername" class="form-control" required>
+                                    <input type="text" id="profileUsername" class="form-control" required placeholder="e.g., chef_name">
                                 </div>
                             </div>
 
@@ -136,21 +145,26 @@
                                           placeholder="Tell the community about your cooking style..."></textarea>
                             </div>
 
-                            <button type="submit" id="saveProfileBtn" class="btn btn-primary">Save Profile Changes</button>
+                            <div class="profile-form-footer">
+                                <button type="submit" id="saveProfileBtn" class="btn btn-primary">Save Changes</button>
+                            </div>
                         </form>
                     </section>
 
                     <!-- Liked Recipes -->
                     <section class="tab-panel" id="tabLikedRecipes">
-                        <div class="recipe-grid" id="likedRecipesGrid" style="grid-template-columns:repeat(2,minmax(0,1fr));"></div>
+                        <div class="recipe-grid profile-liked-grid" id="likedRecipesGrid"></div>
                     </section>
 
                     <!-- Security -->
-                    <section class="tab-panel card" id="tabSecurity">
-                        <h2 class="card-title">Change Password</h2>
+                    <section class="tab-panel card profile-panel-card" id="tabSecurity">
+                        <div class="profile-panel-head">
+                            <h2>Password &amp; Security</h2>
+                            <p>Keep your account safe with a strong password.</p>
+                        </div>
                         <div id="passwordAlert" class="alert hidden" role="alert"></div>
 
-                        <form id="passwordChangeForm" style="max-width:440px;">
+                        <form id="passwordChangeForm" style="max-width:460px;">
                             <div class="form-group">
                                 <label for="newPassword" class="form-label">New Password</label>
                                 <input type="password" id="newPassword" class="form-control" minlength="6" required placeholder="At least 6 characters">

@@ -79,7 +79,7 @@ form.addEventListener('submit', (e) => {
         localStorage.setItem('recipehub_user', JSON.stringify({
             email,
             name: fullName,
-            avatar: './images/User.png',
+            avatar: './images/default-avatar.jpg',
             loggedIn: true,
         }));
     } catch (_e) {
