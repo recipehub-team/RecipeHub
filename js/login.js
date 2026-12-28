@@ -67,7 +67,7 @@ co.addEventListener('submit', (e) => {
         localStorage.setItem('recipehub_user', JSON.stringify({
             email,
             name: fullName,
-            avatar: './images/default-avatar.jpg',
+            avatar: './images/profile.png',
             loggedIn: true,
         }));
     } catch (_e) {

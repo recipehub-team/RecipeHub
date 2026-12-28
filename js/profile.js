@@ -80,7 +80,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             const name = localUser.name || "Home Cook";
             const email = localUser.email || "";
             const username = localUser.username || (email ? email.split("@")[0] : "home_cook");
-            const avatar = localUser.avatar || "./images/default-avatar.jpg";
+            const avatar =
+                localUser.avatar && localUser.avatar !== "./images/default-avatar.jpg"
+                    ? localUser.avatar
+                    : "./images/profile.png";
 
             if (avatarPreviewWrap) {
                 avatarPreviewWrap.innerHTML = `<img src="${avatar}" alt="${name}" class="profile-avatar-lg">`;
@@ -137,7 +140,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => {
-                    localUser.avatar = String(reader.result || "./images/default-avatar.jpg");
+                    localUser.avatar = String(reader.result || "./images/profile.png");
                     try {
                         localStorage.setItem("recipehub_user", JSON.stringify(localUser));
                     } catch (_e) {
