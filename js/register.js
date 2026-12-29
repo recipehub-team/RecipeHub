@@ -101,41 +101,30 @@ form.addEventListener('submit', async (e) => {
         return;
     }
 
-    let passwordHash = null;
-    if (typeof window.hashRecipeHubPassword === 'function') {
-        try {
-            passwordHash = await window.hashRecipeHubPassword(password);
-        } catch (_e) {
-            passwordHash = null;
-        }
+    if (!window.sb) {
+        alert('Cannot connect to the server. Check your internet connection.');
+        return;
     }
 
-    try {
-        const users = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const list = Array.isArray(users) ? users : [];
-        const existingIndex = list.findIndex(
-            (u) => u && typeof u.email === 'string' && u.email.toLowerCase() === email.toLowerCase()
-        );
-        const record = passwordHash ? { name: fullName, email, passwordHash } : { name: fullName, email };
-        if (existingIndex >= 0) {
-            list[existingIndex] = record;
-        } else {
-            list.push(record);
-        }
-        localStorage.setItem('recipehub_registered_users', JSON.stringify(list));
-        localStorage.setItem('recipehub_user', JSON.stringify({
-            email,
-            name: fullName,
-            avatar: './images/profile.png',
-            loggedIn: true,
-        }));
-    } catch (_e) {
-        // Ignore storage errors
-    }
+    if (registerSubmitBtn) registerSubmitBtn.disabled = true;
 
-    if (registerSubmitBtn) {
-        registerSubmitBtn.disabled = true;
+    const { data, error } = await window.sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } },
+    });
+    if (error || !data.session) {
+        if (registerSubmitBtn) registerSubmitBtn.disabled = false;
+        if (registerAlert) {
+            registerAlert.className = error ? 'alert alert-error' : 'alert alert-success';
+            registerAlert.textContent = error
+                ? error.message
+                : 'Check your email to confirm your account, then log in.';
+        }
+        return;
     }
+    window.appAuth.saveUser(data.user);
+
     if (registerAlert) {
         registerAlert.className = 'alert alert-success';
         registerAlert.textContent = 'Registration successful! Redirecting...';
