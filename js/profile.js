@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (profile.role === "admin") {
             sidebarRole.className = "badge badge-orange";
-            sidebarRole.textContent = "🛡️ Administrator";
+            sidebarRole.innerHTML = `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Administrator`;
             if (adminShortcut) adminShortcut.classList.remove("hidden");
         } else {
             sidebarRole.className = "badge badge-green";
@@ -441,7 +441,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (validRecipes.length === 0) {
                 likedGrid.innerHTML = `
                     <div class="empty-state" style="grid-column:1 / -1;">
-                        <div class="empty-icon">♡</div>
+                        <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></div>
                         <h3>No Liked Recipes Yet</h3>
                         <p>Explore the community kitchen and tap the heart on dishes you want to save.</p>
                         <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Explore Recipes</a>

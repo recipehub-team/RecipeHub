@@ -3466,6 +3466,99 @@ textarea.form-control {
 /* ============================================================
    RECIPE DETAIL ENHANCEMENTS & CARD VIEW LINK
    ============================================================ */
+.recipe-card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.recipe-card-actions,
+.like-pill-btn,
+.recipe-owner-actions,
+.recipe-card-owner-btns {
+    position: relative;
+    z-index: 2;
+}
+
+.recipe-card {
+    cursor: pointer;
+}
+
+.ui-icon {
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    vertical-align: -0.15em;
+    flex-shrink: 0;
+}
+
+.ui-icon-xs {
+    width: 12px;
+    height: 12px;
+}
+
+.ui-icon-sm {
+    width: 14px;
+    height: 14px;
+}
+
+.ui-icon-md {
+    width: 16px;
+    height: 16px;
+}
+
+.ui-icon-lg {
+    width: 36px;
+    height: 36px;
+}
+
+.ui-icon-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.recipe-card-meta span,
+.recipe-card-featured,
+.floating-badge-top,
+.meta-box small,
+.info-callout strong,
+.detail-actions .btn,
+.step-meta,
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.meta-box small {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.info-callout strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+}
+
+.tips-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--honey);
+    flex-shrink: 0;
+}
+
 .recipe-card-media-link {
     display: block;
     width: 100%;

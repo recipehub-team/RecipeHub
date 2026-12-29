@@ -25,6 +25,34 @@
     const getAllRecipes = D.getAllRecipes;
     const initMobileNav = D.initMobileNav;
 
+    const ICONS = {
+        timer: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>`,
+        flame: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>`,
+        clock: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+        utensils: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>`,
+        utensilsLg: `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>`,
+        star: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+        heartOutline: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+        heartFilled: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+        printer: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg>`,
+        link: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`,
+        edit: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>`,
+        trash: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`,
+        bulb: `<svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>`,
+        serve: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8 16h16a10 10 0 0 0-8-16Z"></path><path d="M2 18h20"></path><path d="M12 2v2"></path></svg>`,
+        box: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>`,
+    };
+
+    function renderStepMeta(meta) {
+        const raw = String(meta || "").trim();
+        if (!raw) return "";
+        const clean = raw.replace(/^[⏱💡]\s*/, "");
+        if (raw.startsWith("⏱") || /\d+\s*(min|mins|minute|sec|hr|hour)/i.test(clean)) {
+            return `${ICONS.timer} ${escapeHtml(clean)}`;
+        }
+        return `${ICONS.bulb} ${escapeHtml(clean)}`;
+    }
+
     // Detect which page the user came from so the Back button returns there
     function getBackTarget() {
         const fallback = { href: "./index.html", label: "Back to Home", canUseHistory: false };
@@ -190,7 +218,7 @@
                                 <div class="comment-actions">
                                     <button type="button" class="text-action-btn comment-reply-trigger" data-reply-to="${escapeHtml(commentKey)}" data-reply-author="${escapeHtml(c.author)}">↩ Reply</button>
                                     ${c.isLocal
-                                        ? `<button type="button" class="text-action-btn danger" data-delete-local-comment="${escapeHtml(c.id)}">🗑 Delete</button>`
+                                        ? `<button type="button" class="text-action-btn danger ui-icon-inline" data-delete-local-comment="${escapeHtml(c.id)}">${ICONS.trash} Delete</button>`
                                         : ""
                                     }
                                 </div>
@@ -252,7 +280,7 @@
                     <div class="detail-badges">
                         <span class="badge badge-orange">${escapeHtml(recipe.category)}</span>
                         <span class="badge ${difficultyBadgeClass(recipe.difficulty)}">${escapeHtml(recipe.difficulty)}</span>
-                        ${recipe.is_featured ? `<span class="badge badge-gold">★ Popular</span>` : ""}
+                        ${recipe.is_featured ? `<span class="badge badge-gold">${ICONS.star} Popular</span>` : ""}
                     </div>
 
                     <h1>${escapeHtml(recipe.title)}</h1>
@@ -267,19 +295,19 @@
 
                     <div class="detail-meta-grid">
                         <div class="meta-box">
-                            <small>⏱ Prep Time</small>
+                            <small>${ICONS.timer} Prep Time</small>
                             <strong>${escapeHtml(formatDuration(recipe.prep_time))}</strong>
                         </div>
                         <div class="meta-box">
-                            <small>🔥 Cook Time</small>
+                            <small>${ICONS.flame} Cook Time</small>
                             <strong>${escapeHtml(formatDuration(recipe.cook_time))}</strong>
                         </div>
                         <div class="meta-box">
-                            <small>🕒 Total Time</small>
+                            <small>${ICONS.clock} Total Time</small>
                             <strong>${escapeHtml(formatDuration(totalTime))}</strong>
                         </div>
                         <div class="meta-box">
-                            <small>🍽 Servings</small>
+                            <small>${ICONS.utensils} Servings</small>
                             <strong id="metaServingsValue">${currentServings} servings</strong>
                         </div>
                     </div>
@@ -295,7 +323,7 @@
 
                     <div class="detail-actions">
                         <button type="button" class="btn ${isLiked ? "btn-accent" : "btn-outline"}" id="detailLikeBtn" aria-pressed="${isLiked}">
-                            <span id="detailLikeHeart">${isLiked ? "♥" : "♡"}</span>
+                            <span id="detailLikeHeart" class="ui-icon-inline">${isLiked ? ICONS.heartFilled : ICONS.heartOutline}</span>
                             <span>${isLiked ? "Saved" : "Like"} (<span id="detailLikeCount">${likeCount}</span>)</span>
                         </button>
                         <button type="button" class="btn ${isDisliked ? "btn-danger-outline" : "btn-outline"}" id="detailDislikeBtn" aria-pressed="${isDisliked}" title="Heartbreak">
@@ -305,12 +333,12 @@
                             </svg>
                             <span>${isDisliked ? "Disliked" : "Dislike"}</span>
                         </button>
-                        <button type="button" class="btn btn-outline" id="printRecipeBtn">🖨 Print</button>
-                        <button type="button" class="btn btn-outline" id="shareRecipeBtn">🔗 Share Link</button>
+                        <button type="button" class="btn btn-outline" id="printRecipeBtn">${ICONS.printer} Print</button>
+                        <button type="button" class="btn btn-outline" id="shareRecipeBtn">${ICONS.link} Share Link</button>
                         ${recipe.isCustom
                 ? `
-                                <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">✏️ Edit</a>
-                                <button type="button" class="btn btn-danger-outline" id="deleteCustomRecipeBtn">🗑 Delete</button>
+                                <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">${ICONS.edit} Edit</a>
+                                <button type="button" class="btn btn-danger-outline" id="deleteCustomRecipeBtn">${ICONS.trash} Delete</button>
                                 `
                 : ""
             }
@@ -377,7 +405,7 @@
                                 <div class="step-content">
                                     <span class="step-title">${escapeHtml(step.title)}</span>
                                     <p class="step-text">${escapeHtml(step.text)}</p>
-                                    ${step.meta ? `<span class="step-meta">${escapeHtml(step.meta)}</span>` : ""}
+                                    ${step.meta ? `<span class="step-meta">${renderStepMeta(step.meta)}</span>` : ""}
                                 </div>
                             </li>`
                 )
@@ -394,7 +422,7 @@
                 .map(
                     (tip) => `
                             <li>
-                                <span class="tips-icon" aria-hidden="true">💡</span>
+                                <span class="tips-icon" aria-hidden="true">${ICONS.bulb}</span>
                                 <span>${escapeHtml(tip)}</span>
                             </li>`
                 )
@@ -402,11 +430,11 @@
                     </ul>
                     <div class="serving-storage-stack">
                         <div class="info-callout">
-                            <strong>🍚 What to Serve With</strong>
+                            <strong>${ICONS.serve} What to Serve With</strong>
                             <p>${escapeHtml(recipe.serveWith)}</p>
                         </div>
                         <div class="info-callout">
-                            <strong>📦 Storage &amp; Reheating</strong>
+                            <strong>${ICONS.box} Storage &amp; Reheating</strong>
                             <p>${escapeHtml(recipe.storage)}</p>
                         </div>
                     </div>
@@ -454,7 +482,7 @@
                                     <img src="${escapeHtml(r.image_url)}" alt="${escapeHtml(r.image_alt || r.title)}">
                                 </a>
                                 <span class="recipe-card-badge">${escapeHtml(r.category)}</span>
-                                ${r.is_featured ? `<span class="recipe-card-featured">★ Popular</span>` : ""}
+                                ${r.is_featured ? `<span class="recipe-card-featured">${ICONS.star} Popular</span>` : ""}
                             </div>
                             <div class="recipe-card-body">
                                 <h3 class="recipe-card-title">
@@ -462,7 +490,7 @@
                                 </h3>
                                 <p class="recipe-card-desc">${escapeHtml(r.description)}</p>
                                 <div class="recipe-card-meta">
-                                    <span>⏱ ${formatDuration((Number(r.prep_time) || 0) + (Number(r.cook_time) || 0))}</span>
+                                    <span>${ICONS.timer} ${formatDuration((Number(r.prep_time) || 0) + (Number(r.cook_time) || 0))}</span>
                                     <span>• ${escapeHtml(r.difficulty)}</span>
                                     <span>• ${r.servings} servings</span>
                                 </div>
@@ -471,10 +499,7 @@
                                         <img src="${escapeHtml(r.author.avatar)}" alt="${escapeHtml(r.author.name)}" class="recipe-author-avatar">
                                         <span>${escapeHtml(r.author.name)}</span>
                                     </div>
-                                    <span class="badge ${r.is_featured ? "badge-orange" : "badge-green"}">♡ ${r.likes}</span>
-                                </div>
-                                <div class="recipe-card-view-row">
-                                    <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}" class="recipe-card-view-link">View Recipe →</a>
+                                    ${typeof D.renderCardActions === "function" ? D.renderCardActions(r, likesMap) : `<span class="badge badge-orange">${ICONS.heartOutline} ${r.likes}</span>`}
                                 </div>
                             </div>
                         </article>`
@@ -485,6 +510,7 @@
         `;
 
         // Bind ingredient checkbox toggles
+        if (typeof D.bindCardActions === "function") D.bindCardActions(container);
         const ingredientsListEl = document.getElementById("ingredientsList");
         function bindIngredientEvents() {
             ingredientsListEl.querySelectorAll("li[data-ing-index]").forEach((li) => {
@@ -545,7 +571,7 @@
             likeBtn.classList.toggle("btn-accent", isLiked);
             likeBtn.classList.toggle("btn-outline", !isLiked);
             likeBtn.setAttribute("aria-pressed", String(isLiked));
-            likeHeart.textContent = isLiked ? "♥" : "♡";
+            likeHeart.innerHTML = isLiked ? ICONS.heartFilled : ICONS.heartOutline;
             likeBtn.querySelector("span:last-child").innerHTML =
                 `${isLiked ? "Saved" : "Like"} (<span id="detailLikeCount">${likeCount}</span>)`;
 
@@ -767,7 +793,7 @@
         const backTarget = getBackTarget();
         container.innerHTML = `
             <div class="empty-state" style="margin-bottom:36px;">
-                <div class="empty-icon">🍽️</div>
+                <div class="empty-icon">${ICONS.utensilsLg}</div>
                 <h3>Recipe Not Found</h3>
                 <p>We couldn't find a recipe matching "${escapeHtml(requestedId)}". Pick one of our featured dishes below to view full ingredients and steps.</p>
                 <a href="${escapeHtml(backTarget.href)}" class="detail-back-btn" aria-label="${escapeHtml(backTarget.label)}">
@@ -796,9 +822,6 @@
                                 <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}">${escapeHtml(r.title)}</a>
                             </h3>
                             <p class="recipe-card-desc">${escapeHtml(r.description)}</p>
-                            <div class="recipe-card-view-row">
-                                <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}" class="recipe-card-view-link">View Recipe →</a>
-                            </div>
                         </div>
                     </article>`
                 )
@@ -912,7 +935,7 @@
                             <span class="badge badge-orange">${RH.escapeHtml(recipe.category)}</span>
                             <span class="badge ${RH.difficultyBadgeClass(recipe.difficulty)}">${RH.escapeHtml(recipe.difficulty)}</span>
                             ${recipe.status !== "published" ? `<span class="badge ${RH.statusBadgeClass(recipe.status)}">${RH.escapeHtml(recipe.status)}</span>` : ""}
-                            ${recipe.is_featured ? `<span class="badge badge-gold">★ Featured</span>` : ""}
+                            ${recipe.is_featured ? `<span class="badge badge-gold">${ICONS.star} Featured</span>` : ""}
                         </div>
 
                         <h1>${RH.escapeHtml(recipe.title)}</h1>
@@ -920,19 +943,19 @@
 
                         <div class="detail-meta-grid">
                             <div class="meta-box">
-                                <small>⏱ Prep Time</small>
+                                <small>${ICONS.timer} Prep Time</small>
                                 <strong>${RH.escapeHtml(RH.formatDuration(recipe.prep_time))}</strong>
                             </div>
                             <div class="meta-box">
-                                <small>🔥 Cook Time</small>
+                                <small>${ICONS.flame} Cook Time</small>
                                 <strong>${RH.escapeHtml(RH.formatDuration(recipe.cook_time))}</strong>
                             </div>
                             <div class="meta-box">
-                                <small>🕒 Total Time</small>
+                                <small>${ICONS.clock} Total Time</small>
                                 <strong>${RH.escapeHtml(RH.formatDuration(totalTime))}</strong>
                             </div>
                             <div class="meta-box">
-                                <small>🍽 Servings</small>
+                                <small>${ICONS.utensils} Servings</small>
                                 <strong>${Number(recipe.servings) || 1} servings</strong>
                             </div>
                         </div>
@@ -950,15 +973,15 @@
 
                         <div class="detail-actions">
                             <button type="button" class="btn ${isLiked ? "btn-accent" : "btn-outline"} ${isLiked ? "liked" : ""}" id="detailLikeBtn">
-                                <span data-like-heart>${isLiked ? "♥" : "♡"}</span>
+                                <span data-like-heart class="ui-icon-inline">${isLiked ? ICONS.heartFilled : ICONS.heartOutline}</span>
                                 <span>Like (<span data-like-count>${likeCount}</span>)</span>
                             </button>
-                            <button type="button" class="btn btn-outline" id="printRecipeBtn">🖨 Print</button>
-                            <button type="button" class="btn btn-outline" id="shareRecipeBtn">🔗 Share Link</button>
+                            <button type="button" class="btn btn-outline" id="printRecipeBtn">${ICONS.printer} Print</button>
+                            <button type="button" class="btn btn-outline" id="shareRecipeBtn">${ICONS.link} Share Link</button>
                             ${canManage
                     ? `
-                                    <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">✏️ Edit</a>
-                                    <button type="button" class="btn btn-danger-outline" id="deleteRecipeBtn">🗑 Delete</button>
+                                    <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">${ICONS.edit} Edit</a>
+                                    <button type="button" class="btn btn-danger-outline" id="deleteRecipeBtn">${ICONS.trash} Delete</button>
                                     `
                     : ""
                 }

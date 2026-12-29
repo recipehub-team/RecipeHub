@@ -50,17 +50,17 @@
                 {
                     title: "Prepare the Fish & Leaves",
                     text: "Pat the fish fillets dry with paper towels and cut into even bite-size cubes so they cook uniformly. Wash the spinach or noni leaves and line the bottom of each banana leaf bowl or ramekin.",
-                    meta: "⏱ 8 mins",
+                    meta: "8 mins",
                 },
                 {
                     title: "Build the Coconut Curry Base",
                     text: "In a large mixing bowl, whisk the kroeung paste with coconut milk (set aside 3 tbsp of thick cream for garnish) until smooth and golden. Stir in fish sauce, palm sugar, salt, and beaten eggs.",
-                    meta: "💡 Whisk until silky",
+                    meta: "Whisk until silky",
                 },
                 {
                     title: "Fold in the Fish",
                     text: "Gently fold the fish cubes and half of the finely sliced kaffir lime leaves into the custard mixture. Let sit for 5 minutes so the fish absorbs the aromatic herbs.",
-                    meta: "⏱ 5 mins rest",
+                    meta: "5 mins rest",
                 },
                 {
                     title: "Fill the Bowls",
@@ -70,7 +70,7 @@
                 {
                     title: "Steam Until Just Set",
                     text: "Bring water to a gentle simmer in a steamer. Steam covered over medium-low heat until the custard is set in the center and the fish flakes easily. Avoid boiling rapidly to keep the texture smooth.",
-                    meta: "⏱ 18–20 mins · Medium-low",
+                    meta: "18–20 mins · Medium-low",
                 },
                 {
                     title: "Garnish & Serve Warm",
@@ -148,12 +148,12 @@
                 {
                     title: "Marinate the Beef Cubes",
                     text: "Toss the cubed beef with oyster sauce, soy sauce, sugar, minced garlic, and half the black pepper. Let marinate while you prep the salad bed.",
-                    meta: "⏱ 10 mins",
+                    meta: "10 mins",
                 },
                 {
                     title: "Mix the Lime Pepper Dipping Sauce",
                     text: "In a small dipping bowl, stir together fresh lime juice, sea salt, and plenty of freshly cracked black pepper until the salt mostly dissolves.",
-                    meta: "⏱ 2 mins",
+                    meta: "2 mins",
                 },
                 {
                     title: "Arrange the Fresh Salad Bed",
@@ -163,7 +163,7 @@
                 {
                     title: "Sear Over High Heat",
                     text: "Heat oil in a wok or heavy skillet until lightly smoking. Add beef in a single layer and let sear undisturbed for 1–2 minutes to develop a deep caramelized crust, then toss briefly until cooked to your liking.",
-                    meta: "⏱ 4–5 mins · High heat",
+                    meta: "4–5 mins · High heat",
                 },
                 {
                     title: "Spoon & Serve Immediately",
@@ -229,12 +229,12 @@
                 {
                     title: "Boil the Spaghetti",
                     text: "Bring a pot of salted water to a rolling boil. Cook spaghetti until just al dente (about 1 minute shy of package directions). Scoop out and reserve at least 1/2 cup of the cloudy pasta water before draining.",
-                    meta: "⏱ 9–10 mins",
+                    meta: "9–10 mins",
                 },
                 {
                     title: "Crisp the Pancetta",
                     text: "While pasta boils, add diced pancetta to a cold skillet and cook over medium heat until golden and crisp with plenty of rendered fat. Turn off the heat.",
-                    meta: "⏱ 6–7 mins · Medium",
+                    meta: "6–7 mins · Medium",
                 },
                 {
                     title: "Whisk the Creamy Sauce",
@@ -244,7 +244,7 @@
                 {
                     title: "Toss Off the Heat",
                     text: "Transfer hot drained spaghetti directly into the skillet with pancetta. Let cool for 30 seconds off the burner, then pour in the egg-cheese mixture along with a splash of warm pasta water.",
-                    meta: "💡 Pan off burner",
+                    meta: "Pan off burner",
                 },
                 {
                     title: "Emulsify & Serve",
@@ -313,7 +313,7 @@
                 {
                     title: "Salt the Napa Cabbage",
                     text: "Toss the cut napa cabbage with coarse sea salt in a large bowl until evenly coated. Let rest until wilted and flexible, turning once halfway through.",
-                    meta: "⏱ 20 mins rest",
+                    meta: "20 mins rest",
                 },
                 {
                     title: "Rinse & Drain Well",
@@ -323,12 +323,12 @@
                 {
                     title: "Mix the Gochugaru Paste",
                     text: "In a bowl, stir together the gochugaru chili flakes, minced garlic, grated ginger, fish sauce (or soy sauce), sugar, and a splash of water to form a bright red paste.",
-                    meta: "⏱ 5 mins",
+                    meta: "5 mins",
                 },
                 {
                     title: "Coat Cabbage & Veggies",
                     text: "Wearing gloves, massage the chili paste thoroughly into every leaf along with the scallions and julienned carrots until evenly coated.",
-                    meta: "⏱ 5 mins",
+                    meta: "5 mins",
                 },
                 {
                     title: "Pack, Rest & Garnish",
@@ -396,22 +396,22 @@
                 {
                     title: "Dry & Season the Salmon",
                     text: "Blot both salmon fillets thoroughly with paper towels. Season evenly on all sides with sea salt and freshly cracked black pepper.",
-                    meta: "⏱ 2 mins",
+                    meta: "2 mins",
                 },
                 {
                     title: "Sear Until Golden",
                     text: "Heat olive oil in a large skillet over medium-high heat. Place salmon in the pan (skin-side down if using skin-on) and sear undisturbed until a crisp golden crust forms.",
-                    meta: "⏱ 4–5 mins · Medium-high",
+                    meta: "4–5 mins · Medium-high",
                 },
                 {
                     title: "Add Asparagus & Garlic Butter",
                     text: "Flip the salmon gently. Add trimmed asparagus spears beside the fish, lower heat to medium, and drop in the butter and minced garlic.",
-                    meta: "⏱ 4 mins · Medium",
+                    meta: "4 mins · Medium",
                 },
                 {
                     title: "Baste with Herb Butter",
                     text: "Tilt the skillet slightly and spoon the foaming garlic butter over the salmon fillets repeatedly for 1–2 minutes until just flaky and glossy. Squeeze fresh lemon juice over everything.",
-                    meta: "💡 Keep spooning",
+                    meta: "Keep spooning",
                 },
                 {
                     title: "Plate & Garnish",
@@ -477,22 +477,22 @@
                 {
                     title: "Soak & Steam the Sticky Rice",
                     text: "Rinse the glutinous rice until the water runs mostly clear, then soak for 2–4 hours (or overnight). Drain well and steam over simmering water in a cloth-lined steamer until tender and translucent.",
-                    meta: "⏱ 20–25 mins steam",
+                    meta: "20–25 mins steam",
                 },
                 {
                     title: "Warm the Sweet Coconut Syrup",
                     text: "In a small saucepan over low heat, gently warm 1 cup coconut milk with 1/3 cup sugar and 1/4 tsp salt until fully dissolved. Do not boil.",
-                    meta: "⏱ 3 mins · Low heat",
+                    meta: "3 mins · Low heat",
                 },
                 {
                     title: "Soak the Hot Rice",
                     text: "Transfer the hot steamed rice to a bowl and pour the warm sweet coconut milk over it. Stir gently, cover tightly, and let sit so the grains absorb every drop.",
-                    meta: "⏱ 15 mins rest",
+                    meta: "15 mins rest",
                 },
                 {
                     title: "Make the Salted Coconut Drizzle",
                     text: "Simmer the remaining 2/3 cup coconut milk with 1 tbsp sugar, 1/4 tsp salt, and the cornstarch slurry until lightly thickened and glossy.",
-                    meta: "⏱ 3 mins",
+                    meta: "3 mins",
                 },
                 {
                     title: "Slice Mango & Plate",
@@ -687,6 +687,141 @@
         });
     }
 
+    function renderCardActions(recipe, likesMap) {
+        const map = likesMap || getLikesMap();
+        const isLiked = Boolean(map[recipe.id]);
+        const likeCount = (Number(recipe.likes) || 0) + (isLiked ? 1 : 0);
+        const safeId = escapeHtml(recipe.id);
+        const safeTitle = escapeHtml(recipe.title || "Recipe");
+
+        return `
+            <div class="recipe-card-actions" data-card-id="${safeId}">
+                <button type="button" class="card-action-pill card-like-pill${isLiked ? " active" : ""}" data-card-like="${safeId}" aria-label="Like ${safeTitle}" aria-pressed="${isLiked}" title="Like">
+                    <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                    </svg>
+                    <span class="card-action-count">${likeCount}</span>
+                </button>
+                <button type="button" class="card-action-pill card-dislike-pill" data-card-dislike="${safeId}" aria-label="Heartbreak ${safeTitle}" aria-pressed="false" title="Heartbreak">
+                    <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                        <path d="m12 13-1-1 2-2-3-3 2-2"></path>
+                    </svg>
+                </button>
+                <button type="button" class="card-action-pill card-share-pill" data-card-share="${safeId}" aria-label="Share ${safeTitle}" title="Share">
+                    <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </button>
+            </div>
+        `;
+    }
+
+    function bindCardActions(container) {
+        if (!container || container.dataset.cardActionsBound === "true") return;
+        container.dataset.cardActionsBound = "true";
+
+        container.addEventListener("click", async (event) => {
+            const btn = event.target.closest(".card-action-pill");
+            if (!btn || !container.contains(btn)) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            const actions = btn.closest(".recipe-card-actions");
+            const card = btn.closest(".recipe-card");
+            const recipeId = actions ? actions.dataset.cardId : "";
+            const recipe = getAllRecipes().find((r) => r.id === recipeId);
+
+            if (btn.classList.contains("card-like-pill")) {
+                const countEl = btn.querySelector(".card-action-count");
+                let isActive;
+
+                if (recipe) {
+                    isActive = toggleLocalLike(recipe.id);
+                    if (countEl) {
+                        countEl.textContent = String((Number(recipe.likes) || 0) + (isActive ? 1 : 0));
+                    }
+                    showToast(
+                        isActive ? `Saved "${recipe.title}"!` : `Removed "${recipe.title}" from saved.`,
+                        "success"
+                    );
+                } else {
+                    isActive = btn.classList.toggle("active");
+                    if (countEl) {
+                        const current = parseInt(countEl.textContent, 10) || 0;
+                        countEl.textContent = String(Math.max(0, current + (isActive ? 1 : -1)));
+                    }
+                }
+
+                btn.classList.toggle("active", isActive);
+                btn.setAttribute("aria-pressed", String(isActive));
+
+                if (isActive && actions) {
+                    const dislikeBtn = actions.querySelector(".card-dislike-pill");
+                    if (dislikeBtn) {
+                        dislikeBtn.classList.remove("active");
+                        dislikeBtn.setAttribute("aria-pressed", "false");
+                    }
+                }
+                return;
+            }
+
+            if (btn.classList.contains("card-dislike-pill")) {
+                const isActive = btn.classList.toggle("active");
+                btn.setAttribute("aria-pressed", String(isActive));
+
+                if (isActive && actions) {
+                    const likeBtn = actions.querySelector(".card-like-pill");
+                    if (likeBtn && likeBtn.classList.contains("active")) {
+                        likeBtn.classList.remove("active");
+                        likeBtn.setAttribute("aria-pressed", "false");
+                        const countEl = likeBtn.querySelector(".card-action-count");
+                        if (recipe) {
+                            const likesMap = getLikesMap();
+                            likesMap[recipe.id] = false;
+                            writeJsonStorage(STORAGE_LIKES_KEY, likesMap);
+                            if (countEl) countEl.textContent = String(Number(recipe.likes) || 0);
+                        } else if (countEl) {
+                            const current = parseInt(countEl.textContent, 10) || 0;
+                            countEl.textContent = String(Math.max(0, current - 1));
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (btn.classList.contains("card-share-pill")) {
+                const titleLink = card ? card.querySelector(".recipe-card-title a") : null;
+                const title = recipe ? recipe.title : (titleLink ? titleLink.textContent.trim() : "Chom-En Recipe");
+                const url = titleLink ? titleLink.href : window.location.href;
+
+                try {
+                    if (navigator.share) {
+                        await navigator.share({ title, url });
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(url);
+                        showToast("Recipe link copied to clipboard!", "success");
+                    }
+                    btn.classList.add("copied");
+                    btn.setAttribute("title", "Link copied!");
+                    setTimeout(() => {
+                        btn.classList.remove("copied");
+                        btn.setAttribute("title", "Share");
+                    }, 1500);
+                } catch (err) {
+                    if (err && err.name !== "AbortError") {
+                        console.warn("Could not share recipe:", err);
+                    }
+                }
+            }
+        });
+    }
+
     window.ChomEnData = {
         LOCAL_RECIPES,
         DEFAULT_CATEGORIES,
@@ -706,6 +841,8 @@
         getPublishedRecipes,
         getLikesMap,
         toggleLocalLike,
+        renderCardActions,
+        bindCardActions,
         initMobileNav,
     };
 })();
