@@ -36,9 +36,44 @@ if (menuToggle && navLinks) {
 
 // Alert Sound
 const form = document.getElementById("registerForm");
-const alertSound = new Audio("Audio/done.mp3");
+const registerAlert = document.getElementById("registerAlert");
+const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+const alertSound = new Audio(new URL("../Audio/done.mp3", import.meta.url).href);
+alertSound.preload = "auto";
 
-form.addEventListener('submit', (e) => {
+function playSoundAndWait(audio, maxWaitMs = 3000) {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            audio.removeEventListener('ended', finish);
+            audio.removeEventListener('error', finish);
+            resolve();
+        };
+
+        const timer = setTimeout(finish, maxWaitMs);
+        audio.addEventListener('ended', finish, { once: true });
+        audio.addEventListener('error', finish, { once: true });
+
+        try {
+            audio.currentTime = 0;
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((error) => {
+                    console.error("Could not play the confirmation sound:", error);
+                    finish();
+                });
+            }
+        } catch (error) {
+            console.error("Could not play the confirmation sound:", error);
+            finish();
+        }
+    });
+}
+
+form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const nameInput = document.getElementById('regFullName');
@@ -86,13 +121,17 @@ form.addEventListener('submit', (e) => {
         // Ignore storage errors
     }
 
-    alertSound.currentTime = 0;
-    alertSound.play().catch((error) => {
-        console.error("Could not play the confirmation sound:", error);
-    });
+    if (registerSubmitBtn) {
+        registerSubmitBtn.disabled = true;
+    }
+    if (registerAlert) {
+        registerAlert.className = 'alert alert-success';
+        registerAlert.textContent = 'Registration successful! Redirecting...';
+    }
 
-    // alert 
-    alert("Registration successful!");
+    // Play confirmation sound and wait for it to finish before showing alert and redirecting
+    await playSoundAndWait(alertSound);
+    alert('Registration successful!');
 
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');

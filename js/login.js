@@ -37,8 +37,44 @@ if (menuToggle && navLinks) {
 
 
 const co = document.getElementById('co');
+const loginAlert = document.getElementById('loginAlert');
+const loginSubmitBtn = document.getElementById('loginSubmitBtn');
 const sound = new Audio(new URL("../Audio/done.mp3", import.meta.url).href);
-co.addEventListener('submit', (e) => {
+sound.preload = "auto";
+
+function playSoundAndWait(audio, maxWaitMs = 3000) {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            audio.removeEventListener('ended', finish);
+            audio.removeEventListener('error', finish);
+            resolve();
+        };
+
+        const timer = setTimeout(finish, maxWaitMs);
+        audio.addEventListener('ended', finish, { once: true });
+        audio.addEventListener('error', finish, { once: true });
+
+        try {
+            audio.currentTime = 0;
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((error) => {
+                    console.error("Could not play the confirmation sound:", error);
+                    finish();
+                });
+            }
+        } catch (error) {
+            console.error("Could not play the confirmation sound:", error);
+            finish();
+        }
+    });
+}
+
+co.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     // Get Value
@@ -74,12 +110,17 @@ co.addEventListener('submit', (e) => {
         // Ignore storage write errors
     }
 
-    // alert sound
-    sound.currentTime = 0;
-    sound.play().catch((error) => {
-        console.error("Could not play the confirmation sound:", error);
-    });
-    alert('You have succesful!');
+    if (loginSubmitBtn) {
+        loginSubmitBtn.disabled = true;
+    }
+    if (loginAlert) {
+        loginAlert.className = 'alert alert-success';
+        loginAlert.textContent = 'Login successful! Redirecting...';
+    }
+
+    // Play confirmation sound and wait for it to finish before showing alert and redirecting
+    await playSoundAndWait(sound);
+    alert('Login successful!');
 
     // Redirect back to requested page (e.g., share page) or home
     const params = new URLSearchParams(window.location.search);
