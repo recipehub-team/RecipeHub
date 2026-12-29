@@ -101,16 +101,28 @@ form.addEventListener('submit', async (e) => {
         return;
     }
 
+    let passwordHash = null;
+    if (typeof window.hashRecipeHubPassword === 'function') {
+        try {
+            passwordHash = await window.hashRecipeHubPassword(password);
+        } catch (_e) {
+            passwordHash = null;
+        }
+    }
+
     try {
         const users = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const existingIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
-        const record = { name: fullName, email };
+        const list = Array.isArray(users) ? users : [];
+        const existingIndex = list.findIndex(
+            (u) => u && typeof u.email === 'string' && u.email.toLowerCase() === email.toLowerCase()
+        );
+        const record = passwordHash ? { name: fullName, email, passwordHash } : { name: fullName, email };
         if (existingIndex >= 0) {
-            users[existingIndex] = record;
+            list[existingIndex] = record;
         } else {
-            users.push(record);
+            list.push(record);
         }
-        localStorage.setItem('recipehub_registered_users', JSON.stringify(users));
+        localStorage.setItem('recipehub_registered_users', JSON.stringify(list));
         localStorage.setItem('recipehub_user', JSON.stringify({
             email,
             name: fullName,

@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         if (passwordForm) {
-            passwordForm.addEventListener("submit", (e) => {
+            passwordForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const p1 = document.getElementById("newPassword").value;
                 const p2 = document.getElementById("confirmNewPassword").value;
@@ -196,9 +196,55 @@ document.addEventListener("DOMContentLoaded", async () => {
                     passwordAlert.classList.remove("hidden");
                     return;
                 }
+
+                const email = (localUser.email || "").trim();
+                if (!email) {
+                    passwordAlert.className = "alert alert-error";
+                    passwordAlert.textContent = "No email address found for this account.";
+                    passwordAlert.classList.remove("hidden");
+                    return;
+                }
+
+                let passwordHash = null;
+                try {
+                    passwordHash =
+                        typeof window.hashRecipeHubPassword === "function"
+                            ? await window.hashRecipeHubPassword(p1)
+                            : null;
+                } catch (_e) {
+                    passwordHash = null;
+                }
+
+                if (!passwordHash) {
+                    passwordAlert.className = "alert alert-error";
+                    passwordAlert.textContent =
+                        "Could not securely save the password in this browser context. Please open the site via localhost or HTTPS.";
+                    passwordAlert.classList.remove("hidden");
+                    return;
+                }
+
+                try {
+                    const users = JSON.parse(localStorage.getItem("recipehub_registered_users") || "[]");
+                    const list = Array.isArray(users) ? users : [];
+                    const existingIndex = list.findIndex(
+                        (u) => u && typeof u.email === "string" && u.email.toLowerCase() === email.toLowerCase()
+                    );
+                    if (existingIndex >= 0) {
+                        list[existingIndex] = { ...list[existingIndex], passwordHash };
+                    } else {
+                        list.push({ name: localUser.name || email.split("@")[0], email, passwordHash });
+                    }
+                    localStorage.setItem("recipehub_registered_users", JSON.stringify(list));
+                } catch (_e) {
+                    passwordAlert.className = "alert alert-error";
+                    passwordAlert.textContent = "Could not save your new password. Please check browser storage settings.";
+                    passwordAlert.classList.remove("hidden");
+                    return;
+                }
+
                 passwordForm.reset();
                 passwordAlert.className = "alert alert-success";
-                passwordAlert.textContent = "Password updated!";
+                passwordAlert.textContent = "Password updated and saved! Use your new password next time you log in.";
                 passwordAlert.classList.remove("hidden");
             });
         }

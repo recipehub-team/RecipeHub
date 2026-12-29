@@ -86,16 +86,42 @@ co.addEventListener('submit', async (e) => {
         return;
     }
 
-    // Check if the user registered earlier to grab their saved name
+    // Check if the user registered earlier to grab their saved name and verify password
     let fullName = email.split('@')[0];
+    let matchedUser = null;
     try {
         const savedUsers = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const matchedUser = savedUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
+        matchedUser = Array.isArray(savedUsers)
+            ? savedUsers.find((u) => u && typeof u.email === 'string' && u.email.toLowerCase() === email.toLowerCase())
+            : null;
         if (matchedUser && matchedUser.name) {
             fullName = matchedUser.name;
         }
     } catch (_e) {
         // Ignore storage read errors
+    }
+
+    if (loginAlert) {
+        loginAlert.className = 'alert hidden';
+        loginAlert.textContent = '';
+    }
+
+    if (matchedUser && matchedUser.passwordHash && typeof window.hashRecipeHubPassword === 'function') {
+        let enteredHash = null;
+        try {
+            enteredHash = await window.hashRecipeHubPassword(password);
+        } catch (_e) {
+            enteredHash = null;
+        }
+        if (enteredHash && enteredHash !== matchedUser.passwordHash) {
+            if (loginAlert) {
+                loginAlert.className = 'alert alert-error';
+                loginAlert.textContent = 'Incorrect email or password.';
+            } else {
+                alert('Incorrect email or password.');
+            }
+            return;
+        }
     }
 
     // Save logged-in user session

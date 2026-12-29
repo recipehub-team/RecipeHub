@@ -154,4 +154,15 @@ document.addEventListener("click", (event) => {
     }
 });
 
+window.hashRecipeHubPassword = async function hashRecipeHubPassword(password) {
+    if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== "function") {
+        return null;
+    }
+    const data = new TextEncoder().encode(String(password));
+    const digest = await window.crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+};
+
 renderLocalAuthNav();

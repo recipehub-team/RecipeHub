@@ -66,7 +66,7 @@ Do not expose a Supabase secret/service-role key in browser frontend code. Use o
 - `recipes.ditail.html` — Recipe details
 - `create-recipe.html` — Create a recipe
 - `my_recipe.html` — User-created recipes
-- `my_profile.html` — Profile
+- `profile.html` — Profile
 - `login.html` — Login
 - `register.html` — Registration
 
