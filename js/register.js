@@ -101,29 +101,30 @@ form.addEventListener('submit', async (e) => {
         return;
     }
 
-    try {
-        const users = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const existingIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
-        const record = { name: fullName, email };
-        if (existingIndex >= 0) {
-            users[existingIndex] = record;
-        } else {
-            users.push(record);
-        }
-        localStorage.setItem('recipehub_registered_users', JSON.stringify(users));
-        localStorage.setItem('recipehub_user', JSON.stringify({
-            email,
-            name: fullName,
-            avatar: './images/profile.png',
-            loggedIn: true,
-        }));
-    } catch (_e) {
-        // Ignore storage errors
+    if (!window.sb) {
+        alert('Cannot connect to the server. Check your internet connection.');
+        return;
     }
 
-    if (registerSubmitBtn) {
-        registerSubmitBtn.disabled = true;
+    if (registerSubmitBtn) registerSubmitBtn.disabled = true;
+
+    const { data, error } = await window.sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } },
+    });
+    if (error || !data.session) {
+        if (registerSubmitBtn) registerSubmitBtn.disabled = false;
+        if (registerAlert) {
+            registerAlert.className = error ? 'alert alert-error' : 'alert alert-success';
+            registerAlert.textContent = error
+                ? error.message
+                : 'Check your email to confirm your account, then log in.';
+        }
+        return;
     }
+    window.appAuth.saveUser(data.user);
+
     if (registerAlert) {
         registerAlert.className = 'alert alert-success';
         registerAlert.textContent = 'Registration successful! Redirecting...';

@@ -79,40 +79,31 @@ co.addEventListener('submit', async (e) => {
 
     // Get Value
     const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value.trim();
+    const password = document.getElementById('loginPassword').value;
 
     if (!email || !password) {
         alert('Please enter both your email and password.');
         return;
     }
 
-    // Check if the user registered earlier to grab their saved name
-    let fullName = email.split('@')[0];
-    try {
-        const savedUsers = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const matchedUser = savedUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
-        if (matchedUser && matchedUser.name) {
-            fullName = matchedUser.name;
+    if (!window.sb) {
+        alert('Cannot connect to the server. Check your internet connection.');
+        return;
+    }
+
+    if (loginSubmitBtn) loginSubmitBtn.disabled = true;
+
+    const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+    if (error) {
+        if (loginSubmitBtn) loginSubmitBtn.disabled = false;
+        if (loginAlert) {
+            loginAlert.className = 'alert alert-error';
+            loginAlert.textContent = error.message;
         }
-    } catch (_e) {
-        // Ignore storage read errors
+        return;
     }
+    window.appAuth.saveUser(data.user);
 
-    // Save logged-in user session
-    try {
-        localStorage.setItem('recipehub_user', JSON.stringify({
-            email,
-            name: fullName,
-            avatar: './images/profile.png',
-            loggedIn: true,
-        }));
-    } catch (_e) {
-        // Ignore storage write errors
-    }
-
-    if (loginSubmitBtn) {
-        loginSubmitBtn.disabled = true;
-    }
     if (loginAlert) {
         loginAlert.className = 'alert alert-success';
         loginAlert.textContent = 'Login successful! Redirecting...';

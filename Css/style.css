@@ -378,6 +378,13 @@ img {
     width: 100%;
 }
 
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
 .nav-actions {
     display: flex;
     align-items: center;
@@ -3152,10 +3159,12 @@ textarea.form-control {
         display: none;
     }
 
+    .nav-right {
+        gap: 8px;
+    }
+
     .theme-toggle {
-        position: fixed;
-        top: 13px;
-        right: 66px;
+        position: static;
         width: 42px;
         height: 42px;
         padding: 0;
