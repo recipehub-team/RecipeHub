@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (featuredGrid) {
             featuredGrid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">🍳</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></div>
                     <h3>Waiting for Supabase Connection</h3>
                     <p>Connect your database in <code>Frontend/js/config.js</code> to display live recipes shared by the community.</p>
                 </div>`;
@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!recipes || recipes.length === 0) {
             const emptyHtml = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">🥗</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8 16h16a10 10 0 0 0-8-16Z"></path><path d="M2 18h20"></path><path d="M12 2v2"></path></svg></div>
                     <h3>No Recipes Published Yet</h3>
                     <p>Be the first home cook to share a delicious dish with the RecipeHub community!</p>
                     <a href="./create-recipe.html" class="btn btn-primary">Share the First Recipe</a>
@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (featuredGrid) {
             featuredGrid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">⚠️</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></div>
                     <h3>Could Not Load Recipes</h3>
                     <p>${RH.escapeHtml(err.message || "Please verify your Supabase SQL setup and try again.")}</p>
                 </div>`;

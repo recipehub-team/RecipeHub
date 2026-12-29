@@ -151,24 +151,24 @@
 
                         <div class="form-row-3">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="recipePrepTime" class="form-label">⏱ Prep Time (min) *</label>
+                                <label for="recipePrepTime" class="form-label ui-icon-inline"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg> Prep Time (min) *</label>
                                 <input type="number" id="recipePrepTime" class="form-control" min="0" max="1440"
                                     value="15" required>
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="recipeCookTime" class="form-label">🔥 Cook Time (min) *</label>
+                                <label for="recipeCookTime" class="form-label ui-icon-inline"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg> Cook Time (min) *</label>
                                 <input type="number" id="recipeCookTime" class="form-control" min="0" max="2880"
                                     value="25" required>
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="recipeServings" class="form-label">🍽 Servings *</label>
+                                <label for="recipeServings" class="form-label ui-icon-inline"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg> Servings *</label>
                                 <input type="number" id="recipeServings" class="form-control" min="1" max="24" value="4"
                                     required>
                             </div>
                         </div>
 
-                        <div class="create-time-preview" id="totalTimePreview">
-                            🕒 Total Time: 40 mins · 4 servings
+                        <div class="create-time-preview ui-icon-inline" id="totalTimePreview">
+                            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Total Time: 40 mins · 4 servings
                         </div>
 
                         <div class="form-group" style="margin-top:18px;margin-bottom:0;">
@@ -186,7 +186,7 @@
                         </div>
 
                         <div class="upload-dropzone" id="imageDropzone">
-                            <div style="font-size:32px;margin-bottom:8px;">📷</div>
+                            <div style="margin-bottom:8px;color:var(--green);" aria-hidden="true"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg></div>
                             <strong id="dropzoneText" style="display:block;font-size:13px;color:var(--dark-green);">Click
                                 to upload or drag &amp; drop a food photo</strong>
                             <small style="color:var(--text-soft);font-size:11px;">JPEG, PNG, WebP, or GIF · Max 5 MB</small>
@@ -303,12 +303,12 @@
 
                         <div class="form-row">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="recipeServeWith" class="form-label">🍚 What to Serve With</label>
+                                <label for="recipeServeWith" class="form-label ui-icon-inline"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8 16h16a10 10 0 0 0-8-16Z"></path><path d="M2 18h20"></path><path d="M12 2v2"></path></svg> What to Serve With</label>
                                 <textarea id="recipeServeWith" class="form-control" rows="2" maxlength="300"
                                     placeholder="e.g., Steamed jasmine rice, crisp cucumber slices, and fresh herbs."></textarea>
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="recipeStorage" class="form-label">📦 Storage &amp; Reheating</label>
+                                <label for="recipeStorage" class="form-label ui-icon-inline"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg> Storage &amp; Reheating</label>
                                 <textarea id="recipeStorage" class="form-control" rows="2" maxlength="300"
                                     placeholder="e.g., Store in an airtight container in the fridge for up to 2 days."></textarea>
                             </div>

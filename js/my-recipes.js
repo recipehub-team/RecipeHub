@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (guardContainer) {
                 guardContainer.innerHTML = `
                     <div class="card" style="max-width:540px;margin:32px auto;padding:40px 28px;text-align:center;">
-                        <div style="font-size:44px;margin-bottom:14px;" aria-hidden="true">🔒</div>
+                        <div style="margin-bottom:14px;color:var(--green);" aria-hidden="true"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
                         <h2 style="font-size:22px;color:var(--dark-green);margin-bottom:10px;">Please log in to your account</h2>
                         <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin-bottom:24px;">
                             Log in to view, edit, or delete the recipes you have shared.
@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (list.length === 0) {
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column:1 / -1;">
-                        <div class="empty-icon">👩‍🍳</div>
+                        <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"></path><line x1="6" x2="18" y1="17" y2="17"></line></svg></div>
                         <h3>${myRecipes.length === 0 ? "You Haven't Shared Any Recipes Yet" : "No Recipes in This Status"}</h3>
                         <p>${myRecipes.length === 0 ? "Share your favorite homemade dish and it will be saved right here in My Recipes!" : "Try selecting a different status filter above."}</p>
                         <a href="./create-recipe.html" class="btn btn-primary">+ Create Your First Recipe</a>
@@ -144,16 +144,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <div class="recipe-card-body">
                                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
                                     ${statusBadge(r.status)}
-                                    <small style="color:var(--text-soft);font-size:11px;">♥ ${Number(r.likes) || 0} likes</small>
+                                    <small class="ui-icon-inline" style="color:var(--text-soft);font-size:11px;"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg> ${Number(r.likes) || 0} likes</small>
                                 </div>
                                 <h3 class="recipe-card-title"><a href="${detailHref}">${escapeHtml(r.title)}</a></h3>
                                 <p class="recipe-card-desc">${escapeHtml(r.description || "")}</p>
                                 <div class="recipe-card-meta">
-                                    <span>⏱ ${formatDuration(totalTime)}</span>
+                                    <span><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg> ${formatDuration(totalTime)}</span>
                                     <span>• ${escapeHtml(r.difficulty || "Medium")}</span>
                                     <span>• ${Number(r.servings) || 1} servings</span>
                                 </div>
-                                <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+                                <div class="recipe-card-owner-btns" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
                                     <a href="${detailHref}" class="btn btn-soft btn-sm">View</a>
                                     <a href="${editHref}" class="btn btn-outline btn-sm">Edit</a>
                                     <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-soft);" data-local-delete-recipe="${escapeHtml(r.id)}" data-recipe-title="${escapeHtml(r.title)}">Delete</button>
@@ -216,7 +216,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         } catch (err) {
             grid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">⚠️</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></div>
                     <h3>Could Not Load Your Recipes</h3>
                     <p>${RH.escapeHtml(err.message)}</p>
                 </div>`;
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (list.length === 0) {
             grid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">👩‍🍳</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"></path><line x1="6" x2="18" y1="17" y2="17"></line></svg></div>
                     <h3>${allRecipes.length === 0 ? "You Haven't Shared Any Recipes Yet" : "No Recipes in This Status"}</h3>
                     <p>${allRecipes.length === 0 ? "Share your favorite homemade dish with our growing community of food lovers!" : "Try selecting a different status filter above."}</p>
                     <a href="./create-recipe.html" class="btn btn-primary">+ Create Your First Recipe</a>

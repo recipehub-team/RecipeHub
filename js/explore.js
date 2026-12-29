@@ -29,6 +29,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     const debounce = D ? D.debounce : (fn) => fn;
     const showToast = D ? D.showToast : () => {};
 
+    const ICONS = {
+        timer: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>`,
+        star: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+        heartOutline: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+        heartFilled: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+        searchLg: `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>`,
+        alertLg: `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>`,
+    };
+
     const params = new URLSearchParams(window.location.search);
     const initQ = params.get("q") || "";
     const initCat = params.get("category") || "";
@@ -153,7 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (!results.length) {
                     grid.innerHTML = `
                         <div class="empty-state" style="grid-column:1 / -1;">
-                            <div class="empty-icon">🔍</div>
+                            <div class="empty-icon">${ICONS.searchLg}</div>
                             <h3>No Matching Recipes Found</h3>
                             <p>Try adjusting your search keywords or clearing your filters.</p>
                             <button type="button" class="btn btn-outline btn-sm" id="emptyResetBtn">Clear Filters</button>
@@ -170,7 +179,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 countLabel.textContent = "Error loading recipes";
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column:1 / -1;">
-                        <div class="empty-icon">⚠️</div>
+                        <div class="empty-icon">${ICONS.alertLg}</div>
                         <h3>Failed to Load Recipes</h3>
                         <p>${escapeHtml(err.message || "Unexpected database error.")}</p>
                     </div>`;
@@ -206,7 +215,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         countLabel.textContent = "0 recipes";
         grid.innerHTML = `
             <div class="empty-state" style="grid-column:1 / -1;">
-                <div class="empty-icon">⚠️</div>
+                <div class="empty-icon">${ICONS.alertLg}</div>
                 <h3>Recipe Data Unavailable</h3>
                 <p>Could not load the recipe catalog script. Please refresh the page.</p>
             </div>`;
@@ -291,8 +300,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function renderCardHtml(recipe, likesMap) {
-        const isLiked = Boolean(likesMap[recipe.id]);
-        const likeCount = (Number(recipe.likes) || 0) + (isLiked ? 1 : 0);
         const totalTime = (Number(recipe.prep_time) || 0) + (Number(recipe.cook_time) || 0);
         const detailUrl = `./recipes.ditail.html?id=${encodeURIComponent(recipe.id)}`;
         const author = recipe.author || { name: "Home Cook", avatar: "./images/User.png" };
@@ -307,7 +314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <span class="recipe-card-badge">${escapeHtml(recipe.category)}</span>
                     ${
                         recipe.is_featured
-                            ? `<span class="recipe-card-featured">★ Popular</span>`
+                            ? `<span class="recipe-card-featured">${ICONS.star} Popular</span>`
                             : recipe.isCustom
                                 ? `<span class="recipe-card-featured" style="background:var(--green);">New</span>`
                                 : ""
@@ -327,7 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     </h3>
                     <p class="recipe-card-desc">${escapeHtml(recipe.description)}</p>
                     <div class="recipe-card-meta">
-                        <span>⏱ ${escapeHtml(formatDuration(totalTime))}</span>
+                        <span>${ICONS.timer} ${escapeHtml(formatDuration(totalTime))}</span>
                         <span>• ${Number(recipe.servings) || 1} servings</span>
                     </div>
                     <div class="recipe-card-footer">
@@ -335,13 +342,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <img src="${escapeHtml(author.avatar || "./images/User.png")}" alt="${escapeHtml(author.name)}" class="recipe-author-avatar">
                             <span>${escapeHtml(author.name)}</span>
                         </div>
-                        <button type="button" class="like-pill-btn ${isLiked ? "liked" : ""}" data-like-id="${escapeHtml(recipe.id)}" aria-pressed="${isLiked}" aria-label="Like ${escapeHtml(recipe.title)}">
-                            <span data-heart>${isLiked ? "♥" : "♡"}</span>
-                            <span data-count>${likeCount}</span>
-                        </button>
-                    </div>
-                    <div class="recipe-card-view-row">
-                        <a href="${detailUrl}" class="recipe-card-view-link">View Recipe →</a>
+                        ${D.renderCardActions(recipe, likesMap)}
                     </div>
                 </div>
             </article>
@@ -387,7 +388,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!results.length) {
             grid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">🔍</div>
+                    <div class="empty-icon">${ICONS.searchLg}</div>
                     <h3>No Matching Recipes Found</h3>
                     <p>Try a different dish name, ingredient, or clear your active filters to see all recipes.</p>
                     <button type="button" class="btn btn-outline btn-sm" id="emptyResetBtn">Clear Filters</button>
@@ -398,24 +399,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         grid.innerHTML = results.map((r) => renderCardHtml(r, likesMap)).join("");
-
-        grid.querySelectorAll("[data-like-id]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const id = btn.dataset.likeId;
-                const recipe = allPublished.find((r) => r.id === id);
-                if (!recipe) return;
-                const liked = D.toggleLocalLike(id);
-                const count = (Number(recipe.likes) || 0) + (liked ? 1 : 0);
-                btn.classList.toggle("liked", liked);
-                btn.setAttribute("aria-pressed", String(liked));
-                btn.querySelector("[data-heart]").textContent = liked ? "♥" : "♡";
-                btn.querySelector("[data-count]").textContent = String(count);
-                showToast(
-                    liked ? `Saved "${recipe.title}"!` : `Removed "${recipe.title}" from saved.`,
-                    "success"
-                );
-            });
-        });
+        D.bindCardActions(grid);
     }
 
     function resetFilters() {
