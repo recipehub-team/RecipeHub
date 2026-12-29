@@ -19,6 +19,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!useSupabase) {
         const CUSTOM_RECIPES_KEY = "recipehub_custom_recipes_v1";
+        const LIKES_KEY = "recipehub_detail_likes_v1";
+        const DISLIKES_KEY = "recipehub_detail_dislikes_v1";
+        const REACTION_RECIPES_KEY = "recipehub_reaction_recipes_v1";
 
         const escapeHtml = (value) =>
             String(value ?? "")
@@ -36,13 +39,24 @@ document.addEventListener("DOMContentLoaded", async () => {
             return rem ? `${h} hr ${rem} min` : `${h} hr`;
         };
 
-        let currentUser = null;
-        try {
-            const rawUser = localStorage.getItem("recipehub_user");
-            currentUser = rawUser ? JSON.parse(rawUser) : null;
-        } catch (_e) {
-            currentUser = null;
-        }
+        const readJson = (key, fallback) => {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (_e) {
+                return fallback;
+            }
+        };
+
+        const writeJson = (key, value) => {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (_e) {
+                // Ignore storage write errors
+            }
+        };
+
+        let currentUser = readJson("recipehub_user", null);
 
         if (!currentUser || !currentUser.loggedIn) {
             const guardContainer = document.getElementById("guardContainer");
@@ -65,27 +79,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const readCustomRecipes = () => {
-            try {
-                const raw = localStorage.getItem(CUSTOM_RECIPES_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (_e) {
-                return [];
-            }
+            const parsed = readJson(CUSTOM_RECIPES_KEY, []);
+            return Array.isArray(parsed) ? parsed : [];
         };
 
         const writeCustomRecipes = (list) => {
-            try {
-                localStorage.setItem(CUSTOM_RECIPES_KEY, JSON.stringify(list));
-            } catch (_e) {
-                // Ignore storage write errors
-            }
+            writeJson(CUSTOM_RECIPES_KEY, list);
         };
 
         let myRecipes = [];
 
         const refreshLocalRecipes = () => {
             const userEmail = String(currentUser.email || "").toLowerCase();
+            const likesMap = readJson(LIKES_KEY, {});
             myRecipes = readCustomRecipes().filter((r) => {
                 if (!r.ownerEmail) return true;
                 return String(r.ownerEmail).toLowerCase() === userEmail;
@@ -93,7 +99,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const published = myRecipes.filter((r) => (r.status || "published") === "published").length;
             const drafts = myRecipes.filter((r) => r.status === "draft").length;
-            const totalLikes = myRecipes.reduce((acc, r) => acc + (Number(r.likes) || 0), 0);
+            const totalLikes = myRecipes.reduce(
+                (acc, r) => acc + (Number(r.likes) || 0) + (likesMap[r.id] ? 1 : 0),
+                0
+            );
 
             if (countPublished) countPublished.textContent = String(published);
             if (countDrafts) countDrafts.textContent = String(drafts);
@@ -111,6 +120,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const renderLocal = () => {
             const filter = statusFilter ? statusFilter.value : "all";
+            const likesMap = readJson(LIKES_KEY, {});
+            const dislikesMap = readJson(DISLIKES_KEY, {});
             const list =
                 filter === "all"
                     ? myRecipes
@@ -133,6 +144,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const detailHref = `./recipes.ditail.html?id=${encodeURIComponent(r.id)}`;
                     const editHref = `./create-recipe.html?id=${encodeURIComponent(r.id)}`;
                     const imgSrc = escapeHtml(r.image_url || "./images/dish-amok.jpg");
+                    const likeTotal = (Number(r.likes) || 0) + (likesMap[r.id] ? 1 : 0);
+                    const dislikeTotal = (Number(r.dislikes) || 0) + (dislikesMap[r.id] ? 1 : 0);
                     return `
                         <article class="recipe-card">
                             <div class="recipe-card-media">
@@ -142,9 +155,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 <span class="recipe-card-badge">${escapeHtml(r.category || "Khmer")}</span>
                             </div>
                             <div class="recipe-card-body">
-                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
                                     ${statusBadge(r.status)}
-                                    <small class="ui-icon-inline" style="color:var(--text-soft);font-size:11px;"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg> ${Number(r.likes) || 0} likes</small>
+                                    <div style="display:flex;align-items:center;gap:10px;">
+                                        <small class="ui-icon-inline" style="color:var(--text-soft);font-size:11px;"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg> ${likeTotal} likes</small>
+                                        <small class="ui-icon-inline" style="color:var(--text-soft);font-size:11px;"><svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="m12 13-1-1 2-2-3-3 2-2"></path></svg> ${dislikeTotal} dislikes</small>
+                                    </div>
                                 </div>
                                 <h3 class="recipe-card-title"><a href="${detailHref}">${escapeHtml(r.title)}</a></h3>
                                 <p class="recipe-card-desc">${escapeHtml(r.description || "")}</p>
@@ -156,6 +172,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 <div class="recipe-card-owner-btns" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
                                     <a href="${detailHref}" class="btn btn-soft btn-sm">View</a>
                                     <a href="${editHref}" class="btn btn-outline btn-sm">Edit</a>
+                                    <button type="button" class="btn btn-outline btn-sm" data-local-share-recipe="${escapeHtml(r.id)}" data-recipe-title="${escapeHtml(r.title)}">Share</button>
                                     <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-soft);" data-local-delete-recipe="${escapeHtml(r.id)}" data-recipe-title="${escapeHtml(r.title)}">Delete</button>
                                 </div>
                             </div>
@@ -164,7 +181,30 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .join("");
         };
 
-        grid.addEventListener("click", (event) => {
+        grid.addEventListener("click", async (event) => {
+            const shareBtn = event.target.closest("[data-local-share-recipe]");
+            if (shareBtn) {
+                const id = shareBtn.dataset.localShareRecipe;
+                const title = shareBtn.dataset.recipeTitle || "RecipeHub Recipe";
+                const shareUrl = new URL(`./recipes.ditail.html?id=${encodeURIComponent(id)}`, window.location.href).href;
+                try {
+                    if (navigator.share) {
+                        await navigator.share({ title, url: shareUrl });
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(shareUrl);
+                        shareBtn.textContent = "Copied!";
+                        setTimeout(() => {
+                            shareBtn.textContent = "Share";
+                        }, 1500);
+                    } else {
+                        window.prompt("Copy this recipe link:", shareUrl);
+                    }
+                } catch (_e) {
+                    // User cancelled share dialog
+                }
+                return;
+            }
+
             const btn = event.target.closest("[data-local-delete-recipe]");
             if (!btn) return;
             const id = btn.dataset.localDeleteRecipe;

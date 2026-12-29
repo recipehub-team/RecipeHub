@@ -4,13 +4,12 @@
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", async () => {
+    const profileForm = document.getElementById("profileUpdateForm");
+    if (!profileForm) return;
+
     const RH = window.RecipeHub;
     const cfg = window.RECIPEHUB_CONFIG || {};
-    const ok = await RH.auth.requireAuth();
-    if (!ok) return;
-
-    const user = RH.auth.user;
-    let profile = (await RH.auth.refreshProfile()) || {};
+    const useSupabase = Boolean(RH && typeof RH.isConfigured === "function" && RH.isConfigured());
 
     const avatarPreviewWrap = document.getElementById("profileAvatarWrap");
     const avatarInput = document.getElementById("avatarFileInput");
@@ -29,7 +28,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const emailInput = document.getElementById("profileEmail");
     const cuisineInput = document.getElementById("profileCuisine");
     const bioInput = document.getElementById("profileBio");
-    const profileForm = document.getElementById("profileUpdateForm");
     const profileAlert = document.getElementById("profileAlert");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
 
@@ -37,6 +35,181 @@ document.addEventListener("DOMContentLoaded", async () => {
     const passwordAlert = document.getElementById("passwordAlert");
     const savePasswordBtn = document.getElementById("savePasswordBtn");
     const likedGrid = document.getElementById("likedRecipesGrid");
+
+    // Tabs (work in both standalone and Supabase modes)
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+            btn.classList.add("active");
+            const panel = document.getElementById(btn.dataset.tab);
+            if (panel) panel.classList.add("active");
+        });
+    });
+
+    if (!useSupabase) {
+        let localUser = null;
+        try {
+            const raw = localStorage.getItem("recipehub_user");
+            localUser = raw ? JSON.parse(raw) : null;
+        } catch (_e) {
+            localUser = null;
+        }
+
+        if (!localUser || !localUser.loggedIn) {
+            const guardContainer = document.getElementById("guardContainer");
+            if (guardContainer) {
+                guardContainer.innerHTML = `
+                    <div class="card" style="max-width:540px;margin:32px auto;padding:40px 28px;text-align:center;">
+                        <div style="font-size:44px;margin-bottom:14px;" aria-hidden="true">🔒</div>
+                        <h2 style="font-size:22px;color:var(--dark-green);margin-bottom:10px;">Please log in to your account</h2>
+                        <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin-bottom:24px;">
+                            Log in to view and edit your profile.
+                        </p>
+                        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                            <a href="./login.html?next=profile.html" class="btn btn-primary">Log in</a>
+                            <a href="./register.html?next=profile.html" class="btn btn-outline">Register</a>
+                        </div>
+                    </div>
+                `;
+            }
+            return;
+        }
+
+        const renderLocalProfile = () => {
+            const name = localUser.name || "Home Cook";
+            const email = localUser.email || "";
+            const username = localUser.username || (email ? email.split("@")[0] : "home_cook");
+            const avatar =
+                localUser.avatar && localUser.avatar !== "./images/default-avatar.jpg"
+                    ? localUser.avatar
+                    : "./images/profile.png";
+
+            if (avatarPreviewWrap) {
+                avatarPreviewWrap.innerHTML = `<img src="${avatar}" alt="${name}" class="profile-avatar-lg">`;
+            }
+            if (sidebarName) sidebarName.textContent = name;
+            if (sidebarUsername) sidebarUsername.textContent = `@${username}${email ? ` · ${email}` : ""}`;
+            if (sidebarJoined) sidebarJoined.textContent = localUser.joined || "RecipeHub Member";
+            if (sidebarRole) {
+                sidebarRole.className = "badge badge-green";
+                sidebarRole.textContent = "Member";
+            }
+
+            if (fullNameInput) fullNameInput.value = name;
+            if (usernameInput) usernameInput.value = username;
+            if (emailInput) emailInput.value = email;
+            if (cuisineInput) cuisineInput.value = localUser.cuisine || "";
+            if (bioInput) bioInput.value = localUser.bio || "";
+
+            try {
+                const custom = JSON.parse(localStorage.getItem("recipehub_custom_recipes_v1") || "[]");
+                const mine = Array.isArray(custom)
+                    ? custom.filter((r) => !r.ownerEmail || r.ownerEmail.toLowerCase() === email.toLowerCase())
+                    : [];
+                if (statMyRecipes) statMyRecipes.textContent = String(mine.length);
+            } catch (_e) {
+                if (statMyRecipes) statMyRecipes.textContent = "0";
+            }
+
+            try {
+                const likesMap = JSON.parse(localStorage.getItem("recipehub_detail_likes_v1") || "{}");
+                const likedCount = Object.values(likesMap).filter(Boolean).length;
+                if (statMyLikes) statMyLikes.textContent = String(likedCount);
+            } catch (_e) {
+                if (statMyLikes) statMyLikes.textContent = "0";
+            }
+        };
+
+        renderLocalProfile();
+
+        if (likedGrid) {
+            likedGrid.innerHTML = `
+                <div class="empty-state" style="grid-column:1 / -1;">
+                    <div class="empty-icon">♡</div>
+                    <h3>Your Liked Dishes Appear Here</h3>
+                    <p>Explore the community kitchen and tap the heart on recipes you want to save.</p>
+                    <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Explore Recipes</a>
+                </div>`;
+        }
+
+        if (uploadAvatarBtn && avatarInput) {
+            uploadAvatarBtn.addEventListener("click", () => avatarInput.click());
+            avatarInput.addEventListener("change", () => {
+                const file = avatarInput.files && avatarInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    localUser.avatar = String(reader.result || "./images/profile.png");
+                    try {
+                        localStorage.setItem("recipehub_user", JSON.stringify(localUser));
+                    } catch (_e) {
+                        // Ignore quota errors
+                    }
+                    renderLocalProfile();
+                    if (typeof renderLocalAuthNav === "function") renderLocalAuthNav();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        profileForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fullName = fullNameInput.value.trim();
+            const username = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+            if (fullName.length < 2) {
+                profileAlert.className = "alert alert-error";
+                profileAlert.textContent = "Full name must be at least 2 characters.";
+                profileAlert.classList.remove("hidden");
+                return;
+            }
+            localUser.name = fullName;
+            localUser.username = username || localUser.username;
+            localUser.cuisine = cuisineInput.value.trim();
+            localUser.bio = bioInput.value.trim();
+            try {
+                localStorage.setItem("recipehub_user", JSON.stringify(localUser));
+            } catch (_e) {
+                // Ignore storage errors
+            }
+            renderLocalProfile();
+            if (typeof renderLocalAuthNav === "function") renderLocalAuthNav();
+            profileAlert.className = "alert alert-success";
+            profileAlert.textContent = "Profile updated successfully!";
+            profileAlert.classList.remove("hidden");
+        });
+
+        if (passwordForm) {
+            passwordForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const p1 = document.getElementById("newPassword").value;
+                const p2 = document.getElementById("confirmNewPassword").value;
+                if (p1.length < 6) {
+                    passwordAlert.className = "alert alert-error";
+                    passwordAlert.textContent = "New password must be at least 6 characters.";
+                    passwordAlert.classList.remove("hidden");
+                    return;
+                }
+                if (p1 !== p2) {
+                    passwordAlert.className = "alert alert-error";
+                    passwordAlert.textContent = "Passwords do not match.";
+                    passwordAlert.classList.remove("hidden");
+                    return;
+                }
+                passwordForm.reset();
+                passwordAlert.className = "alert alert-success";
+                passwordAlert.textContent = "Password updated!";
+                passwordAlert.classList.remove("hidden");
+            });
+        }
+        return;
+    }
+
+    const ok = await RH.auth.requireAuth();
+    if (!ok) return;
+
+    const user = RH.auth.user;
+    let profile = (await RH.auth.refreshProfile()) || {};
 
     function renderSidebar() {
         const displayName = profile.full_name || profile.username || "Home Cook";
@@ -63,17 +236,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     renderSidebar();
-
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-            document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-            btn.classList.add("active");
-            const panel = document.getElementById(btn.dataset.tab);
-            if (panel) panel.classList.add("active");
-        });
-    });
 
     // Avatar Upload
     uploadAvatarBtn.addEventListener("click", () => avatarInput.click());
