@@ -12,7 +12,6 @@
     const REACTION_RECIPES_KEY = "recipehub_reaction_recipes_v1";
     const STORAGE_COMMENTS_KEY = D.STORAGE_COMMENTS_KEY || "recipehub_detail_comments_v1";
     const STORAGE_REPLIES_KEY = "recipehub_detail_replies_v1";
-    const STORAGE_RATINGS_KEY = D.STORAGE_RATINGS_KEY || "recipehub_ratings_v1";
     const CUSTOM_RECIPES_KEY = D.CUSTOM_RECIPES_KEY || "recipehub_custom_recipes_v1";
 
     const escapeHtml = D.escapeHtml;
@@ -101,204 +100,8 @@
         });
     }
 
-    const RATING_LABELS = {
-        1: "Needs work",
-        2: "It's okay",
-        3: "Good",
-        4: "Very good",
-        5: "Loved it!",
-    };
-
-    function starSvg(filled, sizeClass = "rating-star-svg") {
-        return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
-    }
-
-    function buildRatingBadgeHtml(stats) {
-        const label = stats.count > 0
-            ? `${stats.avg.toFixed(1)} (${stats.count})`
-            : "Rate this";
-        return `<a href="#ratingSection" class="badge badge-gold rating-badge-link" id="detailRatingBadge">${ICONS.star} <span id="detailRatingBadgeText">${label}</span></a>`;
-    }
-
-    function buildRatingRowsHtml(stats) {
-        return [5, 4, 3, 2, 1]
-            .map((star) => {
-                const count = (stats.breakdown && stats.breakdown[star]) || 0;
-                const pct = stats.count > 0 ? Math.round((count / stats.count) * 100) : 0;
-                return `
-                    <div class="rating-bar-row">
-                        <span class="rating-bar-label">${star} ${starSvg(true, "ui-icon ui-icon-xs")}</span>
-                        <div class="rating-bar-track" aria-hidden="true">
-                            <div class="rating-bar-fill" style="width:${pct}%"></div>
-                        </div>
-                        <span class="rating-bar-count">${count}</span>
-                    </div>`;
-            })
-            .join("");
-    }
-
-    function buildRatingSectionHtml(stats, { canRate = true, loginHref = "./login.html" } = {}) {
-        const avgDisplay = stats.count > 0 ? stats.avg.toFixed(1) : "—";
-        const countLabel = stats.count === 1 ? "1 rating" : `${stats.count} ratings`;
-        const summaryStars = [1, 2, 3, 4, 5]
-            .map((s) => starSvg(s <= Math.round(stats.avg), "rating-summary-star"))
-            .join("");
-        const pickerStars = [1, 2, 3, 4, 5]
-            .map(
-                (s) => `
-                <button type="button" class="rating-star-btn${s <= stats.userRating ? " is-selected" : ""}"
-                    data-rate-star="${s}" aria-label="Rate ${s} out of 5 stars" aria-pressed="${s === stats.userRating}">
-                    ${starSvg(s <= stats.userRating)}
-                </button>`
-            )
-            .join("");
-        const statusText = stats.userRating
-            ? `You rated this <strong>${stats.userRating}/5</strong> — ${RATING_LABELS[stats.userRating]}`
-            : "Finished reading? Tap a star to rate this recipe.";
-
-        return `
-            <section class="card detail-rating-card" id="ratingSection" aria-labelledby="ratingCardTitle">
-                <div class="detail-rating-head">
-                    <h2 class="card-title" id="ratingCardTitle">Rate This Recipe</h2>
-                    <small>1 to 5 stars · one rating per cook</small>
-                </div>
-                <div class="rating-layout">
-                    <div class="rating-summary">
-                        <div class="rating-avg-score" id="ratingAvgValue">${avgDisplay}</div>
-                        <div class="rating-summary-stars" id="ratingSummaryStars" aria-hidden="true">${summaryStars}</div>
-                        <div class="rating-count-text" id="ratingCountText">${countLabel}</div>
-                    </div>
-
-                    <div class="rating-bars" id="ratingBars">${buildRatingRowsHtml(stats)}</div>
-
-                    <div class="rating-picker-box">
-                        ${canRate
-                ? `
-                            <strong class="rating-picker-title">${stats.userRating ? "Your Rating" : "How was this recipe?"}</strong>
-                            <div class="rating-stars" id="ratingStarsPicker" role="group" aria-label="Rate from 1 to 5 stars">
-                                ${pickerStars}
-                            </div>
-                            <p class="rating-status" id="ratingStatusText">${statusText}</p>
-                            <button type="button" class="text-action-btn danger rating-clear-btn${stats.userRating ? "" : " hidden"}" id="ratingClearBtn">Remove rating</button>
-                            `
-                : `
-                            <strong class="rating-picker-title">Want to rate this dish?</strong>
-                            <div class="rating-stars is-disabled" aria-hidden="true">${pickerStars}</div>
-                            <p class="rating-status">Log in to save your 1–5 star rating for this recipe.</p>
-                            <a href="${escapeHtml(loginHref)}" class="btn btn-primary btn-sm">Log in to Rate</a>
-                            `
-            }
-                    </div>
-                </div>
-            </section>`;
-    }
-
-    function bindRatingWidget({ stats: initialStats, canRate, onSave, onClear }) {
-        const badgeText = document.getElementById("detailRatingBadgeText");
-        const avgEl = document.getElementById("ratingAvgValue");
-        const summaryStarsEl = document.getElementById("ratingSummaryStars");
-        const countEl = document.getElementById("ratingCountText");
-        const barsEl = document.getElementById("ratingBars");
-        const picker = document.getElementById("ratingStarsPicker");
-        const statusEl = document.getElementById("ratingStatusText");
-        const clearBtn = document.getElementById("ratingClearBtn");
-        const titleEl = document.querySelector(".rating-picker-title");
-
-        let currentStats = initialStats;
-
-        function paintPicker(highlightCount) {
-            if (!picker) return;
-            picker.querySelectorAll("[data-rate-star]").forEach((btn) => {
-                const s = Number(btn.dataset.rateStar);
-                const filled = s <= highlightCount;
-                btn.classList.toggle("is-selected", filled);
-                btn.innerHTML = starSvg(filled);
-                btn.setAttribute("aria-pressed", String(s === currentStats.userRating));
-            });
-        }
-
-        function applyStats(next) {
-            currentStats = next;
-            if (avgEl) avgEl.textContent = next.count > 0 ? next.avg.toFixed(1) : "—";
-            if (countEl) countEl.textContent = next.count === 1 ? "1 rating" : `${next.count} ratings`;
-            if (summaryStarsEl) {
-                summaryStarsEl.innerHTML = [1, 2, 3, 4, 5]
-                    .map((s) => starSvg(s <= Math.round(next.avg), "rating-summary-star"))
-                    .join("");
-            }
-            if (barsEl) barsEl.innerHTML = buildRatingRowsHtml(next);
-            if (badgeText) {
-                badgeText.textContent = next.count > 0
-                    ? `${next.avg.toFixed(1)} (${next.count})`
-                    : "Rate this";
-            }
-            if (titleEl) {
-                titleEl.textContent = next.userRating ? "Your Rating" : "How was this recipe?";
-            }
-            if (statusEl) {
-                statusEl.innerHTML = next.userRating
-                    ? `You rated this <strong>${next.userRating}/5</strong> — ${RATING_LABELS[next.userRating]}`
-                    : "Finished reading? Tap a star to rate this recipe.";
-            }
-            if (clearBtn) {
-                clearBtn.classList.toggle("hidden", !next.userRating);
-            }
-            paintPicker(next.userRating);
-        }
-
-        if (!canRate || !picker) return;
-
-        let busy = false;
-        picker.querySelectorAll("[data-rate-star]").forEach((btn) => {
-            const starValue = Number(btn.dataset.rateStar);
-            btn.addEventListener("mouseenter", () => {
-                paintPicker(starValue);
-                if (statusEl) statusEl.textContent = `${starValue}/5 — ${RATING_LABELS[starValue]}`;
-            });
-            btn.addEventListener("focus", () => {
-                paintPicker(starValue);
-                if (statusEl) statusEl.textContent = `${starValue}/5 — ${RATING_LABELS[starValue]}`;
-            });
-            btn.addEventListener("click", async () => {
-                if (busy) return;
-                busy = true;
-                try {
-                    const updated = await onSave(starValue);
-                    if (updated) applyStats(updated);
-                } finally {
-                    busy = false;
-                }
-            });
-        });
-
-        picker.addEventListener("mouseleave", () => {
-            paintPicker(currentStats.userRating);
-            if (statusEl) {
-                statusEl.innerHTML = currentStats.userRating
-                    ? `You rated this <strong>${currentStats.userRating}/5</strong> — ${RATING_LABELS[currentStats.userRating]}`
-                    : "Finished reading? Tap a star to rate this recipe.";
-            }
-        });
-
-        if (clearBtn) {
-            clearBtn.addEventListener("click", async () => {
-                if (busy) return;
-                busy = true;
-                try {
-                    const updated = await onClear();
-                    if (updated) applyStats(updated);
-                } finally {
-                    busy = false;
-                }
-            });
-        }
-    }
-
     function renderStandaloneRecipe(container, recipe) {
         const likesMap = readJsonStorage(STORAGE_LIKES_KEY, {});
-        const ratingStats = typeof D.getRatingStats === "function"
-            ? D.getRatingStats(recipe.id)
-            : { avg: 0, count: 0, userRating: 0, breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } };
         const dislikesMap = readJsonStorage(STORAGE_DISLIKES_KEY, {});
         const commentsMap = readJsonStorage(STORAGE_COMMENTS_KEY, {});
         const repliesMap = readJsonStorage(STORAGE_REPLIES_KEY, {});
@@ -478,7 +281,6 @@
                         <span class="badge badge-orange">${escapeHtml(recipe.category)}</span>
                         <span class="badge ${difficultyBadgeClass(recipe.difficulty)}">${escapeHtml(recipe.difficulty)}</span>
                         ${recipe.is_featured ? `<span class="badge badge-gold">${ICONS.star} Popular</span>` : ""}
-                        ${buildRatingBadgeHtml(ratingStats)}
                     </div>
 
                     <h1>${escapeHtml(recipe.title)}</h1>
@@ -639,8 +441,6 @@
                 </div>
             </section>
 
-            ${buildRatingSectionHtml(ratingStats, { canRate: true })}
-
             <section class="card detail-comments-card" id="commentsSection">
                 <h2 class="card-title">Community Comments (<span id="commentTotalCount">${getAllComments().length}</span>)</h2>
 
@@ -711,24 +511,6 @@
 
         // Bind ingredient checkbox toggles
         if (typeof D.bindCardActions === "function") D.bindCardActions(container);
-        bindRatingWidget({
-            stats: ratingStats,
-            canRate: true,
-            onSave: (stars) => {
-                const updated = typeof D.setLocalRating === "function"
-                    ? D.setLocalRating(recipe.id, stars)
-                    : ratingStats;
-                showToast(`Thanks! You rated "${recipe.title}" ${stars}/5.`, "success");
-                return updated;
-            },
-            onClear: () => {
-                const updated = typeof D.setLocalRating === "function"
-                    ? D.setLocalRating(recipe.id, 0)
-                    : ratingStats;
-                showToast("Your rating was removed.", "info");
-                return updated;
-            },
-        });
         const ingredientsListEl = document.getElementById("ingredientsList");
         function bindIngredientEvents() {
             ingredientsListEl.querySelectorAll("li[data-ing-index]").forEach((li) => {
@@ -1066,7 +848,7 @@
                 .from("recipes")
                 .select(`
                     *,
-                    profiles ( id, username, full_name, avatar_url, bio, favorite_cuisine ),
+                    profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url, bio, favorite_cuisine ),
                     likes ( count )
                 `)
                 .eq("id", recipeId)
@@ -1120,41 +902,6 @@
                 RH.auth.isLoggedIn() &&
                 (RH.auth.user.id === recipe.user_id || RH.auth.isAdmin());
 
-            const computeBreakdownFromRows = (rows) => {
-                const breakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-                let myStars = 0;
-                (rows || []).forEach((row) => {
-                    const s = Math.round(Number(row.stars) || 0);
-                    if (s >= 1 && s <= 5) {
-                        breakdown[s] += 1;
-                        if (RH.auth.isLoggedIn() && row.user_id === RH.auth.user.id) {
-                            myStars = s;
-                        }
-                    }
-                });
-                return typeof D.computeRatingStats === "function"
-                    ? D.computeRatingStats(breakdown, myStars)
-                    : { avg: 0, count: 0, userRating: myStars, breakdown };
-            };
-
-            let ratingRows = [];
-            let ratingStats = computeBreakdownFromRows([]);
-            try {
-                const { data: fetchedRatings, error: ratingsErr } = await RH.supabase
-                    .from("ratings")
-                    .select("user_id, stars")
-                    .eq("recipe_id", recipe.id);
-                if (!ratingsErr && Array.isArray(fetchedRatings)) {
-                    ratingRows = fetchedRatings;
-                    ratingStats = computeBreakdownFromRows(ratingRows);
-                }
-            } catch (ratingsLoadErr) {
-                console.warn("Could not load ratings:", ratingsLoadErr);
-            }
-
-            const canRateSupabase = RH.auth.isLoggedIn();
-            const loginReturnHref = `./login.html?next=${encodeURIComponent(`recipes.ditail.html?id=${recipe.id}#ratingSection`)}`;
-
             container.innerHTML = `
                 <div class="detail-topbar">
                     <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -1189,7 +936,6 @@
                             <span class="badge ${RH.difficultyBadgeClass(recipe.difficulty)}">${RH.escapeHtml(recipe.difficulty)}</span>
                             ${recipe.status !== "published" ? `<span class="badge ${RH.statusBadgeClass(recipe.status)}">${RH.escapeHtml(recipe.status)}</span>` : ""}
                             ${recipe.is_featured ? `<span class="badge badge-gold">${ICONS.star} Featured</span>` : ""}
-                            ${buildRatingBadgeHtml(ratingStats)}
                         </div>
 
                         <h1>${RH.escapeHtml(recipe.title)}</h1>
@@ -1281,8 +1027,6 @@
                     </div>
                 </section>
 
-                ${buildRatingSectionHtml(ratingStats, { canRate: canRateSupabase, loginHref: loginReturnHref })}
-
                 <section class="card detail-comments-card" id="commentsSection">
                     <h2 class="card-title">Community Comments (<span id="commentTotalCount">0</span>)</h2>
                     <div id="commentFormWrap" class="comment-form-box"></div>
@@ -1294,54 +1038,6 @@
 
             container.querySelectorAll("#ingredientsList input[type='checkbox']").forEach((cb) => {
                 cb.addEventListener("change", () => cb.closest("li").classList.toggle("checked", cb.checked));
-            });
-
-            bindRatingWidget({
-                stats: ratingStats,
-                canRate: canRateSupabase,
-                onSave: async (stars) => {
-                    try {
-                        const { error: upsertErr } = await RH.supabase
-                            .from("ratings")
-                            .upsert(
-                                { recipe_id: recipe.id, user_id: RH.auth.user.id, stars },
-                                { onConflict: "recipe_id,user_id" }
-                            );
-                        if (upsertErr) throw upsertErr;
-                        const { data: refreshed } = await RH.supabase
-                            .from("ratings")
-                            .select("user_id, stars")
-                            .eq("recipe_id", recipe.id);
-                        ratingRows = Array.isArray(refreshed) ? refreshed : ratingRows;
-                        const updated = computeBreakdownFromRows(ratingRows);
-                        RH.showToast(`Thanks! You rated "${recipe.title}" ${stars}/5.`, "success");
-                        return updated;
-                    } catch (err) {
-                        RH.showToast(err.message || "Could not save your rating.", "error");
-                        return null;
-                    }
-                },
-                onClear: async () => {
-                    try {
-                        const { error: delErr } = await RH.supabase
-                            .from("ratings")
-                            .delete()
-                            .eq("recipe_id", recipe.id)
-                            .eq("user_id", RH.auth.user.id);
-                        if (delErr) throw delErr;
-                        const { data: refreshed } = await RH.supabase
-                            .from("ratings")
-                            .select("user_id, stars")
-                            .eq("recipe_id", recipe.id);
-                        ratingRows = Array.isArray(refreshed) ? refreshed : [];
-                        const updated = computeBreakdownFromRows(ratingRows);
-                        RH.showToast("Your rating was removed.", "info");
-                        return updated;
-                    } catch (err) {
-                        RH.showToast(err.message || "Could not remove your rating.", "error");
-                        return null;
-                    }
-                },
             });
 
             const likeBtn = document.getElementById("detailLikeBtn");

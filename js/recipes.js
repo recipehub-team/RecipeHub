@@ -32,7 +32,7 @@
             const image = RH.safeUrl(r.image_url) || r.image_url || RH.PLACEHOLDER_RECIPE_IMAGE;
             const owner = showOwnerActions ? `
                 <div class="recipe-card-owner-btns">
-                    <a class="btn btn-outline" href="./create-recipe.html?edit=${esc(r.id)}">Edit</a>
+                    <a class="btn btn-outline" href="./create-recipe.html?id=${esc(r.id)}">Edit</a>
                     <button class="btn btn-outline" data-delete-recipe="${esc(r.id)}" data-recipe-title="${esc(r.title)}">Delete</button>
                 </div>` : "";
             return `

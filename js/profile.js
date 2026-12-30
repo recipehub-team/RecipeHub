@@ -425,13 +425,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 recipes (
                     id, title, description, category, difficulty, prep_time, cook_time,
                     image_url, status, is_featured, created_at,
-                    profiles ( id, username, full_name, avatar_url ),
+                    profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
                     likes ( count ),
                     comments ( count )
                 )
             `)
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false });
+            .eq("user_id", user.id);
 
         if (!likeErr && likedRows) {
             const validRecipes = likedRows.map((row) => row.recipes).filter(Boolean);

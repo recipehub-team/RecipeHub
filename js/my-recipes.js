@@ -234,7 +234,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 .select(`
                     id, title, description, category, difficulty, prep_time, cook_time,
                     image_url, image_path, status, is_featured, created_at,
-                    profiles ( id, username, full_name, avatar_url ),
+                    profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
                     likes ( count ),
                     comments ( count )
                 `)

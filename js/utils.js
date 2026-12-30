@@ -45,7 +45,7 @@
 
     RH.escapeHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
         ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    RH.safeUrl = (v) => (/^https?:\/\//i.test(v || "") ? v : "");
+    RH.safeUrl = (v, fallback = "") => (/^(https?:\/\/|\.\/images\/)/i.test(v || "") ? v : fallback);
     RH.extractCount = (v) => (Array.isArray(v) ? v[0]?.count : v?.count) || 0;
     RH.formatDate = (v) => new Date(v).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
     RH.formatDuration = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m || 0} min`);

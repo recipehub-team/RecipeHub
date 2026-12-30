@@ -52,9 +52,6 @@ window.addEventListener("storage", (event) => {
 
 // Show logged-in account avatar logo and dropdown in the navbar when using standalone mode
 function renderLocalAuthNav() {
-    if (window.RecipeHub && typeof window.RecipeHub.isConfigured === "function" && window.RecipeHub.isConfigured()) {
-        return;
-    }
 
     const navAuthSlot = document.getElementById("navAuthSlot");
     const mobileAuthSlot = document.getElementById("mobileAuthSlot");
