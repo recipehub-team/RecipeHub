@@ -37,49 +37,170 @@ if (menuToggle && navLinks) {
 
 
 const co = document.getElementById('co');
-const sound = new Audio(new URL("../Audio/done.mp3", import.meta.url).href);
-co.addEventListener('submit', (e) => {
+const loginAlert = document.getElementById('loginAlert');
+const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+const soundUrl = new URL("../Audio/done.mp3", import.meta.url).href;
+const sound = new Audio(soundUrl);
+sound.preload = "auto";
+
+let audioCtx = null;
+let decodedBuffer = null;
+let decodePromise = null;
+
+function loadSoundBuffer() {
+    if (decodePromise || !audioCtx) return decodePromise;
+    decodePromise = fetch(soundUrl)
+        .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.arrayBuffer();
+        })
+        .then((data) => audioCtx.decodeAudioData(data))
+        .then((buffer) => {
+            decodedBuffer = buffer;
+            return buffer;
+        })
+        .catch((error) => {
+            console.warn("Could not decode confirmation sound:", error);
+            decodePromise = null;
+            return null;
+        });
+    return decodePromise;
+}
+
+// Must run synchronously inside the submit gesture so browsers allow playback after await.
+function unlockSound() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+    }
+    loadSoundBuffer();
+}
+
+function playWithAudioElement(audio, maxWaitMs = 4000) {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            audio.removeEventListener('ended', finish);
+            audio.removeEventListener('error', finish);
+            resolve();
+        };
+
+        const timer = setTimeout(finish, maxWaitMs);
+        audio.addEventListener('ended', finish, { once: true });
+        audio.addEventListener('error', finish, { once: true });
+
+        try {
+            audio.muted = false;
+            audio.volume = 1;
+            audio.currentTime = 0;
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((error) => {
+                    console.error("Could not play the confirmation sound:", error);
+                    finish();
+                });
+            }
+        } catch (error) {
+            console.error("Could not play the confirmation sound:", error);
+            finish();
+        }
+    });
+}
+
+async function playSoundAndWait(maxWaitMs = 4000) {
+    if (audioCtx) {
+        if (audioCtx.state === "suspended") {
+            try {
+                await audioCtx.resume();
+            } catch {
+                // Fall back to HTMLAudioElement below
+            }
+        }
+
+        if (!decodedBuffer) {
+            await (decodePromise || loadSoundBuffer());
+        }
+
+        if (decodedBuffer && audioCtx.state === "running") {
+            return new Promise((resolve) => {
+                let settled = false;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    resolve();
+                };
+
+                const source = audioCtx.createBufferSource();
+                source.buffer = decodedBuffer;
+                source.connect(audioCtx.destination);
+                const durationMs = Math.ceil(decodedBuffer.duration * 1000) + 500;
+                const timer = setTimeout(finish, Math.min(durationMs, 10000));
+                source.addEventListener('ended', finish, { once: true });
+
+                try {
+                    source.start(0);
+                    return;
+                } catch (error) {
+                    console.error("Web Audio playback failed:", error);
+                    clearTimeout(timer);
+                    settled = true;
+                }
+                playWithAudioElement(sound, maxWaitMs).then(resolve);
+            });
+        }
+    }
+
+    return playWithAudioElement(sound, maxWaitMs);
+}
+
+co.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     // Get Value
     const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value.trim();
+    const password = document.getElementById('loginPassword').value;
 
     if (!email || !password) {
         alert('Please enter both your email and password.');
         return;
     }
 
-    // Check if the user registered earlier to grab their saved name
-    let fullName = email.split('@')[0];
-    try {
-        const savedUsers = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const matchedUser = savedUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
-        if (matchedUser && matchedUser.name) {
-            fullName = matchedUser.name;
+    if (!window.sb) {
+        alert('Cannot connect to the server. Check your internet connection.');
+        return;
+    }
+
+    unlockSound();
+    if (loginSubmitBtn) loginSubmitBtn.disabled = true;
+
+    const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+    if (error) {
+        if (loginSubmitBtn) loginSubmitBtn.disabled = false;
+        if (loginAlert) {
+            loginAlert.className = 'alert alert-error';
+            loginAlert.textContent = error.message;
         }
-    } catch (_e) {
-        // Ignore storage read errors
+        return;
+    }
+    window.appAuth.saveUser(data.user);
+
+    if (loginAlert) {
+        loginAlert.className = 'alert alert-success';
+        loginAlert.textContent = 'Login successful! Redirecting...';
     }
 
-    // Save logged-in user session
-    try {
-        localStorage.setItem('recipehub_user', JSON.stringify({
-            email,
-            name: fullName,
-            avatar: './images/User.png',
-            loggedIn: true,
-        }));
-    } catch (_e) {
-        // Ignore storage write errors
-    }
-
-    // alert sound
-    sound.currentTime = 0;
-    sound.play().catch((error) => {
-        console.error("Could not play the confirmation sound:", error);
-    });
-    alert('You have succesful!');
+    // Play confirmation sound and wait for it to finish before showing alert and redirecting
+    await playSoundAndWait();
+    alert('Login successful!');
 
     // Redirect back to requested page (e.g., share page) or home
     const params = new URLSearchParams(window.location.search);

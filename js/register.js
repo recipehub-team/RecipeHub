@@ -36,9 +36,132 @@ if (menuToggle && navLinks) {
 
 // Alert Sound
 const form = document.getElementById("registerForm");
-const alertSound = new Audio("Audio/done.mp3");
+const registerAlert = document.getElementById("registerAlert");
+const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+const soundUrl = new URL("../Audio/done.mp3", import.meta.url).href;
+const alertSound = new Audio(soundUrl);
+alertSound.preload = "auto";
 
-form.addEventListener('submit', (e) => {
+let audioCtx = null;
+let decodedBuffer = null;
+let decodePromise = null;
+
+function loadSoundBuffer() {
+    if (decodePromise || !audioCtx) return decodePromise;
+    decodePromise = fetch(soundUrl)
+        .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.arrayBuffer();
+        })
+        .then((data) => audioCtx.decodeAudioData(data))
+        .then((buffer) => {
+            decodedBuffer = buffer;
+            return buffer;
+        })
+        .catch((error) => {
+            console.warn("Could not decode confirmation sound:", error);
+            decodePromise = null;
+            return null;
+        });
+    return decodePromise;
+}
+
+// Must run synchronously inside the submit gesture so browsers allow playback after await.
+function unlockSound() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+    }
+    loadSoundBuffer();
+}
+
+function playWithAudioElement(audio, maxWaitMs = 4000) {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            audio.removeEventListener('ended', finish);
+            audio.removeEventListener('error', finish);
+            resolve();
+        };
+
+        const timer = setTimeout(finish, maxWaitMs);
+        audio.addEventListener('ended', finish, { once: true });
+        audio.addEventListener('error', finish, { once: true });
+
+        try {
+            audio.muted = false;
+            audio.volume = 1;
+            audio.currentTime = 0;
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((error) => {
+                    console.error("Could not play the confirmation sound:", error);
+                    finish();
+                });
+            }
+        } catch (error) {
+            console.error("Could not play the confirmation sound:", error);
+            finish();
+        }
+    });
+}
+
+async function playSoundAndWait(maxWaitMs = 4000) {
+    if (audioCtx) {
+        if (audioCtx.state === "suspended") {
+            try {
+                await audioCtx.resume();
+            } catch {
+                // Fall back to HTMLAudioElement below
+            }
+        }
+
+        if (!decodedBuffer) {
+            await (decodePromise || loadSoundBuffer());
+        }
+
+        if (decodedBuffer && audioCtx.state === "running") {
+            return new Promise((resolve) => {
+                let settled = false;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    resolve();
+                };
+
+                const source = audioCtx.createBufferSource();
+                source.buffer = decodedBuffer;
+                source.connect(audioCtx.destination);
+                const durationMs = Math.ceil(decodedBuffer.duration * 1000) + 500;
+                const timer = setTimeout(finish, Math.min(durationMs, 10000));
+                source.addEventListener('ended', finish, { once: true });
+
+                try {
+                    source.start(0);
+                    return;
+                } catch (error) {
+                    console.error("Web Audio playback failed:", error);
+                    clearTimeout(timer);
+                    settled = true;
+                }
+                playWithAudioElement(alertSound, maxWaitMs).then(resolve);
+            });
+        }
+    }
+
+    return playWithAudioElement(alertSound, maxWaitMs);
+}
+
+form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const nameInput = document.getElementById('regFullName');
@@ -66,33 +189,48 @@ form.addEventListener('submit', (e) => {
         return;
     }
 
-    try {
-        const users = JSON.parse(localStorage.getItem('recipehub_registered_users') || '[]');
-        const existingIndex = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
-        const record = { name: fullName, email };
-        if (existingIndex >= 0) {
-            users[existingIndex] = record;
-        } else {
-            users.push(record);
-        }
-        localStorage.setItem('recipehub_registered_users', JSON.stringify(users));
-        localStorage.setItem('recipehub_user', JSON.stringify({
-            email,
-            name: fullName,
-            avatar: './images/User.png',
-            loggedIn: true,
-        }));
-    } catch (_e) {
-        // Ignore storage errors
+    if (!window.sb) {
+        alert('Cannot connect to the server. Check your internet connection.');
+        return;
     }
 
-    alertSound.currentTime = 0;
-    alertSound.play().catch((error) => {
-        console.error("Could not play the confirmation sound:", error);
-    });
+    unlockSound();
+    if (registerSubmitBtn) registerSubmitBtn.disabled = true;
 
-    // alert 
-    alert("Registration successful!");
+    const { data, error } = await window.sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } },
+    });
+    if (error) {
+        if (registerSubmitBtn) registerSubmitBtn.disabled = false;
+        if (registerAlert) {
+            registerAlert.className = 'alert alert-error';
+            registerAlert.textContent = error.message;
+        }
+        return;
+    }
+
+    if (!data.session) {
+        if (registerSubmitBtn) registerSubmitBtn.disabled = false;
+        if (registerAlert) {
+            registerAlert.className = 'alert alert-success';
+            registerAlert.textContent = 'Check your email to confirm your account, then log in.';
+        }
+        await playSoundAndWait();
+        alert('Registration successful! Check your email to confirm your account, then log in.');
+        return;
+    }
+    window.appAuth.saveUser(data.user);
+
+    if (registerAlert) {
+        registerAlert.className = 'alert alert-success';
+        registerAlert.textContent = 'Registration successful! Redirecting...';
+    }
+
+    // Play confirmation sound and wait for it to finish before showing alert and redirecting
+    await playSoundAndWait();
+    alert('Registration successful!');
 
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');

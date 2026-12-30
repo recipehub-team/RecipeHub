@@ -8,7 +8,10 @@
     const D = window.ChomEnData || {};
     const LOCAL_RECIPES = D.LOCAL_RECIPES || [];
     const STORAGE_LIKES_KEY = D.STORAGE_LIKES_KEY || "recipehub_detail_likes_v1";
+    const STORAGE_DISLIKES_KEY = "recipehub_detail_dislikes_v1";
+    const REACTION_RECIPES_KEY = "recipehub_reaction_recipes_v1";
     const STORAGE_COMMENTS_KEY = D.STORAGE_COMMENTS_KEY || "recipehub_detail_comments_v1";
+    const STORAGE_REPLIES_KEY = "recipehub_detail_replies_v1";
     const CUSTOM_RECIPES_KEY = D.CUSTOM_RECIPES_KEY || "recipehub_custom_recipes_v1";
 
     const escapeHtml = D.escapeHtml;
@@ -22,10 +25,89 @@
     const getAllRecipes = D.getAllRecipes;
     const initMobileNav = D.initMobileNav;
 
+    const ICONS = {
+        timer: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>`,
+        flame: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>`,
+        clock: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+        utensils: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>`,
+        utensilsLg: `<svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>`,
+        star: `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+        heartOutline: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+        heartFilled: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>`,
+        printer: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect width="12" height="8" x="6" y="14"></rect></svg>`,
+        link: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>`,
+        edit: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>`,
+        trash: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`,
+        bulb: `<svg class="ui-icon ui-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>`,
+        serve: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8 16h16a10 10 0 0 0-8-16Z"></path><path d="M2 18h20"></path><path d="M12 2v2"></path></svg>`,
+        box: `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>`,
+    };
+
+    function renderStepMeta(meta) {
+        const raw = String(meta || "").trim();
+        if (!raw) return "";
+        const clean = raw.replace(/^[⏱💡]\s*/, "");
+        if (raw.startsWith("⏱") || /\d+\s*(min|mins|minute|sec|hr|hour)/i.test(clean)) {
+            return `${ICONS.timer} ${escapeHtml(clean)}`;
+        }
+        return `${ICONS.bulb} ${escapeHtml(clean)}`;
+    }
+
+    // Detect which page the user came from so the Back button returns there
+    function getBackTarget() {
+        const fallback = { href: "./index.html", label: "Back to Home", canUseHistory: false };
+        try {
+            if (!document.referrer) return fallback;
+            const refUrl = new URL(document.referrer);
+            if (refUrl.origin !== window.location.origin) return fallback;
+            const refFile = (refUrl.pathname.split("/").pop() || "index.html").toLowerCase();
+            if (refFile === "recipes.ditail.html") return fallback;
+
+            const labels = {
+                "index.html": "Back to Home",
+                "create-recipe.html": "Back to Share",
+                "share.html": "Back to Share",
+                "explore_recipes.html": "Back to Explore",
+                "explore.html": "Back to Explore",
+                "my_recipe.html": "Back to My Recipes",
+                "profile.html": "Back to Profile",
+            };
+
+            return {
+                href: `${refUrl.pathname}${refUrl.search}${refUrl.hash}`,
+                label: labels[refFile] || "Back",
+                canUseHistory: window.history.length > 1,
+            };
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
+    function bindSmartBackButtons() {
+        const target = getBackTarget();
+        document.querySelectorAll(".detail-back-btn").forEach((btn) => {
+            btn.setAttribute("href", target.href);
+            btn.setAttribute("aria-label", target.label);
+            const labelSpan = btn.querySelector("span:last-child");
+            if (labelSpan) labelSpan.textContent = target.label;
+
+            btn.addEventListener("click", (e) => {
+                if (target.canUseHistory) {
+                    e.preventDefault();
+                    window.history.back();
+                }
+            });
+        });
+    }
+
     function renderStandaloneRecipe(container, recipe) {
         const likesMap = readJsonStorage(STORAGE_LIKES_KEY, {});
+        const dislikesMap = readJsonStorage(STORAGE_DISLIKES_KEY, {});
         const commentsMap = readJsonStorage(STORAGE_COMMENTS_KEY, {});
+        const repliesMap = readJsonStorage(STORAGE_REPLIES_KEY, {});
+        let activeReplyCommentId = null;
         let isLiked = Boolean(likesMap[recipe.id]);
+        let isDisliked = Boolean(dislikesMap[recipe.id]);
         let likeCount = recipe.likes + (isLiked ? 1 : 0);
         let currentServings = recipe.servings;
         const checkedIndexes = new Set();
@@ -61,18 +143,71 @@
                 .join("");
         }
 
+        function getLoggedInUser() {
+            try {
+                const raw = localStorage.getItem("recipehub_user");
+                const parsed = raw ? JSON.parse(raw) : null;
+                return parsed && parsed.loggedIn ? parsed : null;
+            } catch (_e) {
+                return null;
+            }
+        }
+
+        function getCommentKey(comment, idx) {
+            return comment.id || `seed-${recipe.id}-${idx}`;
+        }
+
+        function getRepliesFor(commentKey) {
+            const list = repliesMap[commentKey];
+            return Array.isArray(list) ? list : [];
+        }
+
+        function buildRepliesHtml(commentKey) {
+            const replies = getRepliesFor(commentKey);
+            if (!replies.length) return "";
+            return `
+                <div class="comment-replies">
+                    ${replies
+                        .map((r) => {
+                            const avatarHtml = r.avatar
+                                ? `<img src="${escapeHtml(r.avatar)}" alt="${escapeHtml(r.author)}" class="comment-avatar comment-avatar-sm">`
+                                : `<div class="comment-avatar comment-avatar-sm">${escapeHtml((r.author || "G").charAt(0).toUpperCase())}</div>`;
+                            return `
+                                <div class="comment-reply-item">
+                                    ${avatarHtml}
+                                    <div class="comment-body">
+                                        <div class="comment-head">
+                                            <strong>${escapeHtml(r.author)}</strong>
+                                            <small>${escapeHtml(r.date)}</small>
+                                        </div>
+                                        <p class="comment-text">${escapeHtml(r.text)}</p>
+                                        <div class="comment-actions">
+                                            <button type="button" class="text-action-btn danger" data-delete-reply="${escapeHtml(r.id)}" data-reply-parent="${escapeHtml(commentKey)}">🗑 Delete</button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                        })
+                        .join("")}
+                </div>`;
+        }
+
         function buildCommentsHtml() {
             const rows = getAllComments();
             if (!rows.length) {
                 return `<p style="font-size:13px;color:var(--text-soft);padding:12px 0;">No comments yet. Be the first to share a cooking tip!</p>`;
             }
+            const currentUser = getLoggedInUser();
+            const defaultAuthor = currentUser ? currentUser.name || "" : "";
+
             return rows
-                .map((c) => {
+                .map((c, idx) => {
+                    const commentKey = getCommentKey(c, idx);
                     const avatarHtml = c.avatar
                         ? `<img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(c.author)}" class="comment-avatar">`
                         : `<div class="comment-avatar">${escapeHtml((c.author || "G").charAt(0).toUpperCase())}</div>`;
+                    const isReplying = activeReplyCommentId === commentKey;
                     return `
-                        <article class="comment-item">
+                        <article class="comment-item" data-comment-key="${escapeHtml(commentKey)}">
                             ${avatarHtml}
                             <div class="comment-body">
                                 <div class="comment-head">
@@ -80,12 +215,25 @@
                                     <small>${escapeHtml(c.date)}</small>
                                 </div>
                                 <p class="comment-text">${escapeHtml(c.text)}</p>
-                                ${c.isLocal
-                            ? `<div class="comment-actions">
-                                                <button type="button" class="text-action-btn danger" data-delete-local-comment="${escapeHtml(c.id)}">🗑 Delete</button>
-                                           </div>`
-                            : ""
-                        }
+                                <div class="comment-actions">
+                                    <button type="button" class="text-action-btn comment-reply-trigger" data-reply-to="${escapeHtml(commentKey)}" data-reply-author="${escapeHtml(c.author)}">↩ Reply</button>
+                                    ${c.isLocal
+                                        ? `<button type="button" class="text-action-btn danger ui-icon-inline" data-delete-local-comment="${escapeHtml(c.id)}">${ICONS.trash} Delete</button>`
+                                        : ""
+                                    }
+                                </div>
+                                ${buildRepliesHtml(commentKey)}
+                                ${isReplying
+                                    ? `<form class="comment-reply-form" data-reply-form="${escapeHtml(commentKey)}">
+                                            <input type="text" class="form-control comment-reply-name" name="replyAuthor" placeholder="Your name" value="${escapeHtml(defaultAuthor)}" required maxlength="60">
+                                            <textarea class="form-control comment-reply-text" name="replyText" rows="2" placeholder="Reply to ${escapeHtml(c.author)}..." required maxlength="500"></textarea>
+                                            <div class="comment-reply-form-actions">
+                                                <button type="submit" class="btn btn-primary btn-sm">Send Reply</button>
+                                                <button type="button" class="btn btn-outline btn-sm" data-cancel-reply>Cancel</button>
+                                            </div>
+                                       </form>`
+                                    : ""
+                                }
                             </div>
                         </article>`;
                 })
@@ -132,7 +280,7 @@
                     <div class="detail-badges">
                         <span class="badge badge-orange">${escapeHtml(recipe.category)}</span>
                         <span class="badge ${difficultyBadgeClass(recipe.difficulty)}">${escapeHtml(recipe.difficulty)}</span>
-                        ${recipe.is_featured ? `<span class="badge badge-gold">★ Popular</span>` : ""}
+                        ${recipe.is_featured ? `<span class="badge badge-gold">${ICONS.star} Popular</span>` : ""}
                     </div>
 
                     <h1>${escapeHtml(recipe.title)}</h1>
@@ -147,19 +295,19 @@
 
                     <div class="detail-meta-grid">
                         <div class="meta-box">
-                            <small>⏱ Prep Time</small>
+                            <small>${ICONS.timer} Prep Time</small>
                             <strong>${escapeHtml(formatDuration(recipe.prep_time))}</strong>
                         </div>
                         <div class="meta-box">
-                            <small>🔥 Cook Time</small>
+                            <small>${ICONS.flame} Cook Time</small>
                             <strong>${escapeHtml(formatDuration(recipe.cook_time))}</strong>
                         </div>
                         <div class="meta-box">
-                            <small>🕒 Total Time</small>
+                            <small>${ICONS.clock} Total Time</small>
                             <strong>${escapeHtml(formatDuration(totalTime))}</strong>
                         </div>
                         <div class="meta-box">
-                            <small>🍽 Servings</small>
+                            <small>${ICONS.utensils} Servings</small>
                             <strong id="metaServingsValue">${currentServings} servings</strong>
                         </div>
                     </div>
@@ -175,15 +323,22 @@
 
                     <div class="detail-actions">
                         <button type="button" class="btn ${isLiked ? "btn-accent" : "btn-outline"}" id="detailLikeBtn" aria-pressed="${isLiked}">
-                            <span id="detailLikeHeart">${isLiked ? "♥" : "♡"}</span>
+                            <span id="detailLikeHeart" class="ui-icon-inline">${isLiked ? ICONS.heartFilled : ICONS.heartOutline}</span>
                             <span>${isLiked ? "Saved" : "Like"} (<span id="detailLikeCount">${likeCount}</span>)</span>
                         </button>
-                        <button type="button" class="btn btn-outline" id="printRecipeBtn">🖨 Print</button>
-                        <button type="button" class="btn btn-outline" id="shareRecipeBtn">🔗 Share Link</button>
+                        <button type="button" class="btn ${isDisliked ? "btn-danger-outline" : "btn-outline"}" id="detailDislikeBtn" aria-pressed="${isDisliked}" title="Heartbreak">
+                            <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:middle;">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                                <path d="m12 13-1-1 2-2-3-3 2-2"></path>
+                            </svg>
+                            <span>${isDisliked ? "Disliked" : "Dislike"}</span>
+                        </button>
+                        <button type="button" class="btn btn-outline" id="printRecipeBtn">${ICONS.printer} Print</button>
+                        <button type="button" class="btn btn-outline" id="shareRecipeBtn">${ICONS.link} Share Link</button>
                         ${recipe.isCustom
                 ? `
-                                <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">✏️ Edit</a>
-                                <button type="button" class="btn btn-danger-outline" id="deleteCustomRecipeBtn">🗑 Delete</button>
+                                <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">${ICONS.edit} Edit</a>
+                                <button type="button" class="btn btn-danger-outline" id="deleteCustomRecipeBtn">${ICONS.trash} Delete</button>
                                 `
                 : ""
             }
@@ -250,7 +405,7 @@
                                 <div class="step-content">
                                     <span class="step-title">${escapeHtml(step.title)}</span>
                                     <p class="step-text">${escapeHtml(step.text)}</p>
-                                    ${step.meta ? `<span class="step-meta">${escapeHtml(step.meta)}</span>` : ""}
+                                    ${step.meta ? `<span class="step-meta">${renderStepMeta(step.meta)}</span>` : ""}
                                 </div>
                             </li>`
                 )
@@ -267,7 +422,7 @@
                 .map(
                     (tip) => `
                             <li>
-                                <span class="tips-icon" aria-hidden="true">💡</span>
+                                <span class="tips-icon" aria-hidden="true">${ICONS.bulb}</span>
                                 <span>${escapeHtml(tip)}</span>
                             </li>`
                 )
@@ -275,11 +430,11 @@
                     </ul>
                     <div class="serving-storage-stack">
                         <div class="info-callout">
-                            <strong>🍚 What to Serve With</strong>
+                            <strong>${ICONS.serve} What to Serve With</strong>
                             <p>${escapeHtml(recipe.serveWith)}</p>
                         </div>
                         <div class="info-callout">
-                            <strong>📦 Storage &amp; Reheating</strong>
+                            <strong>${ICONS.box} Storage &amp; Reheating</strong>
                             <p>${escapeHtml(recipe.storage)}</p>
                         </div>
                     </div>
@@ -327,7 +482,7 @@
                                     <img src="${escapeHtml(r.image_url)}" alt="${escapeHtml(r.image_alt || r.title)}">
                                 </a>
                                 <span class="recipe-card-badge">${escapeHtml(r.category)}</span>
-                                ${r.is_featured ? `<span class="recipe-card-featured">★ Popular</span>` : ""}
+                                ${r.is_featured ? `<span class="recipe-card-featured">${ICONS.star} Popular</span>` : ""}
                             </div>
                             <div class="recipe-card-body">
                                 <h3 class="recipe-card-title">
@@ -335,7 +490,7 @@
                                 </h3>
                                 <p class="recipe-card-desc">${escapeHtml(r.description)}</p>
                                 <div class="recipe-card-meta">
-                                    <span>⏱ ${formatDuration((Number(r.prep_time) || 0) + (Number(r.cook_time) || 0))}</span>
+                                    <span>${ICONS.timer} ${formatDuration((Number(r.prep_time) || 0) + (Number(r.cook_time) || 0))}</span>
                                     <span>• ${escapeHtml(r.difficulty)}</span>
                                     <span>• ${r.servings} servings</span>
                                 </div>
@@ -344,10 +499,7 @@
                                         <img src="${escapeHtml(r.author.avatar)}" alt="${escapeHtml(r.author.name)}" class="recipe-author-avatar">
                                         <span>${escapeHtml(r.author.name)}</span>
                                     </div>
-                                    <span class="badge ${r.is_featured ? "badge-orange" : "badge-green"}">♡ ${r.likes}</span>
-                                </div>
-                                <div class="recipe-card-view-row">
-                                    <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}" class="recipe-card-view-link">View Recipe →</a>
+                                    ${typeof D.renderCardActions === "function" ? D.renderCardActions(r, likesMap) : `<span class="badge badge-orange">${ICONS.heartOutline} ${r.likes}</span>`}
                                 </div>
                             </div>
                         </article>`
@@ -358,6 +510,7 @@
         `;
 
         // Bind ingredient checkbox toggles
+        if (typeof D.bindCardActions === "function") D.bindCardActions(container);
         const ingredientsListEl = document.getElementById("ingredientsList");
         function bindIngredientEvents() {
             ingredientsListEl.querySelectorAll("li[data-ing-index]").forEach((li) => {
@@ -395,22 +548,75 @@
         decBtn.addEventListener("click", () => updateServings(currentServings - 1));
         incBtn.addEventListener("click", () => updateServings(currentServings + 1));
 
-        // Bind Like button
+        // Bind Like & Dislike buttons (synced with Home, Explore & My Recipes)
         const likeBtn = document.getElementById("detailLikeBtn");
+        const dislikeBtn = document.getElementById("detailDislikeBtn");
         const likeHeart = document.getElementById("detailLikeHeart");
-        likeBtn.addEventListener("click", () => {
-            isLiked = !isLiked;
+
+        function saveReactionSnapshot() {
+            const snapshots = readJsonStorage(REACTION_RECIPES_KEY, {});
+            snapshots[recipe.id] = {
+                id: recipe.id,
+                title: recipe.title,
+                image_url: recipe.image_url,
+                category: recipe.category,
+                description: recipe.description,
+                href: `./recipes.ditail.html?id=${encodeURIComponent(recipe.id)}`,
+            };
+            writeJsonStorage(REACTION_RECIPES_KEY, snapshots);
+        }
+
+        function syncReactionButtons() {
             likeCount = recipe.likes + (isLiked ? 1 : 0);
-            likesMap[recipe.id] = isLiked;
-            writeJsonStorage(STORAGE_LIKES_KEY, likesMap);
             likeBtn.classList.toggle("btn-accent", isLiked);
             likeBtn.classList.toggle("btn-outline", !isLiked);
             likeBtn.setAttribute("aria-pressed", String(isLiked));
-            likeHeart.textContent = isLiked ? "♥" : "♡";
+            likeHeart.innerHTML = isLiked ? ICONS.heartFilled : ICONS.heartOutline;
             likeBtn.querySelector("span:last-child").innerHTML =
                 `${isLiked ? "Saved" : "Like"} (<span id="detailLikeCount">${likeCount}</span>)`;
+
+            if (dislikeBtn) {
+                dislikeBtn.classList.toggle("btn-danger-outline", isDisliked);
+                dislikeBtn.classList.toggle("btn-outline", !isDisliked);
+                dislikeBtn.setAttribute("aria-pressed", String(isDisliked));
+                const label = dislikeBtn.querySelector("span");
+                if (label) label.textContent = isDisliked ? "Disliked" : "Dislike";
+            }
+        }
+
+        likeBtn.addEventListener("click", () => {
+            isLiked = !isLiked;
+            if (isLiked) {
+                isDisliked = false;
+                likesMap[recipe.id] = true;
+                delete dislikesMap[recipe.id];
+                saveReactionSnapshot();
+            } else {
+                delete likesMap[recipe.id];
+            }
+            writeJsonStorage(STORAGE_LIKES_KEY, likesMap);
+            writeJsonStorage(STORAGE_DISLIKES_KEY, dislikesMap);
+            syncReactionButtons();
             showToast(isLiked ? "Added to your saved recipes!" : "Removed from saved recipes.", "success");
         });
+
+        if (dislikeBtn) {
+            dislikeBtn.addEventListener("click", () => {
+                isDisliked = !isDisliked;
+                if (isDisliked) {
+                    isLiked = false;
+                    dislikesMap[recipe.id] = true;
+                    delete likesMap[recipe.id];
+                    saveReactionSnapshot();
+                } else {
+                    delete dislikesMap[recipe.id];
+                }
+                writeJsonStorage(STORAGE_LIKES_KEY, likesMap);
+                writeJsonStorage(STORAGE_DISLIKES_KEY, dislikesMap);
+                syncReactionButtons();
+                showToast(isDisliked ? "Saved to Disliked Recipes in My Recipes." : "Removed dislike.", "info");
+            });
+        }
 
         // Bind Print button
         document.getElementById("printRecipeBtn").addEventListener("click", () => window.print());
@@ -445,26 +651,115 @@
             });
         }
 
-        // Bind local comment form & deletion
+        // Bind local comment form, replies & deletion
         const commentForm = document.getElementById("newCommentForm");
         const commentsListEl = document.getElementById("commentsList");
         const commentTotalEl = document.getElementById("commentTotalCount");
 
-        function bindDeleteCommentButtons() {
+        function getTotalCommentCount() {
+            const baseComments = getAllComments();
+            const replyCount = baseComments.reduce(
+                (acc, c, idx) => acc + getRepliesFor(getCommentKey(c, idx)).length,
+                0
+            );
+            return baseComments.length + replyCount;
+        }
+
+        function refreshCommentsUi() {
+            commentsListEl.innerHTML = buildCommentsHtml();
+            commentTotalEl.textContent = String(getTotalCommentCount());
+            bindCommentActions();
+        }
+
+        function bindCommentActions() {
+            // Delete a parent comment
             commentsListEl.querySelectorAll("[data-delete-local-comment]").forEach((btn) => {
                 btn.addEventListener("click", () => {
                     const targetId = btn.dataset.deleteLocalComment;
                     const existing = Array.isArray(commentsMap[recipe.id]) ? commentsMap[recipe.id] : [];
                     commentsMap[recipe.id] = existing.filter((c) => c.id !== targetId);
+                    delete repliesMap[targetId];
+                    if (activeReplyCommentId === targetId) activeReplyCommentId = null;
                     writeJsonStorage(STORAGE_COMMENTS_KEY, commentsMap);
-                    commentsListEl.innerHTML = buildCommentsHtml();
-                    commentTotalEl.textContent = String(getAllComments().length);
-                    bindDeleteCommentButtons();
+                    writeJsonStorage(STORAGE_REPLIES_KEY, repliesMap);
+                    refreshCommentsUi();
                     showToast("Comment removed.", "info");
                 });
             });
+
+            // Open inline reply box under a comment
+            commentsListEl.querySelectorAll("[data-reply-to]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const key = btn.dataset.replyTo;
+                    activeReplyCommentId = activeReplyCommentId === key ? null : key;
+                    refreshCommentsUi();
+                    if (activeReplyCommentId) {
+                        const textBox = commentsListEl.querySelector(`[data-reply-form="${CSS.escape(key)}"] textarea`);
+                        if (textBox) textBox.focus();
+                    }
+                });
+            });
+
+            // Cancel reply
+            commentsListEl.querySelectorAll("[data-cancel-reply]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    activeReplyCommentId = null;
+                    refreshCommentsUi();
+                });
+            });
+
+            // Submit a reply
+            commentsListEl.querySelectorAll("[data-reply-form]").forEach((form) => {
+                form.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const parentKey = form.dataset.replyForm;
+                    const nameInput = form.querySelector('input[name="replyAuthor"]');
+                    const textInput = form.querySelector('textarea[name="replyText"]');
+                    const author = nameInput ? nameInput.value.trim() : "";
+                    const text = textInput ? textInput.value.trim() : "";
+                    if (!author || !text) return;
+
+                    const currentUser = getLoggedInUser();
+                    const list = Array.isArray(repliesMap[parentKey]) ? repliesMap[parentKey] : [];
+                    list.push({
+                        id: `reply-${Date.now()}`,
+                        author,
+                        avatar: currentUser && currentUser.avatar ? currentUser.avatar : "",
+                        date: "Just now",
+                        text,
+                    });
+                    repliesMap[parentKey] = list;
+                    writeJsonStorage(STORAGE_REPLIES_KEY, repliesMap);
+                    activeReplyCommentId = null;
+                    refreshCommentsUi();
+                    showToast("Reply posted!", "success");
+                });
+            });
+
+            // Delete a reply
+            commentsListEl.querySelectorAll("[data-delete-reply]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const replyId = btn.dataset.deleteReply;
+                    const parentKey = btn.dataset.replyParent;
+                    const list = Array.isArray(repliesMap[parentKey]) ? repliesMap[parentKey] : [];
+                    repliesMap[parentKey] = list.filter((r) => r.id !== replyId);
+                    writeJsonStorage(STORAGE_REPLIES_KEY, repliesMap);
+                    refreshCommentsUi();
+                    showToast("Reply removed.", "info");
+                });
+            });
         }
-        bindDeleteCommentButtons();
+
+        // Pre-fill main comment author if user is logged in
+        const mainAuthorInput = document.getElementById("commentAuthor");
+        const loggedUser = getLoggedInUser();
+        if (mainAuthorInput && loggedUser && loggedUser.name && !mainAuthorInput.value) {
+            mainAuthorInput.value = loggedUser.name;
+        }
+
+        commentTotalEl.textContent = String(getTotalCommentCount());
+        bindCommentActions();
+        bindSmartBackButtons();
 
         commentForm.addEventListener("submit", (e) => {
             e.preventDefault();
@@ -474,11 +769,12 @@
             const text = textInput.value.trim();
             if (!author || !text) return;
 
+            const currentUser = getLoggedInUser();
             const existing = Array.isArray(commentsMap[recipe.id]) ? commentsMap[recipe.id] : [];
             existing.unshift({
                 id: `local-${Date.now()}`,
                 author,
-                avatar: "",
+                avatar: currentUser && currentUser.avatar ? currentUser.avatar : "",
                 date: "Just now",
                 text,
                 isLocal: true,
@@ -487,21 +783,20 @@
             writeJsonStorage(STORAGE_COMMENTS_KEY, commentsMap);
 
             textInput.value = "";
-            commentsListEl.innerHTML = buildCommentsHtml();
-            commentTotalEl.textContent = String(getAllComments().length);
-            bindDeleteCommentButtons();
+            refreshCommentsUi();
             showToast("Comment posted!", "success");
         });
     }
 
     function renderNotFound(container, requestedId) {
         document.title = "Recipe Not Found | RecipeHub";
+        const backTarget = getBackTarget();
         container.innerHTML = `
             <div class="empty-state" style="margin-bottom:36px;">
-                <div class="empty-icon">🍽️</div>
+                <div class="empty-icon">${ICONS.utensilsLg}</div>
                 <h3>Recipe Not Found</h3>
                 <p>We couldn't find a recipe matching "${escapeHtml(requestedId)}". Pick one of our featured dishes below to view full ingredients and steps.</p>
-                <a href="./index.html" class="detail-back-btn" aria-label="Back to Home">
+                <a href="${escapeHtml(backTarget.href)}" class="detail-back-btn" aria-label="${escapeHtml(backTarget.label)}">
                     <span class="back-icon-circle" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 12H5"></path>
@@ -527,9 +822,6 @@
                                 <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}">${escapeHtml(r.title)}</a>
                             </h3>
                             <p class="recipe-card-desc">${escapeHtml(r.description)}</p>
-                            <div class="recipe-card-view-row">
-                                <a href="./recipes.ditail.html?id=${encodeURIComponent(r.id)}" class="recipe-card-view-link">View Recipe →</a>
-                            </div>
                         </div>
                     </article>`
                 )
@@ -556,7 +848,7 @@
                 .from("recipes")
                 .select(`
                     *,
-                    profiles ( id, username, full_name, avatar_url, bio, favorite_cuisine ),
+                    profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url, bio, favorite_cuisine ),
                     likes ( count )
                 `)
                 .eq("id", recipeId)
@@ -643,7 +935,7 @@
                             <span class="badge badge-orange">${RH.escapeHtml(recipe.category)}</span>
                             <span class="badge ${RH.difficultyBadgeClass(recipe.difficulty)}">${RH.escapeHtml(recipe.difficulty)}</span>
                             ${recipe.status !== "published" ? `<span class="badge ${RH.statusBadgeClass(recipe.status)}">${RH.escapeHtml(recipe.status)}</span>` : ""}
-                            ${recipe.is_featured ? `<span class="badge badge-gold">★ Featured</span>` : ""}
+                            ${recipe.is_featured ? `<span class="badge badge-gold">${ICONS.star} Featured</span>` : ""}
                         </div>
 
                         <h1>${RH.escapeHtml(recipe.title)}</h1>
@@ -651,19 +943,19 @@
 
                         <div class="detail-meta-grid">
                             <div class="meta-box">
-                                <small>⏱ Prep Time</small>
+                                <small>${ICONS.timer} Prep Time</small>
                                 <strong>${RH.escapeHtml(RH.formatDuration(recipe.prep_time))}</strong>
                             </div>
                             <div class="meta-box">
-                                <small>🔥 Cook Time</small>
+                                <small>${ICONS.flame} Cook Time</small>
                                 <strong>${RH.escapeHtml(RH.formatDuration(recipe.cook_time))}</strong>
                             </div>
                             <div class="meta-box">
-                                <small>🕒 Total Time</small>
+                                <small>${ICONS.clock} Total Time</small>
                                 <strong>${RH.escapeHtml(RH.formatDuration(totalTime))}</strong>
                             </div>
                             <div class="meta-box">
-                                <small>🍽 Servings</small>
+                                <small>${ICONS.utensils} Servings</small>
                                 <strong>${Number(recipe.servings) || 1} servings</strong>
                             </div>
                         </div>
@@ -681,15 +973,15 @@
 
                         <div class="detail-actions">
                             <button type="button" class="btn ${isLiked ? "btn-accent" : "btn-outline"} ${isLiked ? "liked" : ""}" id="detailLikeBtn">
-                                <span data-like-heart>${isLiked ? "♥" : "♡"}</span>
+                                <span data-like-heart class="ui-icon-inline">${isLiked ? ICONS.heartFilled : ICONS.heartOutline}</span>
                                 <span>Like (<span data-like-count>${likeCount}</span>)</span>
                             </button>
-                            <button type="button" class="btn btn-outline" id="printRecipeBtn">🖨 Print</button>
-                            <button type="button" class="btn btn-outline" id="shareRecipeBtn">🔗 Share Link</button>
+                            <button type="button" class="btn btn-outline" id="printRecipeBtn">${ICONS.printer} Print</button>
+                            <button type="button" class="btn btn-outline" id="shareRecipeBtn">${ICONS.link} Share Link</button>
                             ${canManage
                     ? `
-                                    <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">✏️ Edit</a>
-                                    <button type="button" class="btn btn-danger-outline" id="deleteRecipeBtn">🗑 Delete</button>
+                                    <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">${ICONS.edit} Edit</a>
+                                    <button type="button" class="btn btn-danger-outline" id="deleteRecipeBtn">${ICONS.trash} Delete</button>
                                     `
                     : ""
                 }
@@ -875,6 +1167,7 @@
             }
 
             await loadComments();
+            bindSmartBackButtons();
         } catch (err) {
             console.error("Recipe detail error:", err);
             const fallback = getAllRecipes().find((r) => r.id === recipeId);

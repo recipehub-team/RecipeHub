@@ -52,9 +52,6 @@ window.addEventListener("storage", (event) => {
 
 // Show logged-in account avatar logo and dropdown in the navbar when using standalone mode
 function renderLocalAuthNav() {
-    if (window.RecipeHub && typeof window.RecipeHub.isConfigured === "function" && window.RecipeHub.isConfigured()) {
-        return;
-    }
 
     const navAuthSlot = document.getElementById("navAuthSlot");
     const mobileAuthSlot = document.getElementById("mobileAuthSlot");
@@ -79,7 +76,11 @@ function renderLocalAuthNav() {
 
     const displayName = escape(currentUser.name || currentUser.email || "Member");
     const displayEmail = escape(currentUser.email || "");
-    const avatarSrc = escape(currentUser.avatar || "./images/User.png");
+    const avatarSrc = escape(
+        currentUser.avatar && currentUser.avatar !== "./images/default-avatar.jpg"
+            ? currentUser.avatar
+            : "./images/profile.png"
+    );
 
     const desktopHtml = `
         <div class="user-menu" data-local-user-menu>
@@ -149,5 +150,16 @@ document.addEventListener("click", (event) => {
         });
     }
 });
+
+window.hashRecipeHubPassword = async function hashRecipeHubPassword(password) {
+    if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== "function") {
+        return null;
+    }
+    const data = new TextEncoder().encode(String(password));
+    const digest = await window.crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+};
 
 renderLocalAuthNav();

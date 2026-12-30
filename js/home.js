@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (featuredGrid) {
             featuredGrid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">🍳</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></div>
                     <h3>Waiting for Supabase Connection</h3>
                     <p>Connect your database in <code>Frontend/js/config.js</code> to display live recipes shared by the community.</p>
                 </div>`;
@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             .select(`
                 id, title, description, category, difficulty, prep_time, cook_time,
                 image_url, status, is_featured, created_at,
-                profiles ( id, username, full_name, avatar_url ),
+                profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
                 likes ( count ),
                 comments ( count )
             `)
@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!recipes || recipes.length === 0) {
             const emptyHtml = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">🥗</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8 16h16a10 10 0 0 0-8-16Z"></path><path d="M2 18h20"></path><path d="M12 2v2"></path></svg></div>
                     <h3>No Recipes Published Yet</h3>
                     <p>Be the first home cook to share a delicious dish with the RecipeHub community!</p>
                     <a href="./create-recipe.html" class="btn btn-primary">Share the First Recipe</a>
@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (featuredGrid) {
             featuredGrid.innerHTML = `
                 <div class="empty-state" style="grid-column:1 / -1;">
-                    <div class="empty-icon">⚠️</div>
+                    <div class="empty-icon"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></div>
                     <h3>Could Not Load Recipes</h3>
                     <p>${RH.escapeHtml(err.message || "Please verify your Supabase SQL setup and try again.")}</p>
                 </div>`;
@@ -182,12 +182,89 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+    const LIKES_KEY = "recipehub_detail_likes_v1";
+    const DISLIKES_KEY = "recipehub_detail_dislikes_v1";
+    const REACTION_RECIPES_KEY = "recipehub_reaction_recipes_v1";
+
+    function readMap(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_e) {
+            return {};
+        }
+    }
+
+    function writeMap(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+        } catch (_e) {
+            // Ignore storage errors
+        }
+    }
+
+    function getRecipeIdFromCard(card) {
+        if (!card) return "";
+        const link = card.querySelector(".recipe-card-title a, .recipe-card-media-link, .recipe-card-view-link");
+        if (!link) return "";
+        try {
+            const url = new URL(link.getAttribute("href"), window.location.href);
+            return url.searchParams.get("id") || "";
+        } catch (_e) {
+            return "";
+        }
+    }
+
+    function snapshotCard(card, id) {
+        const titleLink = card.querySelector(".recipe-card-title a");
+        const imgEl = card.querySelector(".recipe-card-media img");
+        const badgeEl = card.querySelector(".recipe-card-badge");
+        const descEl = card.querySelector(".recipe-card-desc");
+        const metaText = Array.from(card.querySelectorAll(".recipe-card-meta span"))
+            .map((s) => s.textContent.trim())
+            .join(" ");
+        return {
+            id,
+            title: titleLink ? titleLink.textContent.trim() : id,
+            image_url: imgEl ? imgEl.getAttribute("src") : "./images/dish-amok.jpg",
+            category: badgeEl ? badgeEl.textContent.trim() : "Recipe",
+            description: descEl ? descEl.textContent.trim() : "",
+            metaText,
+            href: titleLink ? titleLink.getAttribute("href") : `./recipes.ditail.html?id=${encodeURIComponent(id)}`,
+        };
+    }
+
+    // Restore saved Like / Dislike states on Home cards when page loads
+    const savedLikes = readMap(LIKES_KEY);
+    const savedDislikes = readMap(DISLIKES_KEY);
+    document.querySelectorAll(".recipe-card").forEach((card) => {
+        const id = getRecipeIdFromCard(card);
+        if (!id) return;
+        const likeBtn = card.querySelector(".card-like-pill");
+        const dislikeBtn = card.querySelector(".card-dislike-pill");
+        if (savedLikes[id] && likeBtn) {
+            likeBtn.classList.add("active");
+            likeBtn.setAttribute("aria-pressed", "true");
+            const countEl = likeBtn.querySelector(".card-action-count");
+            if (countEl) {
+                const current = parseInt(countEl.textContent, 10) || 0;
+                countEl.textContent = String(current + 1);
+            }
+        }
+        if (savedDislikes[id] && dislikeBtn) {
+            dislikeBtn.classList.add("active");
+            dislikeBtn.setAttribute("aria-pressed", "true");
+        }
+    });
+
     document.addEventListener("click", async (event) => {
         const btn = event.target.closest(".card-action-pill");
         if (!btn) return;
 
         const actions = btn.closest(".recipe-card-actions");
         const card = btn.closest(".recipe-card");
+        const recipeId = getRecipeIdFromCard(card);
 
         if (btn.classList.contains("card-like-pill")) {
             const countEl = btn.querySelector(".card-action-count");
@@ -205,6 +282,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     dislikeBtn.classList.remove("active");
                     dislikeBtn.setAttribute("aria-pressed", "false");
                 }
+            }
+
+            // Persist like (and clear dislike) to localStorage so My Recipes reflects it
+            if (recipeId) {
+                const likesMap = readMap(LIKES_KEY);
+                const dislikesMap = readMap(DISLIKES_KEY);
+                const snapshots = readMap(REACTION_RECIPES_KEY);
+                if (isActive) {
+                    likesMap[recipeId] = true;
+                    delete dislikesMap[recipeId];
+                    snapshots[recipeId] = snapshotCard(card, recipeId);
+                } else {
+                    delete likesMap[recipeId];
+                }
+                writeMap(LIKES_KEY, likesMap);
+                writeMap(DISLIKES_KEY, dislikesMap);
+                writeMap(REACTION_RECIPES_KEY, snapshots);
             }
             return;
         }
@@ -224,6 +318,23 @@ document.addEventListener("DOMContentLoaded", () => {
                         countEl.textContent = String(Math.max(0, current - 1));
                     }
                 }
+            }
+
+            // Persist dislike (and clear like) to localStorage so My Recipes reflects it
+            if (recipeId) {
+                const likesMap = readMap(LIKES_KEY);
+                const dislikesMap = readMap(DISLIKES_KEY);
+                const snapshots = readMap(REACTION_RECIPES_KEY);
+                if (isActive) {
+                    dislikesMap[recipeId] = true;
+                    delete likesMap[recipeId];
+                    snapshots[recipeId] = snapshotCard(card, recipeId);
+                } else {
+                    delete dislikesMap[recipeId];
+                }
+                writeMap(LIKES_KEY, likesMap);
+                writeMap(DISLIKES_KEY, dislikesMap);
+                writeMap(REACTION_RECIPES_KEY, snapshots);
             }
             return;
         }
@@ -620,12 +731,15 @@ function initHeroSlider() {
         }
     }
 
+    // Track whether the user paused the slider by clicking or hovering
+    let isPausedByClick = false;
+
     function startAutoplay() {
         stopAutoplay();
-        if (isHovered) return;
+        if (isHovered || isPausedByClick) return;
         autoplayTimer = setInterval(() => {
             showSlide(currentIndex + 1);
-        }, 3000);
+        }, 1500); // Change image every 1.5 seconds forever (smaller number = faster)
     }
 
     function stopAutoplay() {
@@ -639,7 +753,47 @@ function initHeroSlider() {
         startAutoplay();
     }
 
-    // Mouse wheel scroll over the banner changes slides one by one
+    // 1. Hover over the cover image -> stop changing
+    slider.addEventListener("mouseenter", () => {
+        isHovered = true;
+        stopAutoplay();
+    });
+
+    // Move mouse away -> start changing again (unless paused by click)
+    slider.addEventListener("mouseleave", () => {
+        isHovered = false;
+        startAutoplay();
+    });
+
+    // 2. Click the cover image -> stop / resume changing
+    track.addEventListener("click", () => {
+        if (swiped) return;
+        isPausedByClick = !isPausedByClick;
+        if (isPausedByClick) {
+            stopAutoplay();
+        } else {
+            startAutoplay();
+        }
+    });
+
+    // 3. Previous / Next buttons
+    if (prevBtn) {
+        prevBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showSlide(currentIndex - 1);
+            restartAutoplay();
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showSlide(currentIndex + 1);
+            restartAutoplay();
+        });
+    }
+
+    // 4. Mouse wheel scroll over the banner changes slides one by one
     track.addEventListener("wheel", (event) => {
         if (Math.abs(event.deltaY) < 4 && Math.abs(event.deltaX) < 4) return;
         event.preventDefault();
@@ -653,7 +807,7 @@ function initHeroSlider() {
         }, 450);
     }, { passive: false });
 
-    // Touch swipe left/right
+    // 5. Touch swipe left/right (for mobile)
     let touchStartX = 0;
     let touchStartY = 0;
     let swiped = false;
@@ -675,49 +829,10 @@ function initHeroSlider() {
         startAutoplay();
     }, { passive: true });
 
-    // Click on the image advances to the next slide
-    track.addEventListener("click", (event) => {
-        if (event.target.closest(".hero-slider-arrow, .hero-slider-dots")) return;
-        if (swiped) {
-            swiped = false;
-            return;
-        }
-        showSlide(currentIndex + 1);
-        restartAutoplay();
-    });
-
-    if (prevBtn) {
-        prevBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            showSlide(currentIndex - 1);
-            restartAutoplay();
-        });
-    }
-
-    if (nextBtn) {
-        nextBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            showSlide(currentIndex + 1);
-            restartAutoplay();
-        });
-    }
-
-    slider.addEventListener("mouseenter", () => {
-        isHovered = true;
-        stopAutoplay();
-    });
-
-    slider.addEventListener("mouseleave", () => {
-        isHovered = false;
-        startAutoplay();
-    });
-
+    // Start the slider automatically when the home page loads
     showSlide(currentIndex);
     startAutoplay();
 }
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initHeroSlider);
-} else {
-    initHeroSlider();
-}
+// Run the hero slider after the page HTML finishes loading
+document.addEventListener("DOMContentLoaded", initHeroSlider);

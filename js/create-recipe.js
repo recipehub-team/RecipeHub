@@ -180,7 +180,7 @@
                     const nextParam = encodeURIComponent(returnPage);
                     guardContainer.innerHTML = `
                         <div class="card" style="max-width:540px;margin:32px auto;padding:40px 28px;text-align:center;">
-                            <div style="font-size:44px;margin-bottom:14px;" aria-hidden="true">🔒</div>
+                            <div style="margin-bottom:14px;color:var(--green);" aria-hidden="true"><svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
                             <h2 style="font-size:22px;color:var(--dark-green);margin-bottom:10px;">Please log in to your account</h2>
                             <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin-bottom:24px;">
                                 Only members with an account can share recipes. Please log in or create a free account to continue.
@@ -372,7 +372,7 @@
             const ingCount = collectIngredients().length;
             const stepCount = collectSteps().length;
 
-            totalTimePreview.textContent = `🕒 Total Time: ${formatDuration(total)} · ${servingText}`;
+            totalTimePreview.innerHTML = `<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Total Time: ${escapeHtml(formatDuration(total))} · ${escapeHtml(servingText)}`;
             ingredientCountLabel.textContent = String(ingCount);
             stepCountLabel.textContent = String(stepCount);
 
@@ -437,7 +437,7 @@
                 <div class="step-builder-fields">
                     <div class="step-builder-top">
                         <input type="text" class="form-control step-title-input" placeholder="Step title (e.g., Prepare the Curry Base)" aria-label="Step title" value="${escapeHtml(data.title || "")}">
-                        <input type="text" class="form-control step-meta-input" placeholder="Time / tip (e.g., ⏱ 5 mins · Low heat)" aria-label="Step timing or tip" value="${escapeHtml(data.meta || "")}">
+                        <input type="text" class="form-control step-meta-input" placeholder="Time / tip (e.g., 5 mins · Low heat)" aria-label="Step timing or tip" value="${escapeHtml(data.meta || "")}">
                     </div>
                     <textarea class="form-control step-desc-input" rows="2" placeholder="Describe this cooking step clearly..." aria-label="Step instruction">${escapeHtml(data.text || "")}</textarea>
                 </div>
@@ -618,7 +618,9 @@
                     : [];
             if (steps.length) {
                 steps.forEach((st) => {
-                    if (typeof st === "string") addStepRow({ text: st });
+                    const parts = typeof st === "string" && st.match(/^([^:]{1,80}): ([\s\S]*)$/);
+                    if (parts) addStepRow({ title: parts[1], text: parts[2] });
+                    else if (typeof st === "string") addStepRow({ text: st });
                     else addStepRow(st);
                 });
             } else {
@@ -841,7 +843,12 @@
                         authorNameInput.value.trim() ||
                         (currentLocalUser && currentLocalUser.name) ||
                         "Home Cook",
-                    avatar: (currentLocalUser && currentLocalUser.avatar) || "./images/User.png",
+                    avatar:
+                        (currentLocalUser &&
+                            currentLocalUser.avatar &&
+                            currentLocalUser.avatar !== "./images/default-avatar.jpg" &&
+                            currentLocalUser.avatar) ||
+                        "./images/profile.png",
                     cuisine: authorCuisineInput.value.trim() || `${categorySelect.value} Kitchen`,
                     date: existingRecipe && existingRecipe.author ? existingRecipe.author.date : today,
                     note:
