@@ -212,7 +212,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const sidebarUsername = document.getElementById("profileSidebarUsername");
     const sidebarRole = document.getElementById("profileSidebarRole");
     const sidebarJoined = document.getElementById("profileSidebarJoined");
-    const adminShortcut = document.getElementById("profileAdminShortcut");
     const statMyRecipes = document.getElementById("profileStatRecipes");
     const statMyLikes = document.getElementById("profileStatLikes");
 
@@ -461,11 +460,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (profile.role === "admin") {
             sidebarRole.className = "badge badge-orange";
             sidebarRole.innerHTML = `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Administrator`;
-            if (adminShortcut) adminShortcut.classList.remove("hidden");
         } else {
             sidebarRole.className = "badge badge-green";
             sidebarRole.textContent = "Member";
-            if (adminShortcut) adminShortcut.classList.add("hidden");
         }
 
         fullNameInput.value = profile.full_name || "";
