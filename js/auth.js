@@ -2,12 +2,23 @@
 (() => {
     const KEY = "recipehub_user";
 
-    function saveUser(user) {
-        const name = user.user_metadata?.full_name || user.email.split("@")[0];
+    function saveUser(user, profile) {
+        const name = user.user_metadata?.full_name || user.email?.split("@")[0] || "Member";
+        let previousUser = null;
+        try {
+            previousUser = JSON.parse(localStorage.getItem(KEY) || "null");
+        } catch (_error) {
+            previousUser = null;
+        }
+        const avatar =
+            profile?.avatar_url ||
+            (previousUser?.id === user.id ? previousUser.avatar : "") ||
+            "./images/profile.png";
         localStorage.setItem(KEY, JSON.stringify({
             id: user.id, email: user.email, name,
-            avatar: "./images/profile.png", loggedIn: true,
+            avatar, loggedIn: true,
         }));
+        window.renderLocalAuthNav?.();
     }
 
     async function syncSession() {

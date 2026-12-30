@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function bindCoverUpload(identifier, initialCover) {
-        applyCoverImage(initialCover || readSavedCover(identifier));
+        applyCoverImage(initialCover || (!useSupabase && readSavedCover(identifier)));
         if (!uploadCoverBtn || !coverInput) return;
 
         uploadCoverBtn.addEventListener("click", () => coverInput.click());
@@ -109,14 +109,46 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
             uploadCoverBtn.disabled = true;
+            let coverSaved = false;
             try {
-                const dataUrl = await readCoverFileAsDataUrl(file);
-                writeSavedCover(identifier, dataUrl);
-                applyCoverImage(dataUrl);
+                if (useSupabase) {
+                    const oldPath = RH.auth.profile?.cover_path;
+                    const uploaded = await RH.storage.uploadAvatar(identifier, file);
+                    const { data, error } = await RH.supabase
+                        .from("profiles")
+                        .update({ cover_url: uploaded.url, cover_path: uploaded.path })
+                        .eq("id", identifier)
+                        .select()
+                        .single();
+                    if (error) throw error;
+
+                    profile = data;
+                    RH.auth.profile = data;
+                    applyCoverImage(data.cover_url);
+                    coverSaved = true;
+
+                    if (oldPath) {
+                        const { error: removeError } = await RH.storage.removeFile(
+                            (cfg.STORAGE_BUCKETS && cfg.STORAGE_BUCKETS.AVATARS) || "avatars",
+                            oldPath
+                        );
+                        if (removeError) {
+                            RH.showToast("Cover photo updated, but the old image could not be removed.", "error");
+                            return;
+                        }
+                    }
+                } else {
+                    const dataUrl = await readCoverFileAsDataUrl(file);
+                    writeSavedCover(identifier, dataUrl);
+                    applyCoverImage(dataUrl);
+                }
                 if (RH && RH.showToast) RH.showToast("Cover photo updated!", "success");
-            } catch (_e) {
+            } catch (error) {
                 if (RH && RH.showToast) {
-                    RH.showToast("Could not save cover photo. Try a smaller image.", "error");
+                    const message = coverSaved
+                        ? "Cover photo updated, but the old image could not be removed."
+                        : error.message || "Could not save cover photo. Try a smaller image.";
+                    RH.showToast(message, "error");
                 }
             } finally {
                 coverInput.value = "";
@@ -125,7 +157,46 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         if (removeCoverBtn) {
-            removeCoverBtn.addEventListener("click", () => {
+            removeCoverBtn.addEventListener("click", async () => {
+                if (useSupabase) {
+                    removeCoverBtn.disabled = true;
+                    let coverRemoved = false;
+                    try {
+                        const oldPath = RH.auth.profile?.cover_path;
+                        const { data, error } = await RH.supabase
+                            .from("profiles")
+                            .update({ cover_url: null, cover_path: null })
+                            .eq("id", identifier)
+                            .select()
+                            .single();
+                        if (error) throw error;
+
+                        profile = data;
+                        RH.auth.profile = data;
+                        applyCoverImage("");
+                        coverRemoved = true;
+                        if (oldPath) {
+                            const { error: removeError } = await RH.storage.removeFile(
+                                (cfg.STORAGE_BUCKETS && cfg.STORAGE_BUCKETS.AVATARS) || "avatars",
+                                oldPath
+                            );
+                            if (removeError) {
+                                RH.showToast("Cover removed, but its stored image could not be deleted.", "error");
+                                return;
+                            }
+                        }
+                        RH.showToast("Cover photo removed.", "info");
+                    } catch (error) {
+                        const message = coverRemoved
+                            ? "Cover removed, but its stored image could not be deleted."
+                            : error.message || "Could not remove the cover photo.";
+                        RH.showToast(message, "error");
+                    } finally {
+                        removeCoverBtn.disabled = false;
+                    }
+                    return;
+                }
+
                 try {
                     writeSavedCover(identifier, "");
                 } catch (_e) {
@@ -270,7 +341,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                         // Ignore quota errors
                     }
                     renderLocalProfile();
-        bindCoverUpload(localUser.email || localUser.username || "local", localUser.cover || "");
                     if (typeof renderLocalAuthNav === "function") renderLocalAuthNav();
                 };
                 reader.readAsDataURL(file);
@@ -297,7 +367,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 // Ignore storage errors
             }
             renderLocalProfile();
-        bindCoverUpload(localUser.email || localUser.username || "local", localUser.cover || "");
             if (typeof renderLocalAuthNav === "function") renderLocalAuthNav();
             profileAlert.className = "alert alert-success";
             profileAlert.textContent = "Profile updated successfully!";
@@ -415,14 +484,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const file = avatarInput.files[0];
         if (!file) return;
         RH.setButtonLoading(uploadAvatarBtn, true, "Uploading...");
+        let avatarSaved = false;
         try {
+            const oldAvatarPath = profile.avatar_path;
             const uploaded = await RH.storage.uploadAvatar(user.id, file);
-            if (profile.avatar_path) {
-                await RH.storage.removeFile(
-                    (cfg.STORAGE_BUCKETS && cfg.STORAGE_BUCKETS.AVATARS) || "avatars",
-                    profile.avatar_path
-                );
-            }
             const { data, error } = await RH.supabase
                 .from("profiles")
                 .update({ avatar_url: uploaded.url, avatar_path: uploaded.path })
@@ -433,11 +498,24 @@ document.addEventListener("DOMContentLoaded", async () => {
             profile = data;
             RH.auth.profile = data;
             renderSidebar();
-    bindCoverUpload(user.id, profile.cover_url || "");
             RH.renderNavbarAuth();
+            avatarSaved = true;
+            if (oldAvatarPath) {
+                const { error: removeError } = await RH.storage.removeFile(
+                    (cfg.STORAGE_BUCKETS && cfg.STORAGE_BUCKETS.AVATARS) || "avatars",
+                    oldAvatarPath
+                );
+                if (removeError) {
+                    RH.showToast("Profile photo updated, but the old image could not be removed.", "error");
+                    return;
+                }
+            }
             RH.showToast("Profile photo updated!", "success");
         } catch (err) {
-            RH.showToast(err.message || "Could not upload avatar.", "error");
+            const message = avatarSaved
+                ? "Profile photo updated, but the old image could not be removed."
+                : err.message || "Could not upload avatar.";
+            RH.showToast(message, "error");
         } finally {
             avatarInput.value = "";
             RH.setButtonLoading(uploadAvatarBtn, false);
@@ -488,7 +566,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             profile = data;
             RH.auth.profile = data;
             renderSidebar();
-    bindCoverUpload(user.id, profile.cover_url || "");
             RH.renderNavbarAuth();
             RH.showToast("Profile saved successfully!", "success");
         } catch (err) {
