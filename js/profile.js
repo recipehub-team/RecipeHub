@@ -14,6 +14,128 @@ document.addEventListener("DOMContentLoaded", async () => {
     const avatarPreviewWrap = document.getElementById("profileAvatarWrap");
     const avatarInput = document.getElementById("avatarFileInput");
     const uploadAvatarBtn = document.getElementById("uploadAvatarBtn");
+    const coverImg = document.getElementById("profileCoverImg");
+    const coverInput = document.getElementById("coverFileInput");
+    const uploadCoverBtn = document.getElementById("uploadCoverBtn");
+    const removeCoverBtn = document.getElementById("removeCoverBtn");
+
+    function getCoverStorageKey(identifier) {
+        const keyPart = String(identifier || "default").trim().toLowerCase();
+        return `recipehub_cover_${keyPart}`;
+    }
+
+    function readSavedCover(identifier) {
+        try {
+            return localStorage.getItem(getCoverStorageKey(identifier)) || "";
+        } catch (_e) {
+            return "";
+        }
+    }
+
+    function writeSavedCover(identifier, dataUrl) {
+        const key = getCoverStorageKey(identifier);
+        if (dataUrl) {
+            localStorage.setItem(key, dataUrl);
+        } else {
+            localStorage.removeItem(key);
+        }
+    }
+
+    function applyCoverImage(src) {
+        if (!coverImg) return;
+        if (src) {
+            coverImg.src = src;
+            coverImg.classList.remove("hidden");
+            if (removeCoverBtn) removeCoverBtn.classList.remove("hidden");
+        } else {
+            coverImg.removeAttribute("src");
+            coverImg.classList.add("hidden");
+            if (removeCoverBtn) removeCoverBtn.classList.add("hidden");
+        }
+    }
+
+    function readCoverFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read image file."));
+            reader.onload = () => {
+                const rawUrl = String(reader.result || "");
+                if (!rawUrl || file.type === "image/gif") {
+                    resolve(rawUrl);
+                    return;
+                }
+                const img = new Image();
+                img.onerror = () => resolve(rawUrl);
+                img.onload = () => {
+                    try {
+                        const maxW = 1400;
+                        const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                        const ctx = canvas.getContext("2d");
+                        if (!ctx) {
+                            resolve(rawUrl);
+                            return;
+                        }
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL("image/jpeg", 0.82));
+                    } catch (_e) {
+                        resolve(rawUrl);
+                    }
+                };
+                img.src = rawUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function bindCoverUpload(identifier, initialCover) {
+        applyCoverImage(initialCover || readSavedCover(identifier));
+        if (!uploadCoverBtn || !coverInput) return;
+
+        uploadCoverBtn.addEventListener("click", () => coverInput.click());
+        coverInput.addEventListener("change", async () => {
+            const file = coverInput.files && coverInput.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith("image/")) {
+                if (RH && RH.showToast) RH.showToast("Please choose an image file.", "error");
+                coverInput.value = "";
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                if (RH && RH.showToast) RH.showToast("Cover image must be 5 MB or smaller.", "error");
+                coverInput.value = "";
+                return;
+            }
+            uploadCoverBtn.disabled = true;
+            try {
+                const dataUrl = await readCoverFileAsDataUrl(file);
+                writeSavedCover(identifier, dataUrl);
+                applyCoverImage(dataUrl);
+                if (RH && RH.showToast) RH.showToast("Cover photo updated!", "success");
+            } catch (_e) {
+                if (RH && RH.showToast) {
+                    RH.showToast("Could not save cover photo. Try a smaller image.", "error");
+                }
+            } finally {
+                coverInput.value = "";
+                uploadCoverBtn.disabled = false;
+            }
+        });
+
+        if (removeCoverBtn) {
+            removeCoverBtn.addEventListener("click", () => {
+                try {
+                    writeSavedCover(identifier, "");
+                } catch (_e) {
+                    // Ignore storage errors
+                }
+                applyCoverImage("");
+                if (RH && RH.showToast) RH.showToast("Cover photo removed.", "info");
+            });
+        }
+    }
 
     const sidebarName = document.getElementById("profileSidebarName");
     const sidebarUsername = document.getElementById("profileSidebarUsername");
@@ -122,6 +244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         renderLocalProfile();
+        bindCoverUpload(localUser.email || localUser.username || "local", localUser.cover || "");
 
         if (likedGrid) {
             likedGrid.innerHTML = `
@@ -147,6 +270,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         // Ignore quota errors
                     }
                     renderLocalProfile();
+        bindCoverUpload(localUser.email || localUser.username || "local", localUser.cover || "");
                     if (typeof renderLocalAuthNav === "function") renderLocalAuthNav();
                 };
                 reader.readAsDataURL(file);
@@ -173,6 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 // Ignore storage errors
             }
             renderLocalProfile();
+        bindCoverUpload(localUser.email || localUser.username || "local", localUser.cover || "");
             if (typeof renderLocalAuthNav === "function") renderLocalAuthNav();
             profileAlert.className = "alert alert-success";
             profileAlert.textContent = "Profile updated successfully!";
@@ -282,6 +407,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     renderSidebar();
+    bindCoverUpload(user.id, profile.cover_url || "");
 
     // Avatar Upload
     uploadAvatarBtn.addEventListener("click", () => avatarInput.click());
@@ -307,6 +433,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             profile = data;
             RH.auth.profile = data;
             renderSidebar();
+    bindCoverUpload(user.id, profile.cover_url || "");
             RH.renderNavbarAuth();
             RH.showToast("Profile photo updated!", "success");
         } catch (err) {
@@ -361,6 +488,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             profile = data;
             RH.auth.profile = data;
             renderSidebar();
+    bindCoverUpload(user.id, profile.cover_url || "");
             RH.renderNavbarAuth();
             RH.showToast("Profile saved successfully!", "success");
         } catch (err) {
