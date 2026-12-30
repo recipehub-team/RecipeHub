@@ -6,11 +6,17 @@ create table public.profiles (
   full_name text,
   avatar_url text,
   avatar_path text,
+  cover_url text,
+  cover_path text,
   bio text,
   favorite_cuisine text,
   role text not null default 'user' check (role in ('user','admin')),
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists cover_url text,
+  add column if not exists cover_path text;
 
 create table public.recipes (
   id uuid primary key default gen_random_uuid(),
