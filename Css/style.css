@@ -65,7 +65,7 @@ html {
 }
 
 body {
-    font-family: Verdana, Geneva, sans-serif;
+    font-family: "Khmer Dusra", "Noto Sans Khmer", Verdana, Geneva, sans-serif;
     font-size: 14px;
     line-height: 1.6;
     color: var(--text);
@@ -122,7 +122,7 @@ h3,
 h4,
 h5,
 h6 {
-    font-family: Verdana, Geneva, sans-serif;
+    font-family: "Khmer Dusra", "Noto Sans Khmer", Verdana, Geneva, sans-serif;
     color: var(--text);
     line-height: 1.28;
     font-weight: 700;
@@ -142,7 +142,7 @@ button,
 input,
 select,
 textarea {
-    font-family: Verdana, Geneva, sans-serif;
+    font-family: "Khmer Dusra", "Noto Sans Khmer", Verdana, Geneva, sans-serif;
     font-size: 13px;
 }
 
@@ -329,6 +329,20 @@ img {
     letter-spacing: 1.1px;
     color: var(--text-soft);
     margin-top: 1px;
+}
+
+.language-toggle {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    padding: 4px;
+}
+
+.language-toggle img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 3px;
 }
 
 .nav-links {

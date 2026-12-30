@@ -19,7 +19,6 @@
                     <small>DISCOVER · COOK · SHARE</small>
                 </div>
             </a>
-
             <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation"
                 aria-expanded="false">☰</button>
 
@@ -128,6 +127,12 @@
                         <div class="profile-hero-actions">
                             <a href="./my_recipe.html" class="btn btn-outline btn-sm">My Recipes</a>
                             <a href="./create-recipe.html" class="btn btn-primary btn-sm">+ Share Recipe</a>
+                            <button class="btn btn-outline btn-sm language-toggle notranslate" id="languageToggle"
+                                type="button" aria-label="Translate this page to Khmer" aria-pressed="false"
+                                title="Translate this page to Khmer" translate="no">
+                                <img id="languageToggleImage" src="./images/Khmer%20Logo.png" alt="">
+                            </button>
+                            <span class="sr-only" id="languageToggleStatus" aria-live="polite"></span>
                         </div>
                     </div>
 
@@ -250,6 +255,7 @@
     <script src="./js/recipes.js"></script>
     <script src="./js/theme.js"></script>
     <script src="./js/profile.js"></script>
+<script src="./js/translate.js"></script>
 </body>
 
 </html>
