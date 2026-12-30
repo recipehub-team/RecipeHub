@@ -1,276 +1,915 @@
 {
   "info": {
-    "_postman_id": "d91cc79a-4603-44f9-8a7b-075cb45926f1",
-    "name": "RecipeHub Supabase API",
-    "description": "Requests for the RecipeHub Supabase Auth and PostgREST APIs. Set the collection variables before use. Sign in stores the access token and user ID for the authenticated requests.",
+    "name": "RecipeHub API tests",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://hlqfwvmmbdlejilmkvwa.supabase.co"
+    },
+    {
+      "key": "apiKey",
+      "value": "sb_publishable_P69i-vfIN40iNjnd9LTqHA_zKEFsuvO"
+    },
+    {
+      "key": "password",
+      "value": "QaTest123!"
+    },
+    {
+      "key": "emailDomain",
+      "value": "mailinator.com"
+    },
+    {
+      "key": "emailA",
+      "value": ""
+    },
+    {
+      "key": "emailB",
+      "value": ""
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    },
+    {
+      "key": "userA",
+      "value": ""
+    },
+    {
+      "key": "userB",
+      "value": ""
+    },
+    {
+      "key": "recipeId",
+      "value": ""
+    }
+  ],
   "item": [
     {
-      "name": "Auth",
+      "name": "1 Authentication",
       "item": [
         {
-          "name": "Sign up",
+          "name": "Register user A",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "apikey",
-                "value": "{{publishableKey}}"
+                "value": "{{apiKey}}"
               },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/auth/v1/signup",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"data\": {\n    \"full_name\": \"{{fullName}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{supabaseUrl}}/auth/v1/signup"
-          }
-        },
-        {
-          "name": "Sign in",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\",\n  \"data\": {\n    \"full_name\": \"QA User A\"\n  }\n}"
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  const result = pm.response.json();",
-                  "  if (result.access_token && result.user) {",
-                  "    pm.collectionVariables.set('accessToken', result.access_token);",
-                  "    pm.collectionVariables.set('userId', result.user.id);",
-                  "  }",
-                  "}"
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenA\", b.access_token);",
+                  "pm.collectionVariables.set(\"userA\", b.user && b.user.id);",
+                  "pm.test(\"Got a login token (Confirm email must be off)\", () => pm.expect(b.access_token).to.be.a(\"string\"));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = Date.now();",
+                  "pm.collectionVariables.set(\"emailA\", `qa.a.${run}@${pm.collectionVariables.get(\"emailDomain\")}`);",
+                  "pm.collectionVariables.set(\"emailB\", `qa.b.${run}@${pm.collectionVariables.get(\"emailDomain\")}`);"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "Register user B",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "apikey",
-                "value": "{{publishableKey}}"
+                "value": "{{apiKey}}"
               },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/auth/v1/signup",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{supabaseUrl}}/auth/v1/token?grant_type=password"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Recipes",
-      "item": [
-        {
-          "name": "List published recipes",
+              "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"data\": {\n    \"full_name\": \"QA User B\"\n  }\n}"
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('returns published recipes', function () {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json()).to.be.an('array');",
-                  "});"
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenB\", b.access_token);",
+                  "pm.collectionVariables.set(\"userB\", b.user && b.user.id);",
+                  "pm.test(\"Got a login token (Confirm email must be off)\", () => pm.expect(b.access_token).to.be.a(\"string\"));"
                 ]
               }
             }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "apikey",
-                "value": "{{publishableKey}}"
-              }
-            ],
-            "url": "{{supabaseUrl}}/rest/v1/recipes?select=id,title,description,category,difficulty,prep_time,cook_time,servings,image_url,created_at&status=eq.published&order=created_at.desc"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Profile",
-      "item": [
-        {
-          "name": "Get my profile",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('returns the authenticated profile', function () {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json()).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{accessToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "apikey",
-                "value": "{{publishableKey}}"
-              }
-            ],
-            "url": "{{supabaseUrl}}/rest/v1/profiles?id=eq.{{userId}}&select=id,username,full_name,avatar_url,cover_url,bio,favorite_cuisine,created_at"
-          }
+          ]
         },
         {
-          "name": "Update my profile",
+          "name": "Log in user A",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{accessToken}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
+            "method": "POST",
             "header": [
               {
                 "key": "apikey",
-                "value": "{{publishableKey}}"
+                "value": "{{apiKey}}"
               },
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/v1/token?grant_type=password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set(\"tokenA\", b.access_token);",
+                  "pm.collectionVariables.set(\"userA\", b.user && b.user.id);",
+                  "pm.test(\"Got a login token (Confirm email must be off)\", () => pm.expect(b.access_token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/v1/token?grant_type=password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"wrong-password\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 Recipes",
+      "item": [
+        {
+          "name": "A creates a recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
               },
               {
                 "key": "Prefer",
                 "value": "return=representation"
               }
             ],
+            "url": "{{baseUrl}}/rest/v1/recipes",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"full_name\": \"{{fullName}}\",\n  \"favorite_cuisine\": \"{{favoriteCuisine}}\",\n  \"bio\": \"{{bio}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"user_id\": \"{{userA}}\",\n  \"title\": \"QA Chicken Soup\",\n  \"description\": \"Recipe created by a Postman test\",\n  \"category\": \"Khmer\",\n  \"difficulty\": \"Easy\",\n  \"prep_time\": 10,\n  \"cook_time\": 20,\n  \"servings\": 2,\n  \"ingredients\": [\n    \"200 g chicken\",\n    \"1 onion\"\n  ],\n  \"instructions\": [\n    \"Boil: Cook for 20 minutes\"\n  ],\n  \"status\": \"published\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set(\"recipeId\", pm.response.json()[0].id);"
+                ]
               }
-            },
-            "url": "{{supabaseUrl}}/rest/v1/profiles?id=eq.{{userId}}"
-          }
+            }
+          ]
+        },
+        {
+          "name": "Guest cannot create a recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{userA}}\",\n  \"title\": \"QA Chicken Soup\",\n  \"description\": \"Recipe created by a Postman test\",\n  \"category\": \"Khmer\",\n  \"difficulty\": \"Easy\",\n  \"prep_time\": 10,\n  \"cook_time\": 20,\n  \"servings\": 2,\n  \"ingredients\": [\n    \"200 g chicken\",\n    \"1 onion\"\n  ],\n  \"instructions\": [\n    \"Boil: Cook for 20 minutes\"\n  ],\n  \"status\": \"published\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401 or 403\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Short title is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{userA}}\",\n  \"title\": \"ab\",\n  \"description\": \"Recipe created by a Postman test\",\n  \"category\": \"Khmer\",\n  \"difficulty\": \"Easy\",\n  \"prep_time\": 10,\n  \"cook_time\": 20,\n  \"servings\": 2,\n  \"ingredients\": [\n    \"200 g chicken\",\n    \"1 onion\"\n  ],\n  \"instructions\": [\n    \"Boil: Cook for 20 minutes\"\n  ],\n  \"status\": \"published\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Guest can list recipes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?select=*&status=eq.published"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"New recipe is in the list\", () => { const b = pm.response.json(); pm.expect(b.some(r => r.id === pm.collectionVariables.get(\"recipeId\"))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B can view the recipe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?id=eq.{{recipeId}}&select=*"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"One recipe returned\", () => { const b = pm.response.json(); pm.expect(b.length === 1).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by ingredient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/rpc/search_by_ingredient",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"term\": \"chicken\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"Finds the new recipe\", () => { const b = pm.response.json(); pm.expect(b.some(r => r.id === pm.collectionVariables.get(\"recipeId\"))).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A updates own recipe",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?id=eq.{{recipeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA Chicken Soup v2\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"Title changed\", () => { const b = pm.response.json(); pm.expect(b[0].title === \"QA Chicken Soup v2\").to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B cannot update A's recipe",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?id=eq.{{recipeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hacked\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"Nothing was changed\", () => { const b = pm.response.json(); pm.expect(b.length === 0).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B cannot delete A's recipe",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?id=eq.{{recipeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"Nothing was deleted\", () => { const b = pm.response.json(); pm.expect(b.length === 0).to.be.true; });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Site stats",
-      "event": [
+      "name": "3 Likes, comments and ratings",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('returns public site stats', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json()).to.be.an('object');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "apikey",
-            "value": "{{publishableKey}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "B likes the recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/likes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe_id\": \"{{recipeId}}\",\n  \"user_id\": \"{{userB}}\"\n}"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
         },
-        "url": "{{supabaseUrl}}/rest/v1/rpc/get_public_site_stats"
-      }
-    }
-  ],
-  "variable": [
-    {
-      "key": "supabaseUrl",
-      "value": "https://YOUR_PROJECT_REF.supabase.co"
+        {
+          "name": "B cannot like twice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/likes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe_id\": \"{{recipeId}}\",\n  \"user_id\": \"{{userB}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B comments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe_id\": \"{{recipeId}}\",\n  \"user_id\": \"{{userB}}\",\n  \"content\": \"Tasty!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B rates 4 stars",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "resolution=merge-duplicates,return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/ratings?on_conflict=recipe_id,user_id",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe_id\": \"{{recipeId}}\",\n  \"user_id\": \"{{userB}}\",\n  \"stars\": 4\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 or 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B changes rating to 5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "resolution=merge-duplicates,return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/ratings?on_conflict=recipe_id,user_id",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe_id\": \"{{recipeId}}\",\n  \"user_id\": \"{{userB}}\",\n  \"stars\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 or 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.test(\"Rating is 5\", () => { const b = pm.response.json(); pm.expect(b[0].stars === 5).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6 stars is rejected",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/ratings?recipe_id=eq.{{recipeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 6\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A cannot rate own recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/ratings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe_id\": \"{{recipeId}}\",\n  \"user_id\": \"{{userA}}\",\n  \"stars\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "key": "publishableKey",
-      "value": "YOUR_SUPABASE_PUBLISHABLE_KEY"
-    },
-    {
-      "key": "email",
-      "value": "you@example.com"
-    },
-    {
-      "key": "password",
-      "value": "YOUR_TEST_ACCOUNT_PASSWORD"
-    },
-    {
-      "key": "fullName",
-      "value": "RecipeHub Tester"
-    },
-    {
-      "key": "favoriteCuisine",
-      "value": "Khmer"
-    },
-    {
-      "key": "bio",
-      "value": "Testing my RecipeHub profile API."
-    },
-    {
-      "key": "accessToken",
-      "value": ""
-    },
-    {
-      "key": "userId",
-      "value": ""
+      "name": "4 Security and cleanup",
+      "item": [
+        {
+          "name": "User cannot become admin",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/profiles?id=eq.{{userB}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"admin\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Home page statistics",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/rpc/get_public_site_stats",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"Has a recipe count\", () => { const b = pm.response.json(); pm.expect(typeof b.total_recipes === \"number\").to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A deletes own recipe",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?id=eq.{{recipeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test(\"One recipe deleted\", () => { const b = pm.response.json(); pm.expect(b.length === 1).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
