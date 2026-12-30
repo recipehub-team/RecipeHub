@@ -14,10 +14,6 @@ create table public.profiles (
   created_at timestamptz not null default now()
 );
 
-alter table public.profiles
-  add column if not exists cover_url text,
-  add column if not exists cover_path text;
-
 create table public.recipes (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles on delete cascade,
@@ -142,3 +138,9 @@ create policy "see own files" on storage.objects for select to authenticated
   using ((storage.foldername(name))[1] = auth.uid()::text);
 create policy "delete own files" on storage.objects for delete to authenticated
   using ((storage.foldername(name))[1] = auth.uid()::text);
+
+-- Cover-photo migration for existing projects.
+alter table public.profiles
+  add column if not exists cover_url text,
+  add column if not exists cover_path text;
+grant update (cover_url, cover_path) on public.profiles to authenticated;

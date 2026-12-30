@@ -1,4 +1,4 @@
-# RecipeHub Frontend
+# RecipeHub
 
 RecipeHub is a static HTML, CSS, and JavaScript frontend for discovering, creating, and managing community recipes. The interface includes recipe browsing, search and filtering, authentication screens, profiles, recipe creation, comments, likes, and reporting.
 
@@ -15,41 +15,52 @@ RecipeHub is a static HTML, CSS, and JavaScript frontend for discovering, creati
 ## Project structure
 
 ```text
-
-Frontend/
- Css/
- js/
- images/
- Audio/
- *.html
+Css/
+js/
+images/
+Audio/
+postman/
+*.html
+Dockerfile
+.dockerignore
+supabase-setup.sql
 ```
-
-The application pages are under `Frontend/Frontend/`.
 
 ## Requirements
 
 - A modern web browser
 - A local static web server
-- A Supabase project (for authentication and application data)
-
-The pages currently reference Supabase JavaScript and application configuration that are not present in this ZIP (including `js/supabase-client.js` and the referenced configuration). Add those files and configure their placeholders before using data-backed features.
+- Docker, if using the container instructions
+- A Supabase project for authentication and application data
 
 ## Run locally
 
-From the `Frontend/Frontend` directory, serve the files with a static server. For example:
+From the repository root, serve the files with a static server. For example:
 
 ```powershell
-cd Frontend\Frontend
 python -m http.server 8000
 ```
 
 Then open `http://localhost:8000/index.html`.
 
-Alternatively, open the folder with VS Code and use a Live Server-style extension.
+## Run with Docker
+
+Build and run the static site from the repository root:
+
+```powershell
+docker build -t recipehub .
+docker run --rm -p 8080:80 recipehub
+```
+
+Then open `http://localhost:8080`.
+
+## Postman
+
+Import `postman/RecipeHub.postman_collection.json` into Postman and set its `supabaseUrl`, `publishableKey`, and test account variables. Run **Sign in** first to populate the collection's `accessToken` and `userId` variables before using authenticated profile requests.
 
 ## Supabase setup
 
-Configure the missing Supabase client module for the project's Supabase URL and publishable/anonymous key, then ensure the following resources are available in your Supabase project:
+Run `supabase-setup.sql` in the Supabase SQL Editor for a new project. For an existing project, run the cover-photo migration at the end of that file. Ensure the following resources are available:
 
 - Authentication
 - `recipes`, `comments`, `likes`, `reports`, and profile-related tables used by the JavaScript
@@ -72,7 +83,5 @@ Do not expose a Supabase secret/service-role key in browser frontend code. Use o
 
 ## Notes
 
-- This repository is frontend-only in the supplied ZIP.
-- A backend/API server is not included; Supabase is used by the application.
-- The JS and HTML may reference additional setup/configuration files that should be restored or added before running.
-- The ZIP includes a `.git` directory and should be cleaned if it is not needed before distribution.
+- This repository is a static frontend; Supabase provides authentication, storage, and the data API.
+- The Docker image serves the static files through Nginx.
