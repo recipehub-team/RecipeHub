@@ -225,10 +225,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!ok) return;
 
     let allRecipes = [];
+    let likedIds = new Set();
 
     async function loadMyRecipes() {
         grid.innerHTML = RH.renderSkeletonCards(3);
         try {
+            if (RH.auth.isLoggedIn()) {
+                likedIds = await RH.recipes.getUserLikedIds(RH.auth.user.id);
+            }
             const { data, error } = await RH.supabase
                 .from("recipes")
                 .select(`
@@ -279,7 +283,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         grid.innerHTML = list
-            .map((r) => RH.recipes.renderCard(r, { showStatus: true, showOwnerActions: true }))
+            .map((r) => RH.recipes.renderCard(r, { likedIds, showStatus: true, showOwnerActions: true }))
             .join("");
 
         RH.recipes.bindCardLikeButtons(grid);

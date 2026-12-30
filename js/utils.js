@@ -59,7 +59,7 @@
     RH.difficultyBadgeClass = (d) => `badge-${String(d || "easy").toLowerCase()}`;
     RH.statusBadgeClass = (s) => `badge-${s}`;
     RH.renderAvatarHtml = (p, cls) =>
-        `<img class="${cls}" src="${RH.escapeHtml(RH.safeUrl(p?.avatar_url) || "./images/default-avatar.jpg")}" alt="">`;
+        `<img class="${cls}" src="${RH.escapeHtml(RH.safeUrl(p?.avatar_url) || "./images/profile.png")}" alt="">`;
     RH.renderSkeletonCards = (n) => '<div class="skeleton-card"><div class="skeleton-box" style="height:200px"></div></div>'.repeat(n);
     RH.renderSetupNotice = (slot) => { if (slot) slot.textContent = "Database is not connected."; };
     RH.renderNavbarAuth = () => { if (RH.auth.user) window.appAuth?.saveUser(RH.auth.user); };

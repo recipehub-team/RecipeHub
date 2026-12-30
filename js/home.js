@@ -182,6 +182,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+    if (window.RecipeHub && typeof window.RecipeHub.isConfigured === "function" && window.RecipeHub.isConfigured()) {
+        return;
+    }
+
     const LIKES_KEY = "recipehub_detail_likes_v1";
     const DISLIKES_KEY = "recipehub_detail_dislikes_v1";
     const REACTION_RECIPES_KEY = "recipehub_reaction_recipes_v1";
