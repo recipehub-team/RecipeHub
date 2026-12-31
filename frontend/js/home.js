@@ -119,13 +119,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             .select(`
                 id, title, description, category, difficulty, prep_time, cook_time,
                 image_url, status, is_featured, created_at,
-                profiles ( id, username, full_name, avatar_url ),
+                profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
                 likes ( count ),
                 comments ( count )
             `)
             .eq("status", "published")
-            .order("created_at", { ascending: false })
-            .limit(18);
+            .order("created_at", { ascending: false });
 
         if (error) throw error;
 
@@ -152,8 +151,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             })
             .slice(0, 3);
 
-        const latest = recipes.slice(0, 6);
-
         if (featuredGrid) {
             featuredGrid.innerHTML = popular
                 .map((r) => RH.recipes.renderCard(r, { likedIds }))
@@ -162,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         if (latestGrid) {
-            latestGrid.innerHTML = latest
+            latestGrid.innerHTML = recipes
                 .map((r) => RH.recipes.renderCard(r, { likedIds }))
                 .join("");
             RH.recipes.bindCardLikeButtons(latestGrid);
@@ -182,6 +179,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+    if (window.RecipeHub && typeof window.RecipeHub.isConfigured === "function" && window.RecipeHub.isConfigured()) {
+        return;
+    }
+
     const LIKES_KEY = "recipehub_detail_likes_v1";
     const DISLIKES_KEY = "recipehub_detail_dislikes_v1";
     const REACTION_RECIPES_KEY = "recipehub_reaction_recipes_v1";

@@ -2,12 +2,46 @@
 (() => {
     const KEY = "recipehub_user";
 
-    function saveUser(user) {
-        const name = user.user_metadata?.full_name || user.email.split("@")[0];
+    function readStoredUser() {
+        try {
+            return JSON.parse(localStorage.getItem(KEY) || "null");
+        } catch (_error) {
+            return null;
+        }
+    }
+
+    function saveUser(user, profile) {
+        const email = String(user.email || "");
+        const storedUser = readStoredUser();
+        const sameAccount =
+            storedUser &&
+            String(storedUser.email || "").toLowerCase() === email.toLowerCase();
+        const previous = sameAccount ? storedUser : {};
+        const name =
+            profile?.full_name ||
+            profile?.username ||
+            user.user_metadata?.full_name ||
+            previous.name ||
+            email.split("@")[0] ||
+            "Home Cook";
+
         localStorage.setItem(KEY, JSON.stringify({
-            id: user.id, email: user.email, name,
-            avatar: "./images/profile.png", loggedIn: true,
+            ...previous,
+            id: user.id,
+            email,
+            name,
+            username: profile
+                ? profile.username || (window.RecipeHub?.auth.legacyUsernameConflict ? previous.username : "")
+                : previous.username || "",
+            role: profile ? (profile.role || previous.role || "") : (previous.role || ""),
+            bio: profile ? profile.bio || "" : previous.bio || "",
+            cuisine: profile
+                ? profile.favorite_cuisine || ""
+                : previous.cuisine || "",
+            avatar: profile?.avatar_url || previous.avatar || "./images/profile.png",
+            loggedIn: true,
         }));
+        window.renderLocalAuthNav?.();
     }
 
     async function syncSession() {
@@ -15,7 +49,12 @@
         const { data } = await window.sb.auth.getSession();
         const hadUser = Boolean(localStorage.getItem(KEY));
         if (data.session) {
-            saveUser(data.session.user);
+            try {
+                await window.RecipeHub.auth.refreshProfile();
+                window.appAuth.saveUser(data.session.user, window.RecipeHub.auth.profile);
+            } catch (_error) {
+                window.appAuth.saveUser(data.session.user);
+            }
             if (!hadUser) window.location.reload();
         } else if (hadUser) {
             localStorage.removeItem(KEY);

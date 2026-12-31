@@ -618,7 +618,9 @@
                     : [];
             if (steps.length) {
                 steps.forEach((st) => {
-                    if (typeof st === "string") addStepRow({ text: st });
+                    const parts = typeof st === "string" && st.match(/^([^:]{1,80}): ([\s\S]*)$/);
+                    if (parts) addStepRow({ title: parts[1], text: parts[2] });
+                    else if (typeof st === "string") addStepRow({ text: st });
                     else addStepRow(st);
                 });
             } else {
@@ -759,7 +761,6 @@
                         cook_time: Math.max(0, parseInt(cookInput.value, 10) || 0),
                         servings: Math.max(1, parseInt(servingsInput.value, 10) || 1),
                         status: statusSelect.value,
-                        tags: Array.from(selectedTags),
                         ingredients: ingredients.map((ing) =>
                             [ing.qty || "", ing.unit, ing.item, ing.note ? `(${ing.note})` : ""]
                                 .filter(Boolean)

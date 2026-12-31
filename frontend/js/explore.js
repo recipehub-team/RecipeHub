@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     .select(`
                         id, title, description, category, difficulty, prep_time, cook_time,
                         image_url, status, is_featured, created_at,
-                        profiles ( id, username, full_name, avatar_url ),
+                        profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
                         likes ( count ),
                         comments ( count )
                     `)
@@ -137,7 +137,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (q) {
                     const safeQ = q.replace(/[%_.,()]/g, " ").trim();
                     if (safeQ) {
-                        query = query.or(`title.ilike.%${safeQ}%,description.ilike.%${safeQ}%,category.ilike.%${safeQ}%`);
+                        const found = await RH.supabase.rpc("search_by_ingredient", { term: safeQ });
+                        if (found.error) throw found.error;
+                        const filters = ["title", "description", "category"].map((col) => `${col}.ilike.%${safeQ}%`);
+                        if (found.data.length) filters.push(`id.in.(${found.data.map((r) => r.id).join(",")})`);
+                        query = query.or(filters.join(","));
                     }
                 }
 

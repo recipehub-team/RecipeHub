@@ -4,17 +4,59 @@ document.addEventListener("DOMContentLoaded", async () => {
     const $ = (id) => document.getElementById(id);
     const esc = RH.escapeHtml;
     const message = (text) => {
-        $("adminMessage").textContent = text;
-        $("adminMessage").classList.toggle("hidden", !text);
+        const box = $("adminMessage");
+        box.className = `alert alert-error${text ? "" : " hidden"}`;
+        box.textContent = text;
+    };
+    const showGate = (text, href, label, tone = "alert-error") => {
+        const box = $("adminMessage");
+        box.className = `alert ${tone}`;
+        $("adminRetry").classList.add("hidden");
+        box.replaceChildren(document.createTextNode(`${text} `));
+        const link = document.createElement("a");
+        link.className = "btn btn-primary btn-sm";
+        link.href = href;
+        link.textContent = label;
+        box.appendChild(link);
+        box.classList.remove("hidden");
     };
 
     if (!RH.isConfigured()) return message("Database is not connected.");
-    if (!(await RH.auth.requireAuth())) return;
+
+    $("adminMessage").textContent = "Checking your sign-in...";
+    $("adminMessage").classList.remove("hidden");
+
+    let authenticated = false;
+    try {
+        authenticated = await RH.auth.requireAuth();
+    } catch (_error) {
+        return message("Could not verify your sign-in. Please try again.");
+    }
+    if (!authenticated) return;
+
+    // Show which account is signed in, with a way to change it.
+    $("adminEmail").textContent = RH.auth.user.email;
+    $("adminAccount").classList.remove("hidden");
+    $("adminSwitch").addEventListener("click", async () => {
+        await window.sb.auth.signOut({ scope: "local" });
+        localStorage.removeItem("recipehub_user");
+        location.href = "./login.html?next=admin.html";
+    });
+    if (!RH.auth.isAdmin()) {
+        return showGate("This page is for admins only.", "./index.html", "Go to home");
+    }
+
+    $("adminMessage").textContent = "";
+    $("adminMessage").classList.add("hidden");
+    $("adminRefresh").classList.remove("hidden");
     RH.renderNavbarAuth();
-    if (!RH.auth.isAdmin()) return message("This page is for admins only.");
 
     let data = { users: [], recipes: [], comments: [] };
     let tab = "users";
+    let sort = null; // { column, direction } once a heading is clicked
+    let page = 1;
+    const PAGE_SIZE = 10;
+    const badge = (text, tone) => `<span class="badge badge-${tone}">${esc(text)}</span>`;
 
     const date = (v) => (v ? RH.formatDate(v) : "—");
     const link = (id, title) => `<a href="./recipes.ditail.html?id=${esc(id)}">${esc(title)}</a>`;
@@ -24,56 +66,118 @@ document.addEventListener("DOMContentLoaded", async () => {
         users: {
             head: ["Name", "Email", "Username", "Bio", "Cuisine", "Role", "Joined", "Last login", "Recipes", "Comments", "Likes", "Ratings", ""],
             row: (u) => [esc(u.full_name || "—"), esc(u.email), esc(u.username || "—"), esc(u.bio || "—"), esc(u.favorite_cuisine || "—"),
-                esc(u.role), date(u.joined), date(u.last_login), u.recipes, u.comments, u.likes, u.ratings,
+                badge(u.role, u.role === "admin" ? "gold" : "green"), date(u.joined), date(u.last_login), u.recipes, u.comments, u.likes, u.ratings,
                 u.role === "admin" ? "" : remove("users", u.id)],
             text: (u) => [u.full_name, u.email, u.username, u.role],
+            sort: ["full_name", "email", "username", "bio", "favorite_cuisine", "role", "joined", "last_login", "recipes", "comments", "likes", "ratings"]
+                .map((key) => (u) => u[key]),
         },
         recipes: {
             head: ["Title", "Author", "Category", "Status", "Created", ""],
-            row: (r) => [link(r.id, r.title), esc(r.profiles?.full_name || "—"), esc(r.category || "—"), esc(r.status), date(r.created_at), remove("recipes", r.id)],
+            row: (r) => [link(r.id, r.title), esc(r.profiles?.full_name || "—"), esc(r.category || "—"), badge(r.status, r.status === "published" ? "green" : "gray"), date(r.created_at), remove("recipes", r.id)],
             text: (r) => [r.title, r.profiles?.full_name, r.category, r.status],
+            sort: [(r) => r.title, (r) => r.profiles?.full_name, (r) => r.category, (r) => r.status, (r) => r.created_at],
         },
         comments: {
             head: ["Comment", "By", "Recipe", "Date", ""],
             row: (c) => [esc(c.content), esc(c.profiles?.full_name || "—"), link(c.recipe_id, c.recipes?.title || "—"), date(c.created_at), remove("comments", c.id)],
             text: (c) => [c.content, c.profiles?.full_name, c.recipes?.title],
+            sort: [(c) => c.content, (c) => c.profiles?.full_name, (c) => c.recipes?.title, (c) => c.created_at],
         },
     };
 
     function matching() {
         const term = $("adminSearch").value.trim().toLowerCase();
-        return data[tab].filter((item) => views[tab].text(item).join(" ").toLowerCase().includes(term));
+        const items = data[tab].filter((item) => views[tab].text(item).join(" ").toLowerCase().includes(term));
+        if (!sort) return items;
+        const value = views[tab].sort[sort.column];
+        return items.sort((a, b) => {
+            const x = value(a) ?? "";
+            const y = value(b) ?? "";
+            const order = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+            return order * sort.direction;
+        });
     }
 
     function render() {
         const view = views[tab];
         const items = matching();
-        $("adminHead").innerHTML = `<tr>${view.head.map((h) => `<th>${h}</th>`).join("")}</tr>`;
-        $("adminBody").innerHTML = items.length
-            ? items.map((i) => `<tr>${view.row(i).map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")
+        const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+        page = Math.min(page, pages);
+        const shown = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+        $("adminHead").innerHTML = `<tr>${view.head.map((h, i) => {
+            if (!h) return "<th></th>";
+            const active = sort?.column === i;
+            const state = active ? (sort.direction === 1 ? "ascending" : "descending") : "none";
+            const arrow = active ? (sort.direction === 1 ? " ▲" : " ▼") : "";
+            return `<th aria-sort="${state}"><button type="button" data-sort="${i}">${h}${arrow}</button></th>`;
+        }).join("")}</tr>`;
+        $("adminPage").textContent = `Page ${page} of ${pages}`;
+        $("adminPrev").disabled = page === 1;
+        $("adminNext").disabled = page === pages;
+        $("adminBody").innerHTML = shown.length
+            ? shown.map((i) => `<tr>${view.row(i).map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")
             : `<tr><td colspan="${view.head.length}">Nothing found.</td></tr>`;
         document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === tab));
+        document.querySelectorAll("[data-view]").forEach((b) =>
+            b.setAttribute("aria-selected", String(b.dataset.view === tab)));
+        const total = data[tab].length;
+        $("adminResultCount").textContent =
+            `Showing ${items.length} of ${total} ${tab}`;
         $("statUsers").textContent = data.users.length;
         $("statRecipes").textContent = data.recipes.length;
         $("statComments").textContent = data.comments.length;
     }
 
     async function load() {
-        const [users, recipes, comments] = await Promise.all([
-            window.sb.rpc("admin_list_users"),
-            window.sb.from("recipes").select("id,title,category,status,created_at,profiles!recipes_user_id_fkey(full_name)").order("created_at", { ascending: false }),
-            window.sb.from("comments").select("id,content,created_at,recipe_id,profiles(full_name),recipes(title)").order("created_at", { ascending: false }),
-        ]);
-        const error = users.error || recipes.error || comments.error;
-        if (error) return message(error.message);
-        data = { users: users.data, recipes: recipes.data, comments: comments.data };
-        $("adminContent").classList.remove("hidden");
-        render();
+        const refreshButton = $("adminRefresh");
+        const retryButton = $("adminRetry");
+        refreshButton.disabled = true;
+        retryButton.disabled = true;
+        refreshButton.textContent = "Refreshing…";
+        message("");
+        try {
+            const [users, recipes, comments] = await Promise.all([
+                window.sb.rpc("admin_list_users"),
+                window.sb.from("recipes").select("id,title,category,status,created_at,profiles!recipes_user_id_fkey(full_name)").order("created_at", { ascending: false }),
+                window.sb.from("comments").select("id,content,created_at,recipe_id,profiles(full_name),recipes(title)").order("created_at", { ascending: false }),
+            ]);
+            const error = users.error || recipes.error || comments.error;
+            if (error) throw error;
+            data = {
+                users: users.data || [],
+                recipes: recipes.data || [],
+                comments: comments.data || [],
+            };
+            $("adminContent").classList.remove("hidden");
+            retryButton.classList.add("hidden");
+            render();
+        } catch (error) {
+            console.error("Admin dashboard load error:", error);
+            message(`Could not load dashboard data: ${error.message || "Please try again."}`);
+            retryButton.classList.remove("hidden");
+        } finally {
+            refreshButton.disabled = false;
+            retryButton.disabled = false;
+            refreshButton.textContent = "Refresh data";
+        }
     }
 
     document.querySelectorAll("[data-view]").forEach((button) =>
-        button.addEventListener("click", () => { tab = button.dataset.view; render(); }));
-    $("adminSearch").addEventListener("input", render);
+        button.addEventListener("click", () => { tab = button.dataset.view; sort = null; page = 1; render(); }));
+    $("adminSearch").addEventListener("input", () => { page = 1; render(); });
+    $("adminPrev").addEventListener("click", () => { page -= 1; render(); });
+    $("adminNext").addEventListener("click", () => { page += 1; render(); });
+    $("adminHead").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-sort]");
+        if (!button) return;
+        const column = Number(button.dataset.sort);
+        sort = { column, direction: sort?.column === column ? -sort.direction : 1 };
+        page = 1;
+        render();
+    });
+    $("adminRefresh").addEventListener("click", load);
+    $("adminRetry").addEventListener("click", load);
 
     $("adminBody").addEventListener("click", async (event) => {
         const button = event.target.closest("[data-delete]");
@@ -87,15 +191,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!window.confirm(question)) return;
 
         button.disabled = true;
-        const { data: deleted, error } = member
-            ? await window.sb.rpc("admin_delete_user", { target: id })
-            : await window.sb.from(type).delete().eq("id", id).select("id");
-        if (error || (!member && !deleted.length)) {
+        try {
+            const { data: deleted, error } = member
+                ? await window.sb.rpc("admin_delete_user", { target: id })
+                : await window.sb.from(type).delete().eq("id", id).select("id");
+            if (error) throw error;
+            if (!member && (!deleted || deleted.length === 0)) {
+                throw new Error("Nothing was deleted. Check your permissions and try again.");
+            }
+            RH.showToast("Deleted.", "success");
+            await load();
+        } catch (error) {
+            console.error("Admin delete error:", error);
+            RH.showToast(error.message || "Could not delete this item.", "error");
             button.disabled = false;
-            return RH.showToast(error?.message || "Nothing was deleted.", "error");
         }
-        RH.showToast("Deleted.", "success");
-        await load();
     });
 
     // CSV copy of the current table. A leading quote stops Excel running text as a formula.

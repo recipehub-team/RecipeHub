@@ -7,19 +7,8 @@
     <meta name="robots" content="noindex">
     <title>Admin Dashboard | Chom-En</title>
     <link rel="stylesheet" href="./Css/style.css">
-    <style>
-        .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 20px 0; }
-        .admin-stats .card { padding: 20px; }
-        .admin-stats strong { display: block; font-size: 2rem; }
-        .admin-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
-        .admin-bar input { flex: 1; min-width: 200px; }
-        .admin-bar .active { background: var(--green); color: #fff; }
-        .admin-table { overflow-x: auto; padding: 0; }
-        .admin-table table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        .admin-table th, .admin-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-        .admin-table td { max-width: 260px; overflow-wrap: anywhere; }
-        .admin-table th { white-space: nowrap; }
-    </style>
+    <link rel="stylesheet" href="./Css/admin.css">
+    <link rel="stylesheet" href="./Css/admin-extra.css">
 </head>
 
 <body>
@@ -86,29 +75,64 @@
         </div>
     </header>
 
-    <main class="section">
-        <div class="container">
-            <h1>Admin Dashboard</h1>
-            <p id="adminMessage" class="alert alert-error hidden" role="alert"></p>
+    <main class="section admin-page">
+        <div class="container admin-container">
+            <div class="admin-heading">
+                <div>
+                    <span class="section-eyebrow">RecipeHub management</span>
+                    <h1>Admin Dashboard</h1>
+                    <p>Review members, recipes, and community comments.</p>
+                </div>
+                <button type="button" class="btn btn-outline hidden" id="adminRefresh">
+                    Refresh data
+                </button>
+            </div>
+            <div id="adminAccount" class="admin-account hidden">
+                <span>Signed in as <strong id="adminEmail"></strong></span>
+                <button type="button" class="btn btn-outline btn-sm" id="adminSwitch">Switch account</button>
+            </div>
+            <p id="adminMessage" class="alert alert-error hidden" role="alert" aria-live="polite"></p>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="adminRetry">Try again</button>
 
             <div id="adminContent" class="hidden">
                 <div class="admin-stats">
-                    <div class="card"><strong id="statUsers">0</strong>Members</div>
-                    <div class="card"><strong id="statRecipes">0</strong>Recipes</div>
-                    <div class="card"><strong id="statComments">0</strong>Comments</div>
+                    <article class="card admin-stat-card">
+                        <span>Members</span><strong id="statUsers">0</strong>
+                    </article>
+                    <article class="card admin-stat-card">
+                        <span>Recipes</span><strong id="statRecipes">0</strong>
+                    </article>
+                    <article class="card admin-stat-card">
+                        <span>Comments</span><strong id="statComments">0</strong>
+                    </article>
                 </div>
-                <div class="admin-bar">
-                    <button type="button" class="btn btn-outline btn-sm" data-view="users">Members</button>
-                    <button type="button" class="btn btn-outline btn-sm" data-view="recipes">Recipes</button>
-                    <button type="button" class="btn btn-outline btn-sm" data-view="comments">Comments</button>
-                    <input type="search" id="adminSearch" class="form-control" placeholder="Search..." aria-label="Search">
-                    <button type="button" class="btn btn-primary btn-sm" id="adminExport">Download CSV</button>
-                </div>
-                <div class="card admin-table">
-                    <table>
-                        <thead id="adminHead"></thead>
-                        <tbody id="adminBody"></tbody>
-                    </table>
+                <div class="card admin-workspace">
+                    <div class="admin-toolbar">
+                        <div class="admin-tabs" role="tablist" aria-label="Dashboard data">
+                            <button type="button" class="btn btn-outline btn-sm" data-view="users" role="tab" aria-selected="true">Members</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-view="recipes" role="tab" aria-selected="false">Recipes</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-view="comments" role="tab" aria-selected="false">Comments</button>
+                        </div>
+                        <label class="admin-search">
+                            <span class="sr-only">Search current table</span>
+                            <input type="search" id="adminSearch" class="form-control" placeholder="Search current table..." aria-label="Search current table">
+                        </label>
+                        <button type="button" class="btn btn-primary btn-sm" id="adminExport">Download CSV</button>
+                    </div>
+                    <div class="admin-table-heading">
+                        <p id="adminResultCount" aria-live="polite">Loading dashboard data…</p>
+                    </div>
+                    <div class="admin-table">
+                        <table>
+                            <thead id="adminHead"></thead>
+                            <tbody id="adminBody"></tbody>
+                        </table>
+                    </div>
+                    <nav class="admin-pager" aria-label="Table pages">
+                        <button type="button" class="btn btn-outline btn-sm" id="adminPrev">Previous</button>
+                        <span id="adminPage"></span>
+                        <button type="button" class="btn btn-outline btn-sm" id="adminNext">Next</button>
+                    </nav>
                 </div>
             </div>
         </div>
