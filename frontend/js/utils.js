@@ -13,10 +13,97 @@
             if (!window.sb) return;
             const { data } = await window.sb.auth.getSession();
             this.user = data.session?.user || null;
-            if (this.user) await this.refreshProfile();
+            if (this.user) {
+                await this.refreshProfile();
+                try {
+                    await this.restoreLegacyProfile();
+                    window.appAuth?.saveUser(this.user, this.profile);
+                } catch (error) {
+                    console.error("Could not restore the saved profile:", error);
+                    RH.showToast("Could not restore your previous profile details.", "error");
+                    window.appAuth?.saveUser(this.user);
+                }
+            }
         },
         async refreshProfile() {
-            const { data } = await window.sb.from("profiles").select("*").eq("id", this.user.id).maybeSingle();
+            const { data, error } = await window.sb
+                .from("profiles")
+                .select("*")
+                .eq("id", this.user.id)
+                .maybeSingle();
+            if (error) throw error;
+            return (this.profile = data);
+        },
+        async restoreLegacyProfile() {
+            this.legacyUsernameConflict = false;
+            if (!this.user || !this.profile) return this.profile;
+
+            let savedUser;
+            try {
+                savedUser = JSON.parse(localStorage.getItem("recipehub_user") || "null");
+            } catch (_error) {
+                return this.profile;
+            }
+
+            if (
+                !savedUser ||
+                !savedUser.email ||
+                String(savedUser.email).toLowerCase() !== String(this.user.email || "").toLowerCase()
+            ) {
+                return this.profile;
+            }
+
+            const updates = {};
+            if (!this.profile.full_name && savedUser.name) {
+                updates.full_name = String(savedUser.name).trim();
+            }
+            if (!this.profile.username && savedUser.username) {
+                const username = String(savedUser.username)
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9_]/g, "");
+                if (username.length >= 3) {
+                    const { data: existingUser, error: usernameError } = await window.sb
+                        .from("profiles")
+                        .select("id")
+                        .eq("username", username)
+                        .neq("id", this.user.id)
+                        .maybeSingle();
+                    if (usernameError) throw usernameError;
+                    if (existingUser) {
+                        this.legacyUsernameConflict = true;
+                    } else {
+                        updates.username = username;
+                    }
+                }
+            }
+            if (!this.profile.bio && savedUser.bio) {
+                updates.bio = String(savedUser.bio).trim();
+            }
+            if (!this.profile.favorite_cuisine && savedUser.cuisine) {
+                updates.favorite_cuisine = String(savedUser.cuisine).trim();
+            }
+
+            const savedAvatar = String(savedUser.avatar || "").trim();
+            if (
+                !this.profile.avatar_url &&
+                savedAvatar &&
+                savedAvatar !== "./images/profile.png" &&
+                !savedAvatar.startsWith("data:") &&
+                (/^https?:\/\//i.test(savedAvatar) || savedAvatar.startsWith("./") || savedAvatar.startsWith("/"))
+            ) {
+                updates.avatar_url = savedAvatar;
+            }
+
+            if (Object.keys(updates).length === 0) return this.profile;
+
+            const { data, error } = await window.sb
+                .from("profiles")
+                .update(updates)
+                .eq("id", this.user.id)
+                .select()
+                .single();
+            if (error) throw error;
             return (this.profile = data);
         },
         isLoggedIn() { return Boolean(this.user); },
@@ -58,11 +145,18 @@
     };
     RH.difficultyBadgeClass = (d) => `badge-${String(d || "easy").toLowerCase()}`;
     RH.statusBadgeClass = (s) => `badge-${s}`;
-    RH.renderAvatarHtml = (p, cls) =>
-        `<img class="${cls}" src="${RH.escapeHtml(RH.safeUrl(p?.avatar_url) || "./images/default-avatar.jpg")}" alt="">`;
+    RH.renderAvatarHtml = (p, cls) => {
+        const avatarUrl = String(p?.avatar_url || "");
+        const safeAvatar =
+            RH.safeUrl(avatarUrl) ||
+            (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(avatarUrl) ? avatarUrl : "");
+        return `<img class="${cls}" src="${RH.escapeHtml(safeAvatar || "./images/default-avatar.jpg")}" alt="">`;
+    };
     RH.renderSkeletonCards = (n) => '<div class="skeleton-card"><div class="skeleton-box" style="height:200px"></div></div>'.repeat(n);
     RH.renderSetupNotice = (slot) => { if (slot) slot.textContent = "Database is not connected."; };
-    RH.renderNavbarAuth = () => { if (RH.auth.user) window.appAuth?.saveUser(RH.auth.user); };
+    RH.renderNavbarAuth = () => {
+        if (RH.auth.user) window.appAuth?.saveUser(RH.auth.user, RH.auth.profile);
+    };
     RH.confirmModal = async ({ message }) => window.confirm(message);
     RH.setButtonLoading = (btn, on, text) => {
         if (on) btn.dataset.label = btn.textContent;
