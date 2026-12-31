@@ -1,3 +1,25 @@
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
+
+if (menuToggle && navLinks) {
+    const setMenuOpen = (isOpen) => {
+        navLinks.classList.toggle("show", isOpen);
+        menuToggle.classList.toggle("is-open", isOpen);
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+    };
+
+    menuToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setMenuOpen(!navLinks.classList.contains("show"));
+    });
+    navLinks.addEventListener("click", (event) => {
+        if (event.target.closest("a")) setMenuOpen(false);
+    });
+    document.addEventListener("click", (event) => {
+        if (!navLinks.contains(event.target) && !menuToggle.contains(event.target)) setMenuOpen(false);
+    });
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     const RH = window.RecipeHub;
     const form = document.getElementById("passwordForm");
