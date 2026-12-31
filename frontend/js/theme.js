@@ -116,6 +116,8 @@ function renderLocalAuthNav() {
                     ${displayEmail ? `<small>${displayEmail}</small>` : ""}
                 </div>
                 <a href="./profile.html" role="menuitem">My Profile</a>
+                <a href="./edit-profile.html" role="menuitem">Edit Profile</a>
+                <a href="./password.html" role="menuitem">Password</a>
                 <a href="./my_recipe.html" role="menuitem">My Recipes</a>
                 <a href="./create-recipe.html" role="menuitem">Share Recipe</a>
                 ${isAdmin ? '<a href="./admin.html" role="menuitem">Admin Dashboard</a>' : ""}
@@ -133,6 +135,8 @@ function renderLocalAuthNav() {
                 </a>
                 <button type="button" class="btn btn-outline btn-sm" data-local-logout>Log out</button>
             </div>
+            <a href="./edit-profile.html" class="btn btn-outline btn-sm" style="width:100%;">Edit Profile</a>
+            <a href="./password.html" class="btn btn-outline btn-sm" style="width:100%;">Password</a>
             ${isAdmin ? '<a href="./admin.html" class="btn btn-outline btn-sm" style="width:100%;">Admin Dashboard</a>' : ""}
         </div>
     `;
