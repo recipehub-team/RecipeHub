@@ -8,48 +8,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         box.className = `alert alert-error${text ? "" : " hidden"}`;
         box.textContent = text;
     };
-    const showGate = (text, href, label, tone = "alert-error") => {
-        const box = $("adminMessage");
-        box.className = `alert ${tone}`;
-        $("adminRetry").classList.add("hidden");
-        box.replaceChildren(document.createTextNode(`${text} `));
-        const link = document.createElement("a");
-        link.className = "btn btn-primary btn-sm";
-        link.href = href;
-        link.textContent = label;
-        box.appendChild(link);
-        box.classList.remove("hidden");
-    };
+    if (!(await window.adminGate())) return;
 
-    if (!RH.isConfigured()) return message("Database is not connected.");
-
-    $("adminMessage").textContent = "Checking your sign-in...";
-    $("adminMessage").classList.remove("hidden");
-
-    let authenticated = false;
-    try {
-        authenticated = await RH.auth.requireAuth();
-    } catch (_error) {
-        return message("Could not verify your sign-in. Please try again.");
-    }
-    if (!authenticated) return;
-
-    // Show which account is signed in, with a way to change it.
-    $("adminEmail").textContent = RH.auth.user.email;
-    $("adminAccount").classList.remove("hidden");
-    $("adminSwitch").addEventListener("click", async () => {
-        await window.sb.auth.signOut({ scope: "local" });
-        localStorage.removeItem("recipehub_user");
-        location.href = "./login.html?next=admin.html";
-    });
-    if (!RH.auth.isAdmin()) {
-        return showGate("This page is for admins only.", "./index.html", "Go to home");
-    }
-
-    $("adminMessage").textContent = "";
-    $("adminMessage").classList.add("hidden");
     $("adminRefresh").classList.remove("hidden");
-    RH.renderNavbarAuth();
 
     let data = { users: [], recipes: [], comments: [] };
     let tab = "users";
@@ -66,8 +27,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         users: {
             head: ["Name", "Email", "Username", "Bio", "Cuisine", "Role", "Joined", "Last login", "Recipes", "Comments", "Likes", "Ratings", ""],
             row: (u) => [esc(u.full_name || "—"), esc(u.email), esc(u.username || "—"), esc(u.bio || "—"), esc(u.favorite_cuisine || "—"),
-                badge(u.role, u.role === "admin" ? "gold" : "green"), date(u.joined), date(u.last_login), u.recipes, u.comments, u.likes, u.ratings,
-                u.role === "admin" ? "" : remove("users", u.id)],
+            badge(u.role, u.role === "admin" ? "gold" : "green"), date(u.joined), date(u.last_login), u.recipes, u.comments, u.likes, u.ratings,
+            u.role === "admin" ? "" : remove("users", u.id)],
             text: (u) => [u.full_name, u.email, u.username, u.role],
             sort: ["full_name", "email", "username", "bio", "favorite_cuisine", "role", "joined", "last_login", "recipes", "comments", "likes", "ratings"]
                 .map((key) => (u) => u[key]),

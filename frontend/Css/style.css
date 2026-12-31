@@ -337,7 +337,7 @@ img {
     gap: 28px;
 }
 
-.nav-links > a {
+.nav-links>a {
     font-size: 13px;
     color: var(--text-muted);
     font-weight: 400;
@@ -355,7 +355,7 @@ img {
     stroke: currentColor;
 }
 
-.nav-links > a::after {
+.nav-links>a::after {
     content: "";
     position: absolute;
     left: 0;
@@ -367,14 +367,14 @@ img {
     transition: width var(--transition);
 }
 
-.nav-links > a:hover,
-.nav-links > a.active {
+.nav-links>a:hover,
+.nav-links>a.active {
     color: var(--dark-green);
     font-weight: 700;
 }
 
-.nav-links > a.active::after,
-.nav-links > a:hover::after {
+.nav-links>a.active::after,
+.nav-links>a:hover::after {
     width: 100%;
 }
 
@@ -1148,6 +1148,7 @@ body.dark-mode .hero-slider-arrow {
     text-transform: uppercase;
     margin-bottom: 6px;
 }
+
 
 .section-heading h2 {
     font-size: 26px;
@@ -2459,7 +2460,7 @@ textarea.form-control {
     gap: 8px;
 }
 
-.profile-metric + .profile-metric {
+.profile-metric+.profile-metric {
     border-left: 1px solid var(--border);
 }
 
@@ -2701,7 +2702,7 @@ textarea.form-control {
     align-items: start;
 }
 
-.profile-layout > * {
+.profile-layout>* {
     min-width: 0;
 }
 
@@ -3150,7 +3151,7 @@ textarea.form-control {
         gap: 4px;
     }
 
-    .nav-links > a {
+    .nav-links>a {
         width: 42px;
         height: 42px;
         padding: 0;
@@ -3159,7 +3160,7 @@ textarea.form-control {
         font-size: 0;
     }
 
-    .nav-links > a span {
+    .nav-links>a span {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -3173,12 +3174,12 @@ textarea.form-control {
         height: 20px;
     }
 
-    .nav-links > a::after {
+    .nav-links>a::after {
         display: none;
     }
 
-    .nav-links > a:hover,
-    .nav-links > a.active {
+    .nav-links>a:hover,
+    .nav-links>a.active {
         background: var(--light-green);
         color: var(--dark-green);
     }
@@ -3288,6 +3289,7 @@ textarea.form-control {
             opacity: 0;
             transform: translateY(-6px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -3362,6 +3364,7 @@ textarea.form-control {
 }
 
 @media (max-width: 600px) {
+
     .recipe-grid,
     #likedRecipesGrid {
         grid-template-columns: 1fr !important;
@@ -4312,6 +4315,7 @@ body.dark-mode .detail-back-btn:hover .back-icon-circle {
 
 /* Print View for Clean Recipe Sheet */
 @media print {
+
     .header,
     .site-footer,
     .detail-topbar,
