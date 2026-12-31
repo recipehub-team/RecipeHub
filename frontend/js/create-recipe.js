@@ -618,7 +618,9 @@
                     : [];
             if (steps.length) {
                 steps.forEach((st) => {
-                    if (typeof st === "string") addStepRow({ text: st });
+                    const parts = typeof st === "string" && st.match(/^([^:]{1,80}): ([\s\S]*)$/);
+                    if (parts) addStepRow({ title: parts[1], text: parts[2] });
+                    else if (typeof st === "string") addStepRow({ text: st });
                     else addStepRow(st);
                 });
             } else {

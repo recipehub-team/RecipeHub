@@ -5,6 +5,6 @@ window.APP_CONFIG = {
 };
 
 window.RECIPEHUB_CONFIG = {
-    CATEGORIES: ["Khmer", "Italian", "Thai", "Japanese", "Korean", "Dessert"],
+    CATEGORIES: ["Khmer", "Italian", "Thai", "Japanese", "Korean", "Seafood", "Desserts", "Soups & Curries", "Quick Meals"],
     STORAGE_BUCKETS: { RECIPES: "recipe-images", AVATARS: "avatars" },
 };

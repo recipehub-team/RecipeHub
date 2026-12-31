@@ -5,7 +5,7 @@ RecipeHub is a static HTML, CSS, and JavaScript frontend for discovering, creati
 ## Features
 
 - Browse and search recipes
-- View recipe details, comments, and likes
+- View recipe details, comments, and likes and also can rate by use the star
 - Register and log in
 - Create and manage recipes
 - Upload recipe images through Supabase Storage
@@ -23,6 +23,7 @@ frontend/
   *.html
 backend/
   admin-setup.sql
+  (run supabase-setup.sql, then admin-setup.sql)
   supabase-setup.sql
 ```
 
@@ -51,10 +52,10 @@ Alternatively, open the folder with VS Code and use a Live Server-style extensio
 
 ## Supabase setup
 
-Run `backend/supabase-setup.sql` in the Supabase SQL Editor for a new project. For an existing project, run the relevant migrations in that file. Run `backend/admin-setup.sql` if you need the admin setup. Ensure the following resources are available in your Supabase project:
+Run `backend/supabase-setup.sql` in the Supabase SQL Editor for a new project. For an existing project, run `backend/supabase-frontend-integration.sql` instead of rerunning the setup script. Run `backend/admin-setup.sql` if you need the admin setup. Ensure the following resources are available in your Supabase project:
 
 - Authentication
-- `recipes`, `comments`, `likes`, `reports`, and profile-related tables used by the JavaScript
+- `recipes`, `comments`, `likes`, `ratings`, and `profiles` tables
 - `get_public_site_stats` RPC function
 - Storage bucket for recipe images
 - Appropriate Row Level Security policies
@@ -69,6 +70,8 @@ Do not expose a Supabase secret/service-role key in browser frontend code. Use o
 - `frontend/create-recipe.html` — Create a recipe
 - `frontend/my_recipe.html` — User-created recipes
 - `frontend/profile.html` — Profile
+- `frontend/edit-profile.html` — Edit profile
+- `frontend/password.html` — Change password
 - `frontend/login.html` — Login
 - `frontend/register.html` — Registration
 

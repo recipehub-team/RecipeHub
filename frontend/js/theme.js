@@ -52,9 +52,6 @@ window.addEventListener("storage", (event) => {
 
 // Show logged-in account avatar logo and dropdown in the navbar when using standalone mode
 function renderLocalAuthNav() {
-    if (window.RecipeHub && typeof window.RecipeHub.isConfigured === "function" && window.RecipeHub.isConfigured()) {
-        return;
-    }
 
     const navAuthSlot = document.getElementById("navAuthSlot");
     const mobileAuthSlot = document.getElementById("mobileAuthSlot");
@@ -66,6 +63,29 @@ function renderLocalAuthNav() {
         currentUser = raw ? JSON.parse(raw) : null;
     } catch {
         currentUser = null;
+    }
+
+    const isAdmin = Boolean(currentUser?.loggedIn && currentUser.role === "admin");
+    const navLinks = document.getElementById("navLinks");
+    const existingAdminLink = navLinks?.querySelector("[data-admin-dashboard-link]");
+    if (navLinks && isAdmin) {
+        const adminLink = existingAdminLink || document.createElement("a");
+        adminLink.href = "./admin.html";
+        adminLink.dataset.adminDashboardLink = "";
+        adminLink.textContent = "Admin Dashboard";
+        if (window.location.pathname.endsWith("/admin.html")) {
+            adminLink.classList.add("active");
+            adminLink.setAttribute("aria-current", "page");
+        } else {
+            adminLink.classList.remove("active");
+            adminLink.removeAttribute("aria-current");
+        }
+        if (!existingAdminLink) {
+            const mobileAuthSlot = document.getElementById("mobileAuthSlot");
+            navLinks.insertBefore(adminLink, mobileAuthSlot || null);
+        }
+    } else if (existingAdminLink) {
+        existingAdminLink.remove();
     }
 
     if (!currentUser || !currentUser.loggedIn) return;
@@ -96,20 +116,28 @@ function renderLocalAuthNav() {
                     ${displayEmail ? `<small>${displayEmail}</small>` : ""}
                 </div>
                 <a href="./profile.html" role="menuitem">My Profile</a>
+                <a href="./edit-profile.html" role="menuitem">Edit Profile</a>
+                <a href="./password.html" role="menuitem">Password</a>
                 <a href="./my_recipe.html" role="menuitem">My Recipes</a>
                 <a href="./create-recipe.html" role="menuitem">Share Recipe</a>
+                ${isAdmin ? '<a href="./admin.html" role="menuitem">Admin Dashboard</a>' : ""}
                 <button type="button" class="menu-logout-btn" data-local-logout role="menuitem">Log out</button>
             </div>
         </div>
     `;
 
     const mobileHtml = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:6px 4px;">
-            <a href="./profile.html" style="display:flex;align-items:center;gap:10px;padding:0;">
-                <img src="${avatarSrc}" alt="${displayName}" class="nav-avatar">
-                <span style="font-weight:700;">${displayName}</span>
-            </a>
-            <button type="button" class="btn btn-outline btn-sm" data-local-logout>Log out</button>
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;padding:6px 4px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <a href="./profile.html" style="display:flex;align-items:center;gap:10px;padding:0;">
+                    <img src="${avatarSrc}" alt="${displayName}" class="nav-avatar">
+                    <span style="font-weight:700;">${displayName}</span>
+                </a>
+                <button type="button" class="btn btn-outline btn-sm" data-local-logout>Log out</button>
+            </div>
+            <a href="./edit-profile.html" class="btn btn-outline btn-sm" style="width:100%;">Edit Profile</a>
+            <a href="./password.html" class="btn btn-outline btn-sm" style="width:100%;">Password</a>
+            ${isAdmin ? '<a href="./admin.html" class="btn btn-outline btn-sm" style="width:100%;">Admin Dashboard</a>' : ""}
         </div>
     `;
 

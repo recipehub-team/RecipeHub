@@ -221,7 +221,7 @@ form.addEventListener('submit', async (e) => {
         alert('Registration successful! Check your email to confirm your account, then log in.');
         return;
     }
-    window.appAuth.saveUser(data.user);
+    await window.RecipeHub.auth.completeAuth(data.user);
 
     if (registerAlert) {
         registerAlert.className = 'alert alert-success';
