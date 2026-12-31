@@ -5,7 +5,7 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
     const profileForm = document.getElementById("profileUpdateForm");
-    if (!profileForm) return;
+    if (!profileForm && !document.querySelector(".profile-modern-shell")) return;
 
     const RH = window.RecipeHub;
     const cfg = window.RECIPEHUB_CONFIG || {};
@@ -223,9 +223,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const profileAlert = document.getElementById("profileAlert");
     const saveProfileBtn = document.getElementById("saveProfileBtn");
 
-    const passwordForm = document.getElementById("passwordChangeForm");
-    const passwordAlert = document.getElementById("passwordAlert");
-    const savePasswordBtn = document.getElementById("savePasswordBtn");
     const likedGrid = document.getElementById("likedRecipesGrid");
 
     // Tabs (work in both standalone and Supabase modes)
@@ -256,7 +253,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <div style="font-size:44px;margin-bottom:14px;" aria-hidden="true">🔒</div>
                         <h2 style="font-size:22px;color:var(--dark-green);margin-bottom:10px;">Please log in to your account</h2>
                         <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin-bottom:24px;">
-                            Log in to view and edit your profile.
+                            Log in to view your profile.
                         </p>
                         <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
                             <a href="./login.html?next=profile.html" class="btn btn-primary">Log in</a>
@@ -346,7 +343,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
 
-        profileForm.addEventListener("submit", (e) => {
+        profileForm?.addEventListener("submit", (e) => {
             e.preventDefault();
             const fullName = fullNameInput.value.trim();
             const username = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
@@ -372,75 +369,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             profileAlert.classList.remove("hidden");
         });
 
-        if (passwordForm) {
-            passwordForm.addEventListener("submit", async (e) => {
-                e.preventDefault();
-                const p1 = document.getElementById("newPassword").value;
-                const p2 = document.getElementById("confirmNewPassword").value;
-                if (p1.length < 6) {
-                    passwordAlert.className = "alert alert-error";
-                    passwordAlert.textContent = "New password must be at least 6 characters.";
-                    passwordAlert.classList.remove("hidden");
-                    return;
-                }
-                if (p1 !== p2) {
-                    passwordAlert.className = "alert alert-error";
-                    passwordAlert.textContent = "Passwords do not match.";
-                    passwordAlert.classList.remove("hidden");
-                    return;
-                }
-
-                const email = (localUser.email || "").trim();
-                if (!email) {
-                    passwordAlert.className = "alert alert-error";
-                    passwordAlert.textContent = "No email address found for this account.";
-                    passwordAlert.classList.remove("hidden");
-                    return;
-                }
-
-                let passwordHash = null;
-                try {
-                    passwordHash =
-                        typeof window.hashRecipeHubPassword === "function"
-                            ? await window.hashRecipeHubPassword(p1)
-                            : null;
-                } catch (_e) {
-                    passwordHash = null;
-                }
-
-                if (!passwordHash) {
-                    passwordAlert.className = "alert alert-error";
-                    passwordAlert.textContent =
-                        "Could not securely save the password in this browser context. Please open the site via localhost or HTTPS.";
-                    passwordAlert.classList.remove("hidden");
-                    return;
-                }
-
-                try {
-                    const users = JSON.parse(localStorage.getItem("recipehub_registered_users") || "[]");
-                    const list = Array.isArray(users) ? users : [];
-                    const existingIndex = list.findIndex(
-                        (u) => u && typeof u.email === "string" && u.email.toLowerCase() === email.toLowerCase()
-                    );
-                    if (existingIndex >= 0) {
-                        list[existingIndex] = { ...list[existingIndex], passwordHash };
-                    } else {
-                        list.push({ name: localUser.name || email.split("@")[0], email, passwordHash });
-                    }
-                    localStorage.setItem("recipehub_registered_users", JSON.stringify(list));
-                } catch (_e) {
-                    passwordAlert.className = "alert alert-error";
-                    passwordAlert.textContent = "Could not save your new password. Please check browser storage settings.";
-                    passwordAlert.classList.remove("hidden");
-                    return;
-                }
-
-                passwordForm.reset();
-                passwordAlert.className = "alert alert-success";
-                passwordAlert.textContent = "Password updated and saved! Use your new password next time you log in.";
-                passwordAlert.classList.remove("hidden");
-            });
-        }
         return;
     }
 
@@ -480,17 +408,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             sidebarRole.textContent = "Member";
         }
 
-        fullNameInput.value = profile.full_name || "";
-        usernameInput.value = profile.username || "";
-        emailInput.value = user.email || "";
-        cuisineInput.value = profile.favorite_cuisine || "";
-        bioInput.value = profile.bio || "";
+        if (fullNameInput) fullNameInput.value = profile.full_name || "";
+        if (usernameInput) usernameInput.value = profile.username || "";
+        if (emailInput) emailInput.value = user.email || "";
+        if (cuisineInput) cuisineInput.value = profile.favorite_cuisine || "";
+        if (bioInput) bioInput.value = profile.bio || "";
     }
 
     renderSidebar();
     bindCoverUpload(user.id, profile.cover_url || "");
 
-    if (RH.auth.legacyUsernameConflict) {
+    if (RH.auth.legacyUsernameConflict && profileAlert) {
         profileAlert.className = "alert alert-info";
         profileAlert.textContent =
             "Your previous username is already in use. Choose a different username to save it here.";
@@ -541,7 +469,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // Update Profile Details (role is protected server-side by trigger!)
-    profileForm.addEventListener("submit", async (e) => {
+    profileForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
         profileAlert.classList.add("hidden");
 
@@ -592,44 +520,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             profileAlert.classList.remove("hidden");
         } finally {
             RH.setButtonLoading(saveProfileBtn, false);
-        }
-    });
-
-    // Change Password
-    passwordForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        passwordAlert.classList.add("hidden");
-        const p1 = document.getElementById("newPassword").value;
-        const p2 = document.getElementById("confirmNewPassword").value;
-
-        if (p1.length < 6) {
-            passwordAlert.className = "alert alert-error";
-            passwordAlert.textContent = "New password must be at least 6 characters.";
-            passwordAlert.classList.remove("hidden");
-            return;
-        }
-        if (p1 !== p2) {
-            passwordAlert.className = "alert alert-error";
-            passwordAlert.textContent = "Passwords do not match.";
-            passwordAlert.classList.remove("hidden");
-            return;
-        }
-
-        RH.setButtonLoading(savePasswordBtn, true, "Updating...");
-        try {
-            const { error } = await RH.supabase.auth.updateUser({ password: p1 });
-            if (error) throw error;
-            passwordForm.reset();
-            passwordAlert.className = "alert alert-success";
-            passwordAlert.textContent = "Password updated successfully!";
-            passwordAlert.classList.remove("hidden");
-            RH.showToast("Password changed!", "success");
-        } catch (err) {
-            passwordAlert.className = "alert alert-error";
-            passwordAlert.textContent = err.message || "Could not change password.";
-            passwordAlert.classList.remove("hidden");
-        } finally {
-            RH.setButtonLoading(savePasswordBtn, false);
         }
     });
 
