@@ -759,6 +759,7 @@
                         cook_time: Math.max(0, parseInt(cookInput.value, 10) || 0),
                         servings: Math.max(1, parseInt(servingsInput.value, 10) || 1),
                         status: statusSelect.value,
+                        tags: Array.from(selectedTags),
                         ingredients: ingredients.map((ing) =>
                             [ing.qty || "", ing.unit, ing.item, ing.note ? `(${ing.note})` : ""]
                                 .filter(Boolean)
