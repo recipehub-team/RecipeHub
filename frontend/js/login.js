@@ -191,7 +191,7 @@ co.addEventListener('submit', async (e) => {
         }
         return;
     }
-    window.appAuth.saveUser(data.user);
+    await window.RecipeHub.auth.completeAuth(data.user);
 
     if (loginAlert) {
         loginAlert.className = 'alert alert-success';

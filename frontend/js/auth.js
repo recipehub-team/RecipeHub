@@ -33,6 +33,7 @@
             username: profile
                 ? profile.username || (window.RecipeHub?.auth.legacyUsernameConflict ? previous.username : "")
                 : previous.username || "",
+            role: profile ? (profile.role || previous.role || "") : (previous.role || ""),
             bio: profile ? profile.bio || "" : previous.bio || "",
             cuisine: profile
                 ? profile.favorite_cuisine || ""
@@ -40,6 +41,7 @@
             avatar: profile?.avatar_url || previous.avatar || "./images/profile.png",
             loggedIn: true,
         }));
+        window.renderLocalAuthNav?.();
     }
 
     async function syncSession() {
@@ -47,7 +49,12 @@
         const { data } = await window.sb.auth.getSession();
         const hadUser = Boolean(localStorage.getItem(KEY));
         if (data.session) {
-            saveUser(data.session.user);
+            try {
+                await window.RecipeHub.auth.refreshProfile();
+                window.appAuth.saveUser(data.session.user, window.RecipeHub.auth.profile);
+            } catch (_error) {
+                window.appAuth.saveUser(data.session.user);
+            }
             if (!hadUser) window.location.reload();
         } else if (hadUser) {
             localStorage.removeItem(KEY);

@@ -66,9 +66,7 @@
             const labels = {
                 "index.html": "Back to Home",
                 "create-recipe.html": "Back to Share",
-                "share.html": "Back to Share",
                 "explore_recipes.html": "Back to Explore",
-                "explore.html": "Back to Explore",
                 "my_recipe.html": "Back to My Recipes",
                 "profile.html": "Back to Profile",
             };
@@ -848,7 +846,7 @@
                 .from("recipes")
                 .select(`
                     *,
-                    profiles ( id, username, full_name, avatar_url, bio, favorite_cuisine ),
+                    profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url, bio, favorite_cuisine ),
                     likes ( count )
                 `)
                 .eq("id", recipeId)

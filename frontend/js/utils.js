@@ -25,6 +25,20 @@
                 }
             }
         },
+        async completeAuth(user) {
+            this.user = user;
+            try {
+                await this.refreshProfile();
+            } catch (_error) {
+                this.profile = null;
+            }
+            if (this.profile) {
+                await this.restoreLegacyProfile().catch(() => {});
+            } else {
+                window.appAuth?.saveUser(user);
+            }
+            return this.profile;
+        },
         async refreshProfile() {
             const { data, error } = await window.sb
                 .from("profiles")
@@ -132,7 +146,7 @@
 
     RH.escapeHtml = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
         ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    RH.safeUrl = (v) => (/^https?:\/\//i.test(v || "") ? v : "");
+    RH.safeUrl = (v, fallback = "") => (/^(https?:\/\/|\.\/images\/)/i.test(v || "") ? v : fallback);
     RH.extractCount = (v) => (Array.isArray(v) ? v[0]?.count : v?.count) || 0;
     RH.formatDate = (v) => new Date(v).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
     RH.formatDuration = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m || 0} min`);
@@ -150,7 +164,7 @@
         const safeAvatar =
             RH.safeUrl(avatarUrl) ||
             (/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(avatarUrl) ? avatarUrl : "");
-        return `<img class="${cls}" src="${RH.escapeHtml(safeAvatar || "./images/default-avatar.jpg")}" alt="">`;
+        return `<img class="${cls}" src="${RH.escapeHtml(safeAvatar || "./images/profile.png")}" alt="">`;
     };
     RH.renderSkeletonCards = (n) => '<div class="skeleton-card"><div class="skeleton-box" style="height:200px"></div></div>'.repeat(n);
     RH.renderSetupNotice = (slot) => { if (slot) slot.textContent = "Database is not connected."; };
