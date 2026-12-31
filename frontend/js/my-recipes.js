@@ -225,16 +225,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!ok) return;
 
     let allRecipes = [];
+    let likedIds = new Set();
 
     async function loadMyRecipes() {
         grid.innerHTML = RH.renderSkeletonCards(3);
         try {
+            if (RH.auth.isLoggedIn()) {
+                likedIds = await RH.recipes.getUserLikedIds(RH.auth.user.id);
+            }
             const { data, error } = await RH.supabase
                 .from("recipes")
                 .select(`
                     id, title, description, category, difficulty, prep_time, cook_time,
                     image_url, image_path, status, is_featured, created_at,
-                    profiles ( id, username, full_name, avatar_url ),
+                    profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
                     likes ( count ),
                     comments ( count )
                 `)
@@ -279,7 +283,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         grid.innerHTML = list
-            .map((r) => RH.recipes.renderCard(r, { showStatus: true, showOwnerActions: true }))
+            .map((r) => RH.recipes.renderCard(r, { likedIds, showStatus: true, showOwnerActions: true }))
             .join("");
 
         RH.recipes.bindCardLikeButtons(grid);

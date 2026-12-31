@@ -528,7 +528,17 @@
 
     const STORAGE_LIKES_KEY = "recipehub_detail_likes_v1";
     const STORAGE_COMMENTS_KEY = "recipehub_detail_comments_v1";
+    const STORAGE_RATINGS_KEY = "recipehub_ratings_v1";
     const CUSTOM_RECIPES_KEY = "recipehub_custom_recipes_v1";
+
+    const BASE_RATINGS = {
+        "cambodian-fish-amok": { 5: 19, 4: 4, 3: 1, 2: 0, 1: 0 },
+        "beef-lok-lak": { 5: 14, 4: 5, 3: 1, 2: 0, 1: 0 },
+        "classic-spaghetti-carbonara": { 5: 12, 4: 4, 3: 2, 2: 0, 1: 0 },
+        "korean-kimchi": { 5: 11, 4: 3, 3: 1, 2: 0, 1: 0 },
+        "garlic-butter-salmon": { 5: 9, 4: 4, 3: 1, 2: 0, 1: 0 },
+        "mango-sticky-rice": { 5: 15, 4: 3, 3: 1, 2: 0, 1: 0 },
+    };
 
     const DEFAULT_CATEGORIES = [
         "Khmer",
@@ -687,6 +697,48 @@
         });
     }
 
+    function getRatingsMap() {
+        return readJsonStorage(STORAGE_RATINGS_KEY, {});
+    }
+
+    function computeRatingStats(breakdown, userRating) {
+        const clean = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        [5, 4, 3, 2, 1].forEach((s) => {
+            clean[s] = Math.max(0, Number(breakdown && breakdown[s]) || 0);
+        });
+        const total = clean[5] + clean[4] + clean[3] + clean[2] + clean[1];
+        const sum = clean[5] * 5 + clean[4] * 4 + clean[3] * 3 + clean[2] * 2 + clean[1];
+        return {
+            avg: total > 0 ? Math.round((sum / total) * 10) / 10 : 0,
+            count: total,
+            userRating: userRating >= 1 && userRating <= 5 ? userRating : 0,
+            breakdown: clean,
+        };
+    }
+
+    function getRatingStats(recipeId) {
+        const base = BASE_RATINGS[recipeId] || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        const breakdown = { ...base };
+        const saved = Number(getRatingsMap()[recipeId]) || 0;
+        const userRating = saved >= 1 && saved <= 5 ? Math.round(saved) : 0;
+        if (userRating) {
+            breakdown[userRating] = (breakdown[userRating] || 0) + 1;
+        }
+        return computeRatingStats(breakdown, userRating);
+    }
+
+    function setLocalRating(recipeId, stars) {
+        const map = getRatingsMap();
+        const value = Math.round(Number(stars) || 0);
+        if (value >= 1 && value <= 5) {
+            map[recipeId] = value;
+        } else {
+            delete map[recipeId];
+        }
+        writeJsonStorage(STORAGE_RATINGS_KEY, map);
+        return getRatingStats(recipeId);
+    }
+
     function renderCardActions(recipe, likesMap) {
         const map = likesMap || getLikesMap();
         const isLiked = Boolean(map[recipe.id]);
@@ -827,6 +879,7 @@
         DEFAULT_CATEGORIES,
         STORAGE_LIKES_KEY,
         STORAGE_COMMENTS_KEY,
+        STORAGE_RATINGS_KEY,
         CUSTOM_RECIPES_KEY,
         escapeHtml,
         formatDuration,
@@ -841,6 +894,9 @@
         getPublishedRecipes,
         getLikesMap,
         toggleLocalLike,
+        getRatingStats,
+        setLocalRating,
+        computeRatingStats,
         renderCardActions,
         bindCardActions,
         initMobileNav,

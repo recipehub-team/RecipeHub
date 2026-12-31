@@ -23,7 +23,7 @@ frontend/
   *.html
 backend/
   admin-setup.sql
-  supabase-frontend-integration.sql
+  (run supabase-setup.sql, then admin-setup.sql)
   supabase-setup.sql
 ```
 

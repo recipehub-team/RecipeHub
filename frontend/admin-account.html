@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Admin Account | Chom-En</title>
+    <link rel="stylesheet" href="./Css/style.css">
+    <link rel="stylesheet" href="./Css/admin.css">
+    <link rel="stylesheet" href="./Css/admin-extra.css">
+</head>
+
+<body class="admin-body">
+    <header class="header">
+        <div class="container admin-top">
+            <a href="./admin.html" class="brand">
+                <img src="./images/Logo.png" alt="">
+                <div class="brand-text">
+                    <h2>Chom<span>-En</span></h2>
+                    <small>ADMIN PANEL</small>
+                </div>
+            </a>
+            <div class="admin-top-right">
+                <nav class="admin-menu hidden" id="adminMenu" aria-label="Admin">
+                    <a href="./admin.html">Dashboard</a>
+                    <a href="./admin-account.html" aria-current="page">Account</a>
+                    <button type="button" class="btn btn-outline btn-sm" id="adminLogout">Log out</button>
+                </nav>
+                <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle" type="button"
+                    aria-label="Enable dark mode" aria-pressed="false">
+                    <span aria-hidden="true">&#9790;</span>
+                    <span class="sr-only" id="themeToggleLabel">Dark mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="section admin-page">
+        <div class="container admin-account-page">
+            <h1>Admin Account</h1>
+            <p id="adminMessage" class="alert alert-error hidden" role="alert" aria-live="polite"></p>
+            <div id="accountContent" class="hidden">
+                <form id="nameForm" class="card admin-panel">
+                    <h2>Profile</h2>
+                    <p>Role: <strong id="accountRole"></strong> · Joined <span id="accountJoined"></span></p>
+                    <label for="accountEmail" class="form-label">Email</label>
+                    <input type="email" id="accountEmail" class="form-control" disabled>
+                    <label for="accountName" class="form-label">Full name</label>
+                    <input type="text" id="accountName" class="form-control" required>
+                    <button type="submit" class="btn btn-primary">Save name</button>
+                </form>
+                <form id="passwordForm" class="card admin-panel">
+                    <h2>Change password</h2>
+                    <label for="newPassword" class="form-label">New password</label>
+                    <input type="password" id="newPassword" class="form-control" minlength="8" required autocomplete="new-password">
+                    <label for="confirmPassword" class="form-label">Repeat new password</label>
+                    <input type="password" id="confirmPassword" class="form-control" minlength="8" required autocomplete="new-password">
+                    <button type="submit" class="btn btn-primary">Change password</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/config.js"></script>
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/theme.js"></script>
+    <script src="./js/admin-gate.js"></script>
+    <script src="./js/admin-account.js"></script>
+</body>
+
+</html>
