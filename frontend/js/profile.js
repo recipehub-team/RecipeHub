@@ -430,8 +430,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     comments ( count )
                 )
             `)
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false });
+            .eq("user_id", user.id);
 
         if (!likeErr && likedRows) {
             const validRecipes = likedRows.map((row) => row.recipes).filter(Boolean);

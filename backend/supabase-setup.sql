@@ -12,11 +12,13 @@ create table public.recipes (
   title text not null, description text, category text, difficulty text,
   prep_time int default 0, cook_time int default 0, servings int default 1,
   status text not null default 'published',
-  ingredients text[], instructions text[],
+  ingredients text[], instructions text[], tags text[] not null default '{}',
   image_url text, image_path text,
   is_featured boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- Existing projects can apply this statement to add recipe tags.
+alter table public.recipes add column if not exists tags text[] not null default '{}';
 create table public.likes (
   id uuid primary key default gen_random_uuid(),
   recipe_id uuid not null references public.recipes on delete cascade,
@@ -29,6 +31,14 @@ create table public.comments (
   user_id uuid not null references public.profiles on delete cascade,
   content text not null,
   created_at timestamptz not null default now()
+);
+create table public.ratings (
+  id uuid primary key default gen_random_uuid(),
+  recipe_id uuid not null references public.recipes on delete cascade,
+  user_id uuid not null references public.profiles on delete cascade,
+  rating smallint not null check (rating between 1 and 5),
+  created_at timestamptz not null default now(),
+  unique (recipe_id, user_id)
 );
 
 -- Create a profile automatically for each user
@@ -52,6 +62,7 @@ alter table public.profiles enable row level security;
 alter table public.recipes enable row level security;
 alter table public.likes enable row level security;
 alter table public.comments enable row level security;
+alter table public.ratings enable row level security;
 
 create policy "read profiles" on public.profiles for select using (true);
 create policy "edit own profile" on public.profiles for update using (auth.uid() = id);
@@ -70,6 +81,12 @@ create policy "add own like" on public.likes for insert with check (auth.uid() =
 create policy "remove own like" on public.likes for delete using (auth.uid() = user_id);
 create policy "read comments" on public.comments for select using (true);
 create policy "add own comment" on public.comments for insert with check (auth.uid() = user_id);
+create policy "admin delete comments" on public.comments for delete using (public.is_admin());
+create policy "read ratings" on public.ratings for select using (true);
+create policy "add own rating" on public.ratings for insert with check (auth.uid() = user_id);
+create policy "edit own rating" on public.ratings for update
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "remove own rating" on public.ratings for delete using (auth.uid() = user_id);
 
 create function public.get_public_site_stats() returns json
 language sql security definer set search_path = '' as $$
