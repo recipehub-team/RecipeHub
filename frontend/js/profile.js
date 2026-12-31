@@ -259,7 +259,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function renderSidebar() {
         const displayName = profile.full_name || profile.username || "Home Cook";
-        avatarPreviewWrap.innerHTML = RH.renderAvatarHtml(profile, "profile-avatar-lg");
+        let savedAvatar = "";
+        try {
+            const savedUser = JSON.parse(localStorage.getItem("recipehub_user") || "null");
+            if (
+                String(savedUser?.email || "").toLowerCase() ===
+                String(user.email || "").toLowerCase()
+            ) {
+                savedAvatar = savedUser.avatar || "";
+            }
+        } catch (_error) {
+            savedAvatar = "";
+        }
+        avatarPreviewWrap.innerHTML = RH.renderAvatarHtml(
+            profile.avatar_url ? profile : { ...profile, avatar_url: savedAvatar },
+            "profile-avatar-lg"
+        );
         sidebarName.textContent = displayName;
         sidebarUsername.textContent = profile.username ? `@${profile.username}` : user.email;
         sidebarJoined.textContent = `Joined ${RH.formatDate(profile.created_at || user.created_at)}`;
@@ -282,6 +297,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     renderSidebar();
+    if (RH.auth.legacyUsernameConflict) {
+        profileAlert.className = "alert alert-info";
+        profileAlert.textContent =
+            "Your previous username is already in use. Choose a different username to save it here.";
+        profileAlert.classList.remove("hidden");
+    }
 
     // Avatar Upload
     uploadAvatarBtn.addEventListener("click", () => avatarInput.click());

@@ -124,8 +124,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 comments ( count )
             `)
             .eq("status", "published")
-            .order("created_at", { ascending: false })
-            .limit(18);
+            .order("created_at", { ascending: false });
 
         if (error) throw error;
 
@@ -152,8 +151,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             })
             .slice(0, 3);
 
-        const latest = recipes.slice(0, 6);
-
         if (featuredGrid) {
             featuredGrid.innerHTML = popular
                 .map((r) => RH.recipes.renderCard(r, { likedIds }))
@@ -162,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         if (latestGrid) {
-            latestGrid.innerHTML = latest
+            latestGrid.innerHTML = recipes
                 .map((r) => RH.recipes.renderCard(r, { likedIds }))
                 .join("");
             RH.recipes.bindCardLikeButtons(latestGrid);
