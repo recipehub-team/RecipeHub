@@ -46,7 +46,7 @@ cd frontend
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000/index.html`.
+Then open `http://localhost:8081/index.html`.
 
 Alternatively, open the folder with VS Code and use a Live Server-style extension.
 
