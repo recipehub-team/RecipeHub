@@ -80,6 +80,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             ? shown.map((i) => `<tr>${view.row(i).map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")
             : `<tr><td colspan="${view.head.length}">Nothing found.</td></tr>`;
         document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === tab));
+        // "Add member" belongs to the Members tab only.
+        $("adminAddToggle").classList.toggle("hidden", tab !== "users");
+        if (tab !== "users") showAddForm(false);
         document.querySelectorAll("[data-view]").forEach((b) =>
             b.setAttribute("aria-selected", String(b.dataset.view === tab)));
         const total = data[tab].length;
@@ -89,6 +92,60 @@ document.addEventListener("DOMContentLoaded", async () => {
         $("statRecipes").textContent = data.recipes.length;
         $("statComments").textContent = data.comments.length;
     }
+
+    function showAddForm(open) {
+        $("adminAddForm").classList.toggle("hidden", !open);
+        $("adminAddToggle").setAttribute("aria-expanded", String(open));
+    }
+
+    // A second, memory-only connection: signing the new member up on window.sb
+    // would replace the admin's own login with the new account.
+    let signupClient = null;
+    function newMemberClient() {
+        signupClient ||= window.supabase.createClient(
+            window.APP_CONFIG.SUPABASE_URL,
+            window.APP_CONFIG.SUPABASE_PUBLISHABLE_KEY,
+            { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "recipehub_add_member" } }
+        );
+        return signupClient;
+    }
+
+    $("adminAddToggle").addEventListener("click", () => showAddForm($("adminAddForm").classList.contains("hidden")));
+
+    $("adminAddForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector("button");
+        const fullName = $("addName").value.trim();
+        const email = $("addEmail").value.trim();
+        if (!fullName) return RH.showToast("Enter the member's name.", "error");
+
+        button.disabled = true;
+        try {
+            const client = newMemberClient();
+            const { data: created, error } = await client.auth.signUp({
+                email,
+                password: $("addPassword").value,
+                options: { data: { full_name: fullName } },
+            });
+            if (error) throw error;
+            if (!created.session) {
+                // "Confirm email" is on: Supabase also answers like this for an email already in use.
+                RH.showToast("Sign-up sent. The member must confirm the email. If nothing arrives, the email may already be registered.", "success");
+            } else {
+                await client.auth.signOut({ scope: "local" });
+                RH.showToast(`Account created for ${email}.`, "success");
+            }
+            form.reset();
+            showAddForm(false);
+            await load();
+        } catch (error) {
+            console.error("Admin add member error:", error);
+            RH.showToast(error.message || "Could not create the account.", "error");
+        } finally {
+            button.disabled = false;
+        }
+    });
 
     async function load() {
         const refreshButton = $("adminRefresh");
