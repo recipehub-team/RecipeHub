@@ -282,3 +282,27 @@
         padding: 22px;
     }
 }
+
+.admin-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.admin-add.hidden {
+    display: none;
+}
+
+.admin-add label {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 200px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}

@@ -75,7 +75,20 @@
                             <input type="search" id="adminSearch" class="form-control" placeholder="Search current table..." aria-label="Search current table">
                         </label>
                         <button type="button" class="btn btn-primary btn-sm" id="adminExport">Download CSV</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="adminAddToggle" aria-expanded="false">Add member</button>
                     </div>
+                    <form id="adminAddForm" class="admin-add hidden" autocomplete="off">
+                        <label>Full name
+                            <input type="text" id="addName" class="form-control" required maxlength="80">
+                        </label>
+                        <label>Email
+                            <input type="email" id="addEmail" class="form-control" required autocomplete="off">
+                        </label>
+                        <label>Password (at least 6 characters)
+                            <input type="password" id="addPassword" class="form-control" required minlength="6" autocomplete="new-password">
+                        </label>
+                        <button type="submit" class="btn btn-primary btn-sm">Create account</button>
+                    </form>
                     <div class="admin-table-heading">
                         <p id="adminResultCount" aria-live="polite">Loading dashboard data…</p>
                     </div>
