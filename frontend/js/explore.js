@@ -345,10 +345,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                         <span>• ${Number(recipe.servings) || 1} servings</span>
                     </div>
                     <div class="recipe-card-footer">
-                        <div class="recipe-author">
+                        <a href="./profile.html?cook=${encodeURIComponent(author.name || "Home Cook")}" class="recipe-author" aria-label="View ${escapeHtml(author.name)}'s profile" title="View ${escapeHtml(author.name)}'s profile">
                             <img src="${escapeHtml(author.avatar || "./images/User.png")}" alt="${escapeHtml(author.name)}" class="recipe-author-avatar">
                             <span>${escapeHtml(author.name)}</span>
-                        </div>
+                        </a>
                         <div class="recipe-card-actions">
                             <button type="button" class="card-action-pill card-like-pill ${isLiked ? "active" : ""}" data-like-id="${escapeHtml(recipe.id)}" aria-pressed="${isLiked}" aria-label="Like ${escapeHtml(recipe.title)}" title="Like">
                                 <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

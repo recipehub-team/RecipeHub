@@ -110,12 +110,21 @@ function renderLocalAuthNav() {
             <button type="button" class="user-menu-trigger" data-local-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Account menu for ${displayName}" title="${displayName}">
                 <img src="${avatarSrc}" alt="${displayName}" class="nav-avatar">
             </button>
+            <span class="nav-notif-badge hidden" data-nav-notif-badge aria-label="Unread notifications">0</span>
             <div class="user-menu-dropdown" role="menu">
                 <div class="user-menu-header">
                     <strong>${displayName}</strong>
                     ${displayEmail ? `<small>${displayEmail}</small>` : ""}
                 </div>
                 <a href="./profile.html" role="menuitem">My Profile</a>
+                <a href="./notifications.html" class="menu-item-with-badge" role="menuitem">
+                    <span>Notifications</span>
+                    <span class="notif-badge hidden" data-menu-notif-badge>0</span>
+                </a>
+                <a href="./chat.html" class="menu-item-with-badge" role="menuitem">
+                    <span>Messages</span>
+                    <span class="notif-badge hidden" data-menu-msg-badge>0</span>
+                </a>
                 <a href="./edit-profile.html" role="menuitem">Edit Profile</a>
                 <a href="./password.html" role="menuitem">Password</a>
                 <a href="./my_recipe.html" role="menuitem">My Recipes</a>
@@ -194,3 +203,101 @@ window.hashRecipeHubPassword = async function hashRecipeHubPassword(password) {
 };
 
 renderLocalAuthNav();
+
+// Shared notification badge updater for the navbar avatar (chats, comments, likes)
+(function initNavNotifications() {
+    function setBadge(selector, count) {
+        const label = count > 99 ? "99+" : String(count);
+        document.querySelectorAll(selector).forEach((el) => {
+            el.textContent = label;
+            el.classList.toggle("hidden", count <= 0);
+        });
+    }
+
+    function readJson(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    async function refresh() {
+        if (!window.sb) return;
+        try {
+            const { data: sessionData } = await window.sb.auth.getSession();
+            const user = sessionData?.session?.user;
+            if (!user) return;
+
+            const notifsSeen = localStorage.getItem(`recipehub_notifs_last_seen_${user.id}`) || "";
+            const chatSeen = localStorage.getItem(`recipehub_chat_last_seen_${user.id}`) || "";
+            const seenLikeIds = new Set(readJson(`recipehub_seen_like_ids_${user.id}`, []));
+
+            let unreadMsgs = 0;
+            let unreadComments = 0;
+            let unreadLikes = 0;
+
+            const { data: msgRows, error: msgErr } = await window.sb
+                .from("messages")
+                .select("id, created_at")
+                .eq("receiver_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(50);
+
+            if (!msgErr && Array.isArray(msgRows)) {
+                const msgCutoff = chatSeen && (!notifsSeen || new Date(chatSeen) > new Date(notifsSeen))
+                    ? chatSeen
+                    : notifsSeen;
+                unreadMsgs = msgRows.filter((m) => !msgCutoff || new Date(m.created_at) > new Date(msgCutoff)).length;
+            }
+
+            const { data: myRecipes } = await window.sb
+                .from("recipes")
+                .select("id")
+                .eq("user_id", user.id);
+
+            const recipeIds = (myRecipes || []).map((r) => r.id);
+            if (recipeIds.length) {
+                const { data: commentRows, error: cErr } = await window.sb
+                    .from("comments")
+                    .select("id, created_at, user_id")
+                    .in("recipe_id", recipeIds)
+                    .neq("user_id", user.id)
+                    .order("created_at", { ascending: false })
+                    .limit(50);
+
+                if (!cErr && Array.isArray(commentRows)) {
+                    unreadComments = commentRows.filter(
+                        (c) => !notifsSeen || new Date(c.created_at) > new Date(notifsSeen)
+                    ).length;
+                }
+
+                const { data: likeRows, error: lErr } = await window.sb
+                    .from("likes")
+                    .select("id, user_id")
+                    .in("recipe_id", recipeIds)
+                    .neq("user_id", user.id)
+                    .limit(50);
+
+                if (!lErr && Array.isArray(likeRows)) {
+                    unreadLikes = likeRows.filter((l) => !seenLikeIds.has(l.id)).length;
+                }
+            }
+
+            const total = unreadMsgs + unreadComments + unreadLikes;
+            setBadge("[data-nav-notif-badge]", total);
+            setBadge("[data-menu-notif-badge]", total);
+            setBadge("[data-menu-msg-badge]", unreadMsgs);
+        } catch {
+            // Silently ignore if tables or session are unavailable
+        }
+    }
+
+    window.RecipeHubNotifs = { refresh };
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(refresh, 350));
+    } else {
+        setTimeout(refresh, 350);
+    }
+})();
