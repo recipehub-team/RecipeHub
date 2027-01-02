@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chat directly with cooks on RecipeHub.">
+    <title>Messages | RecipeHub</title>
+    <link rel="stylesheet" href="./Css/style.css">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
+    <meta name="theme-color" content="#1f7a45">
+</head>
+
+<body>
+    <header class="header">
+        <div class="navbar">
+            <a href="./index.html" class="brand">
+                <img src="./images/Logo.png" alt="RecipeHub Logo">
+                <div class="brand-text">
+                    <h2>Chom<span>-En</span></h2>
+                    <small>DISCOVER · COOK · SHARE</small>
+                </div>
+            </a>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation"
+                aria-expanded="false">☰</button>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="./index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 11.5 12 4l9 7.5"></path>
+                        <path d="M5.5 10.5V20h13v-9.5"></path>
+                        <path d="M9.5 20v-6h5v6"></path>
+                    </svg><span>Home</span></a>
+                <a href="./explore_recipes.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5"></circle>
+                        <path d="m16 16 4.5 4.5"></path>
+                    </svg><span>Explore</span></a>
+                <a href="./create-recipe.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg><span>Share</span></a>
+                <div class="mobile-auth-slot" id="mobileAuthSlot"></div>
+            </nav>
+
+            <div class="nav-right">
+                <div class="nav-actions" id="navAuthSlot">
+                    <a href="./login.html" class="btn btn-outline btn-sm">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="3.5"></circle>
+                            <path d="M5.5 20c.8-4 3-6 6.5-6s5.7 2 6.5 6"></path>
+                        </svg>
+                        <span>Log in</span>
+                    </a>
+                    <a href="./register.html" class="btn btn-primary btn-sm">Register</a>
+                </div>
+                <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle" type="button"
+                    aria-label="Enable dark mode" aria-pressed="false">
+                    <svg class="theme-toggle-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+                    </svg>
+                    <svg class="theme-toggle-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42">
+                        </path>
+                    </svg>
+                    <span class="sr-only" id="themeToggleLabel">Dark mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="section chat-page">
+        <div class="container" id="chatGuardContainer">
+            <div class="chat-topbar">
+                <div>
+                    <h1>Messages</h1>
+                    <p>Chat directly with cooks about recipes, ingredients, and cooking tips.</p>
+                </div>
+                <a href="./explore_recipes.html" class="btn btn-outline btn-sm">← Explore Recipes</a>
+            </div>
+
+            <div id="chatStorageNotice" class="alert alert-info hidden"></div>
+
+            <div class="chat-shell">
+                <aside class="chat-sidebar" aria-label="Conversations">
+                    <div class="chat-sidebar-head">
+                        <strong>Conversations</strong>
+                    </div>
+                    <div class="chat-thread-list" id="chatThreadList">
+                        <div class="chat-empty-small">No conversations yet.</div>
+                    </div>
+                </aside>
+
+                <section class="chat-main" aria-label="Chat conversation">
+                    <div class="chat-header" id="chatHeader">
+                        <div class="chat-header-empty">Select a conversation or message a cook from any recipe.</div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-empty-state">
+                            <div class="empty-icon">💬</div>
+                            <h3>Start a Conversation</h3>
+                            <p>Open any recipe or cook profile and tap <strong>Chat with Cook</strong> to ask about ingredients or cooking steps.</p>
+                            <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Browse Recipes</a>
+                        </div>
+                    </div>
+
+                    <form class="chat-composer hidden" id="chatComposerForm">
+                        <textarea id="chatInput" class="form-control chat-input" rows="1" maxlength="1000"
+                            placeholder="Write a message..." required></textarea>
+                        <button type="submit" class="btn btn-primary chat-send-btn" id="chatSendBtn">Send</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-bottom">© 2026 Chom-En. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/config.js"></script>
+    <script src="./js/supabase-client.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/recipes-data.js"></script>
+    <script src="./js/theme.js"></script>
+    <script src="./js/chat.js"></script>
+</body>
+
+</html>
