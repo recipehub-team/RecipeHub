@@ -176,6 +176,7 @@
                                     <div class="comment-body">
                                         <div class="comment-head">
                                             <strong>${escapeHtml(r.author)}</strong>
+                                            ${String(r.author || "").trim().toLowerCase() === String(recipe.author?.name || "").trim().toLowerCase() ? `<span class="badge badge-green comment-cook-badge">Cook</span>` : ""}
                                             <small>${escapeHtml(r.date)}</small>
                                         </div>
                                         <p class="comment-text">${escapeHtml(r.text)}</p>
@@ -210,6 +211,7 @@
                             <div class="comment-body">
                                 <div class="comment-head">
                                     <strong>${escapeHtml(c.author)}</strong>
+                                    ${String(c.author || "").trim().toLowerCase() === String(recipe.author?.name || "").trim().toLowerCase() ? `<span class="badge badge-green comment-cook-badge">Cook</span>` : ""}
                                     <small>${escapeHtml(c.date)}</small>
                                 </div>
                                 <p class="comment-text">${escapeHtml(c.text)}</p>
@@ -310,14 +312,14 @@
                         </div>
                     </div>
 
-                    <div class="detail-author-card">
+                    <a href="./profile.html?cook=${encodeURIComponent(recipe.author.name)}" class="detail-author-card" aria-label="View ${escapeHtml(recipe.author.name)}'s profile" title="View ${escapeHtml(recipe.author.name)}'s profile">
                         <img src="${escapeHtml(recipe.author.avatar)}" alt="${escapeHtml(recipe.author.name)}">
                         <div class="detail-author-meta">
                             <strong>${escapeHtml(recipe.author.name)}</strong>
                             <small>Shared ${escapeHtml(recipe.author.date)} · ${escapeHtml(recipe.author.cuisine)}</small>
                             <div class="detail-author-note">"${escapeHtml(recipe.author.note)}"</div>
                         </div>
-                    </div>
+                    </a>
 
                     <div class="detail-actions">
                         <button type="button" class="btn ${isLiked ? "btn-accent" : "btn-outline"}" id="detailLikeBtn" aria-pressed="${isLiked}">
@@ -333,6 +335,7 @@
                         </button>
                         <button type="button" class="btn btn-outline" id="printRecipeBtn">${ICONS.printer} Print</button>
                         <button type="button" class="btn btn-outline" id="shareRecipeBtn">${ICONS.link} Share Link</button>
+                        <a href="./chat.html?cook=${encodeURIComponent(recipe.author.name)}&recipe=${encodeURIComponent(recipe.id)}" class="btn btn-primary">💬 Chat with Cook</a>
                         ${recipe.isCustom
                 ? `
                                 <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">${ICONS.edit} Edit</a>
@@ -493,10 +496,10 @@
                                     <span>• ${r.servings} servings</span>
                                 </div>
                                 <div class="recipe-card-footer">
-                                    <div class="recipe-author">
+                                    <a href="./profile.html?cook=${encodeURIComponent(r.author.name)}" class="recipe-author" aria-label="View ${escapeHtml(r.author.name)}'s profile" title="View ${escapeHtml(r.author.name)}'s profile">
                                         <img src="${escapeHtml(r.author.avatar)}" alt="${escapeHtml(r.author.name)}" class="recipe-author-avatar">
                                         <span>${escapeHtml(r.author.name)}</span>
-                                    </div>
+                                    </a>
                                     ${typeof D.renderCardActions === "function" ? D.renderCardActions(r, likesMap) : `<span class="badge badge-orange">${ICONS.heartOutline} ${r.likes}</span>`}
                                 </div>
                             </div>
@@ -958,7 +961,7 @@
                             </div>
                         </div>
 
-                        <div class="detail-author-card">
+                        <a href="./profile.html?${(author.id || recipe.user_id) ? `id=${encodeURIComponent(author.id || recipe.user_id)}` : `cook=${encodeURIComponent(authorName)}`}" class="detail-author-card" aria-label="View ${RH.escapeHtml(authorName)}'s profile" title="View ${RH.escapeHtml(authorName)}'s profile">
                             ${RH.renderAvatarHtml(author, "author-fallback")}
                             <div class="detail-author-meta">
                                 <strong>${RH.escapeHtml(authorName)}</strong>
@@ -967,7 +970,7 @@
                                     ${author.favorite_cuisine ? ` · Loves ${RH.escapeHtml(author.favorite_cuisine)}` : ""}
                                 </small>
                             </div>
-                        </div>
+                        </a>
 
                         <div class="detail-actions">
                             <button type="button" class="btn ${isLiked ? "btn-accent" : "btn-outline"} ${isLiked ? "liked" : ""}" id="detailLikeBtn">
@@ -976,6 +979,10 @@
                             </button>
                             <button type="button" class="btn btn-outline" id="printRecipeBtn">${ICONS.printer} Print</button>
                             <button type="button" class="btn btn-outline" id="shareRecipeBtn">${ICONS.link} Share Link</button>
+                            ${!RH.auth.isLoggedIn() || RH.auth.user.id !== recipe.user_id
+                                ? `<a href="./chat.html?id=${encodeURIComponent(author.id || recipe.user_id)}&recipe=${encodeURIComponent(recipe.id)}" class="btn btn-primary">💬 Chat with Cook</a>`
+                                : ""
+                            }
                             ${canManage
                     ? `
                                     <a href="./create-recipe.html?id=${encodeURIComponent(recipe.id)}" class="btn btn-soft">${ICONS.edit} Edit</a>
@@ -1091,41 +1098,299 @@
             }
 
             const wrap = document.getElementById("commentFormWrap");
+            const listEl = document.getElementById("commentsList");
+            const totalEl = document.getElementById("commentTotalCount");
+            let activeReplyCommentId = null;
+            let supportsParentId = true;
+            let localRepliesMap = readJsonStorage(STORAGE_REPLIES_KEY, {});
+
+            function isMissingParentIdError(err) {
+                const msg = String(err?.message || "").toLowerCase();
+                return err?.code === "42703" || msg.includes("parent_id");
+            }
+
+            function renderCookBadge(userId) {
+                return userId && userId === recipe.user_id
+                    ? `<span class="badge badge-green comment-cook-badge">Cook</span>`
+                    : "";
+            }
+
+            function renderSupabaseReplyHtml(r) {
+                const a = r.profiles || {};
+                const n = a.full_name || a.username || "Home Cook";
+                const replyAuthorId = a.id || r.user_id || "";
+                const replyProfileHref = replyAuthorId
+                    ? `./profile.html?id=${encodeURIComponent(replyAuthorId)}`
+                    : `./profile.html?cook=${encodeURIComponent(n)}`;
+                const canDelete =
+                    RH.auth.isLoggedIn() &&
+                    (RH.auth.user.id === r.user_id || RH.auth.isAdmin());
+                const timeLabel = r.created_at ? RH.formatTimeAgo(r.created_at) : (r.date || "just now");
+                const avatarHtml = r.isLocalFallback
+                    ? (r.avatar
+                        ? `<img src="${RH.escapeHtml(r.avatar)}" alt="${RH.escapeHtml(n)}" class="comment-avatar comment-avatar-sm">`
+                        : `<div class="comment-avatar comment-avatar-sm">${RH.escapeHtml((n || "G").charAt(0).toUpperCase())}</div>`)
+                    : RH.renderAvatarHtml(a, "comment-avatar comment-avatar-sm");
+
+                return `
+                    <div class="comment-reply-item">
+                        <a href="${RH.escapeHtml(replyProfileHref)}" aria-label="View ${RH.escapeHtml(n)}'s profile">${avatarHtml}</a>
+                        <div class="comment-body">
+                            <div class="comment-head">
+                                <a href="${RH.escapeHtml(replyProfileHref)}" class="comment-author-link"><strong>${RH.escapeHtml(n)}</strong></a>
+                                ${renderCookBadge(replyAuthorId)}
+                                <small>${RH.escapeHtml(timeLabel)}</small>
+                            </div>
+                            <p class="comment-text">${RH.escapeHtml(r.content || r.text || "")}</p>
+                            ${canDelete
+                                ? `<div class="comment-actions">
+                                    <button type="button" class="text-action-btn danger ui-icon-inline" ${r.isLocalFallback ? `data-sb-delete-local-reply="${RH.escapeHtml(r.id)}" data-reply-parent="${RH.escapeHtml(r.parentKey)}"` : `data-sb-delete-comment="${RH.escapeHtml(r.id)}"`}>${ICONS.trash} Delete</button>
+                                   </div>`
+                                : ""
+                            }
+                        </div>
+                    </div>`;
+            }
+
             const loadComments = async () => {
-                const listEl = document.getElementById("commentsList");
-                const totalEl = document.getElementById("commentTotalCount");
-                const { data: comments, error: cErr } = await RH.supabase
-                    .from("comments")
-                    .select(`id, content, user_id, created_at, profiles ( id, username, full_name, avatar_url )`)
-                    .eq("recipe_id", recipe.id)
-                    .order("created_at", { ascending: false });
+                let comments = null;
+                let cErr = null;
+
+                if (supportsParentId) {
+                    const res = await RH.supabase
+                        .from("comments")
+                        .select(`id, content, user_id, parent_id, created_at, profiles ( id, username, full_name, avatar_url )`)
+                        .eq("recipe_id", recipe.id)
+                        .order("created_at", { ascending: false });
+                    if (res.error && isMissingParentIdError(res.error)) {
+                        supportsParentId = false;
+                    } else {
+                        comments = res.data;
+                        cErr = res.error;
+                    }
+                }
+
+                if (!supportsParentId) {
+                    const res = await RH.supabase
+                        .from("comments")
+                        .select(`id, content, user_id, created_at, profiles ( id, username, full_name, avatar_url )`)
+                        .eq("recipe_id", recipe.id)
+                        .order("created_at", { ascending: false });
+                    comments = res.data;
+                    cErr = res.error;
+                }
+
                 if (cErr) {
                     listEl.innerHTML = `<p style="color:var(--danger);font-size:12px;">Could not load comments.</p>`;
                     return;
                 }
+
                 const rows = comments || [];
-                totalEl.textContent = String(rows.length);
-                if (!rows.length) {
+                const topLevel = [];
+                const repliesByParent = new Map();
+
+                if (supportsParentId) {
+                    rows.forEach((row) => {
+                        if (row.parent_id) {
+                            const list = repliesByParent.get(row.parent_id) || [];
+                            list.push(row);
+                            repliesByParent.set(row.parent_id, list);
+                        } else {
+                            topLevel.push(row);
+                        }
+                    });
+                    // Show replies oldest-first inside each thread
+                    repliesByParent.forEach((list) => {
+                        list.sort((x, y) => new Date(x.created_at) - new Date(y.created_at));
+                    });
+                } else {
+                    rows.forEach((row) => topLevel.push(row));
+                    localRepliesMap = readJsonStorage(STORAGE_REPLIES_KEY, {});
+                    topLevel.forEach((row) => {
+                        const fallbackList = Array.isArray(localRepliesMap[row.id]) ? localRepliesMap[row.id] : [];
+                        if (fallbackList.length) {
+                            repliesByParent.set(
+                                row.id,
+                                fallbackList.map((item) => ({
+                                    id: item.id,
+                                    user_id: item.user_id || "",
+                                    parentKey: row.id,
+                                    text: item.text,
+                                    date: item.date,
+                                    avatar: item.avatar || "",
+                                    isLocalFallback: true,
+                                    profiles: { id: item.user_id || "", full_name: item.author },
+                                }))
+                            );
+                        }
+                    });
+                }
+
+                let totalReplies = 0;
+                repliesByParent.forEach((list) => { totalReplies += list.length; });
+                totalEl.textContent = String(topLevel.length + totalReplies);
+
+                if (!topLevel.length) {
                     listEl.innerHTML = `<p style="font-size:13px;color:var(--text-soft);padding:12px 0;">No comments yet. Be the first to share your thoughts!</p>`;
                     return;
                 }
-                listEl.innerHTML = rows
+
+                const canReply = RH.auth.isLoggedIn();
+                listEl.innerHTML = topLevel
                     .map((c) => {
                         const a = c.profiles || {};
                         const n = a.full_name || a.username || "Home Cook";
+                        const commentAuthorId = a.id || c.user_id || "";
+                        const commentProfileHref = commentAuthorId
+                            ? `./profile.html?id=${encodeURIComponent(commentAuthorId)}`
+                            : `./profile.html?cook=${encodeURIComponent(n)}`;
+                        const canDelete =
+                            RH.auth.isLoggedIn() &&
+                            (RH.auth.user.id === c.user_id || RH.auth.isAdmin());
+                        const replies = repliesByParent.get(c.id) || [];
+                        const isReplying = activeReplyCommentId === c.id;
+                        const isCook = RH.auth.isLoggedIn() && RH.auth.user.id === recipe.user_id;
+
                         return `
-                            <article class="comment-item">
-                                ${RH.renderAvatarHtml(a, "comment-avatar")}
+                            <article class="comment-item" data-comment-id="${RH.escapeHtml(c.id)}">
+                                <a href="${RH.escapeHtml(commentProfileHref)}" aria-label="View ${RH.escapeHtml(n)}'s profile">${RH.renderAvatarHtml(a, "comment-avatar")}</a>
                                 <div class="comment-body">
                                     <div class="comment-head">
-                                        <strong>${RH.escapeHtml(n)}</strong>
+                                        <a href="${RH.escapeHtml(commentProfileHref)}" class="comment-author-link"><strong>${RH.escapeHtml(n)}</strong></a>
+                                        ${renderCookBadge(commentAuthorId)}
                                         <small>${RH.escapeHtml(RH.formatTimeAgo(c.created_at))}</small>
                                     </div>
                                     <p class="comment-text">${RH.escapeHtml(c.content)}</p>
+                                    <div class="comment-actions">
+                                        ${canReply
+                                            ? `<button type="button" class="text-action-btn comment-reply-trigger" data-sb-reply-to="${RH.escapeHtml(c.id)}">${isCook ? "↩ Reply as Cook" : "↩ Reply"}</button>`
+                                            : ""
+                                        }
+                                        ${canDelete
+                                            ? `<button type="button" class="text-action-btn danger ui-icon-inline" data-sb-delete-comment="${RH.escapeHtml(c.id)}">${ICONS.trash} Delete</button>`
+                                            : ""
+                                        }
+                                    </div>
+                                    ${replies.length
+                                        ? `<div class="comment-replies">${replies.map(renderSupabaseReplyHtml).join("")}</div>`
+                                        : ""
+                                    }
+                                    ${isReplying && canReply
+                                        ? `<form class="comment-reply-form" data-sb-reply-form="${RH.escapeHtml(c.id)}">
+                                                <textarea class="form-control comment-reply-text" name="replyContent" rows="2" maxlength="1000" placeholder="Reply to ${RH.escapeHtml(n)}..." required></textarea>
+                                                <div class="comment-reply-form-actions">
+                                                    <button type="submit" class="btn btn-primary btn-sm">Send Reply</button>
+                                                    <button type="button" class="btn btn-outline btn-sm" data-sb-cancel-reply>Cancel</button>
+                                                </div>
+                                           </form>`
+                                        : ""
+                                    }
                                 </div>
                             </article>`;
                     })
                     .join("");
+
+                // Bind reply toggle buttons
+                listEl.querySelectorAll("[data-sb-reply-to]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const targetId = btn.dataset.sbReplyTo;
+                        activeReplyCommentId = activeReplyCommentId === targetId ? null : targetId;
+                        await loadComments();
+                        if (activeReplyCommentId) {
+                            const box = listEl.querySelector(`[data-sb-reply-form="${CSS.escape(targetId)}"] textarea`);
+                            if (box) box.focus();
+                        }
+                    });
+                });
+
+                // Bind cancel buttons
+                listEl.querySelectorAll("[data-sb-cancel-reply]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        activeReplyCommentId = null;
+                        await loadComments();
+                    });
+                });
+
+                // Bind reply submit forms
+                listEl.querySelectorAll("[data-sb-reply-form]").forEach((form) => {
+                    form.addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        const parentId = form.dataset.sbReplyForm;
+                        const textarea = form.querySelector('textarea[name="replyContent"]');
+                        const content = textarea ? textarea.value.trim() : "";
+                        if (!content) return;
+
+                        if (supportsParentId) {
+                            const { error: rErr } = await RH.supabase.from("comments").insert({
+                                recipe_id: recipe.id,
+                                user_id: RH.auth.user.id,
+                                parent_id: parentId,
+                                content,
+                            });
+                            if (rErr && isMissingParentIdError(rErr)) {
+                                supportsParentId = false;
+                            } else if (rErr) {
+                                RH.showToast(rErr.message || "Could not post reply.", "error");
+                                return;
+                            } else {
+                                activeReplyCommentId = null;
+                                RH.showToast("Reply posted!", "success");
+                                await loadComments();
+                                return;
+                            }
+                        }
+
+                        // Fallback when parent_id column hasn't been added in Supabase yet
+                        const profile = RH.auth.profile || {};
+                        const authorName =
+                            profile.full_name ||
+                            profile.username ||
+                            RH.auth.user.email?.split("@")[0] ||
+                            "Home Cook";
+                        const list = Array.isArray(localRepliesMap[parentId]) ? localRepliesMap[parentId] : [];
+                        list.push({
+                            id: `reply-${Date.now()}`,
+                            user_id: RH.auth.user.id,
+                            author: authorName,
+                            avatar: profile.avatar_url || "",
+                            date: "just now",
+                            text: content,
+                        });
+                        localRepliesMap[parentId] = list;
+                        writeJsonStorage(STORAGE_REPLIES_KEY, localRepliesMap);
+                        activeReplyCommentId = null;
+                        RH.showToast("Reply posted!", "success");
+                        await loadComments();
+                    });
+                });
+
+                // Bind Supabase comment/reply delete buttons
+                listEl.querySelectorAll("[data-sb-delete-comment]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const targetId = btn.dataset.sbDeleteComment;
+                        const { error: dErr } = await RH.supabase.from("comments").delete().eq("id", targetId);
+                        if (dErr) {
+                            RH.showToast(dErr.message || "Could not delete comment.", "error");
+                            return;
+                        }
+                        if (activeReplyCommentId === targetId) activeReplyCommentId = null;
+                        RH.showToast("Comment removed.", "info");
+                        await loadComments();
+                    });
+                });
+
+                // Bind fallback local reply delete buttons
+                listEl.querySelectorAll("[data-sb-delete-local-reply]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const replyId = btn.dataset.sbDeleteLocalReply;
+                        const parentKey = btn.dataset.replyParent;
+                        const list = Array.isArray(localRepliesMap[parentKey]) ? localRepliesMap[parentKey] : [];
+                        localRepliesMap[parentKey] = list.filter((item) => item.id !== replyId);
+                        writeJsonStorage(STORAGE_REPLIES_KEY, localRepliesMap);
+                        RH.showToast("Reply removed.", "info");
+                        await loadComments();
+                    });
+                });
             };
 
             if (!RH.auth.isLoggedIn()) {

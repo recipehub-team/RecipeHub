@@ -44,6 +44,7 @@ create table public.comments (
   id uuid primary key default gen_random_uuid(),
   recipe_id uuid not null references public.recipes on delete cascade,
   user_id uuid not null references public.profiles on delete cascade,
+  parent_id uuid references public.comments on delete cascade,
   content text not null check (char_length(content) between 1 and 1000),
   created_at timestamptz not null default now()
 );
@@ -144,3 +145,38 @@ alter table public.profiles
   add column if not exists cover_url text,
   add column if not exists cover_path text;
 grant update (cover_url, cover_path) on public.profiles to authenticated;
+
+-- Threaded comment replies migration for existing projects.
+alter table public.comments
+  add column if not exists parent_id uuid references public.comments on delete cascade;
+
+-- Direct chat messages between users and cooks.
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references public.profiles on delete cascade,
+  receiver_id uuid not null references public.profiles on delete cascade,
+  recipe_id uuid references public.recipes on delete set null,
+  content text not null check (char_length(content) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists messages_pair_created_idx
+  on public.messages (sender_id, receiver_id, created_at desc);
+
+revoke all on public.messages from anon, authenticated;
+grant select, delete on public.messages to authenticated;
+grant insert (sender_id, receiver_id, recipe_id, content) on public.messages to authenticated;
+
+alter table public.messages enable row level security;
+
+drop policy if exists "read own messages" on public.messages;
+create policy "read own messages" on public.messages for select
+  using (sender_id = auth.uid() or receiver_id = auth.uid());
+
+drop policy if exists "send own message" on public.messages;
+create policy "send own message" on public.messages for insert
+  with check (sender_id = auth.uid() and sender_id <> receiver_id);
+
+drop policy if exists "delete own message" on public.messages;
+create policy "delete own message" on public.messages for delete
+  using (sender_id = auth.uid());

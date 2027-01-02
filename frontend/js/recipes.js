@@ -54,8 +54,12 @@
             const likeCount = RH.extractCount(r.likes);
             const totalTime = (Number(r.prep_time) || 0) + (Number(r.cook_time) || 0);
             const author = r.profiles || {};
+            const authorId = author.id || r.user_id || "";
             const authorName = author.full_name || author.username || "Home Cook";
             const authorAvatar = RH.safeUrl(author.avatar_url) || "./images/profile.png";
+            const authorHref = authorId
+                ? `./profile.html?id=${encodeURIComponent(authorId)}`
+                : `./profile.html?cook=${encodeURIComponent(authorName)}`;
             const safeId = esc(r.id);
             const safeTitle = esc(r.title);
             const owner = showOwnerActions ? `
@@ -83,10 +87,10 @@
                             ${r.servings ? `<span>• ${Number(r.servings) || 1} servings</span>` : ""}
                         </div>
                         <div class="recipe-card-footer">
-                            <div class="recipe-author">
+                            <a href="${esc(authorHref)}" class="recipe-author" aria-label="View ${esc(authorName)}'s profile" title="View ${esc(authorName)}'s profile">
                                 <img src="${esc(authorAvatar)}" alt="${esc(authorName)}" class="recipe-author-avatar">
                                 <span>${esc(authorName)}</span>
-                            </div>
+                            </a>
                             <div class="recipe-card-actions" data-card-id="${safeId}">
                                 <button type="button" class="card-action-pill card-like-pill${isLiked ? " active" : ""}" data-like-id="${safeId}" aria-label="Like ${safeTitle}" aria-pressed="${isLiked}" title="Like">
                                     <svg class="card-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

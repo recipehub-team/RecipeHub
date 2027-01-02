@@ -212,8 +212,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const sidebarUsername = document.getElementById("profileSidebarUsername");
     const sidebarRole = document.getElementById("profileSidebarRole");
     const sidebarJoined = document.getElementById("profileSidebarJoined");
+    const sidebarCuisine = document.getElementById("profileSidebarCuisine");
+    const sidebarBio = document.getElementById("profileSidebarBio");
+    const coverControls = document.getElementById("profileCoverControls");
+    const heroActions = document.getElementById("profileHeroActions");
     const statMyRecipes = document.getElementById("profileStatRecipes");
     const statMyLikes = document.getElementById("profileStatLikes");
+    const statRecipesLabel = document.getElementById("profileStatRecipesLabel");
+    const statLikesLabel = document.getElementById("profileStatLikesLabel");
+    const panelTitle = document.getElementById("profilePanelTitle");
+    const panelDesc = document.getElementById("profilePanelDesc");
 
     const fullNameInput = document.getElementById("profileFullName");
     const usernameInput = document.getElementById("profileUsername");
@@ -224,6 +232,234 @@ document.addEventListener("DOMContentLoaded", async () => {
     const saveProfileBtn = document.getElementById("saveProfileBtn");
 
     const likedGrid = document.getElementById("likedRecipesGrid");
+
+    const params = new URLSearchParams(window.location.search);
+    const viewUserId = (params.get("id") || "").trim();
+    const viewCookName = (params.get("cook") || "").trim();
+
+    function enterPublicViewUi(displayName, chatHref) {
+        if (coverControls) coverControls.classList.add("hidden");
+        if (uploadAvatarBtn) uploadAvatarBtn.classList.add("hidden");
+        if (heroActions) {
+            const safeChatHref = chatHref && RH && RH.escapeHtml ? RH.escapeHtml(chatHref) : chatHref;
+            heroActions.innerHTML = `
+                ${safeChatHref ? `<a href="${safeChatHref}" class="btn btn-primary btn-sm">💬 Chat with Cook</a>` : ""}
+                <a href="./explore_recipes.html" class="btn btn-outline btn-sm">← Explore Recipes</a>
+            `;
+        }
+        if (statRecipesLabel) statRecipesLabel.textContent = "Recipes Shared";
+        if (statLikesLabel) statLikesLabel.textContent = "Total Likes";
+        if (panelTitle) panelTitle.textContent = "Shared Recipes";
+        if (panelDesc) panelDesc.textContent = `Published dishes by ${displayName}.`;
+        document.title = `${displayName} | RecipeHub`;
+    }
+
+    function renderCookMeta(cuisine, bio) {
+        if (sidebarCuisine) {
+            if (cuisine) {
+                sidebarCuisine.textContent = `Favorite cuisine: ${cuisine}`;
+                sidebarCuisine.classList.remove("hidden");
+            } else {
+                sidebarCuisine.textContent = "";
+                sidebarCuisine.classList.add("hidden");
+            }
+        }
+        if (sidebarBio) {
+            if (bio) {
+                sidebarBio.textContent = bio;
+                sidebarBio.classList.remove("hidden");
+            } else {
+                sidebarBio.textContent = "";
+                sidebarBio.classList.add("hidden");
+            }
+        }
+    }
+
+    function renderCookNotFound(label) {
+        const guardContainer = document.getElementById("guardContainer");
+        if (!guardContainer) return;
+        const safeLabel = RH && RH.escapeHtml ? RH.escapeHtml(label) : String(label);
+        guardContainer.innerHTML = `
+            <div class="card" style="max-width:540px;margin:32px auto;padding:40px 28px;text-align:center;">
+                <div style="font-size:44px;margin-bottom:14px;" aria-hidden="true">👨‍🍳</div>
+                <h2 style="font-size:22px;color:var(--dark-green);margin-bottom:10px;">Cook Profile Not Found</h2>
+                <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin-bottom:24px;">
+                    We couldn't find a profile matching "${safeLabel}".
+                </p>
+                <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Explore Recipes</a>
+            </div>
+        `;
+    }
+
+    function renderLocalCookProfile(cookName) {
+        const D = window.ChomEnData;
+        const recipes = D && typeof D.getPublishedRecipes === "function" ? D.getPublishedRecipes() : [];
+        const needle = cookName.toLowerCase();
+        const authored = recipes.filter(
+            (r) => r.author && String(r.author.name || "").trim().toLowerCase() === needle
+        );
+
+        const authorInfo = (authored[0] && authored[0].author) || {
+            name: cookName,
+            avatar: "./images/User.png",
+            cuisine: "Home Cooking",
+            date: "",
+            note: "",
+        };
+        const displayName = authorInfo.name || cookName;
+        const handle = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+        const likesMap = D && typeof D.getLikesMap === "function" ? D.getLikesMap() : {};
+        const totalLikes = authored.reduce(
+            (sum, r) => sum + (Number(r.likes) || 0) + (likesMap[r.id] ? 1 : 0),
+            0
+        );
+
+        enterPublicViewUi(displayName, `./chat.html?cook=${encodeURIComponent(displayName)}`);
+        applyCoverImage("");
+        if (avatarPreviewWrap) {
+            const safeAvatar = RH && RH.escapeHtml ? RH.escapeHtml(authorInfo.avatar || "./images/profile.png") : (authorInfo.avatar || "./images/profile.png");
+            const safeName = RH && RH.escapeHtml ? RH.escapeHtml(displayName) : displayName;
+            avatarPreviewWrap.innerHTML = `<img src="${safeAvatar}" alt="${safeName}" class="profile-avatar-lg">`;
+        }
+        if (sidebarName) sidebarName.textContent = displayName;
+        if (sidebarUsername) sidebarUsername.textContent = handle ? `@${handle}` : "@home_cook";
+        if (sidebarJoined) sidebarJoined.textContent = authorInfo.date ? `Active since ${authorInfo.date}` : "RecipeHub Cook";
+        if (sidebarRole) {
+            sidebarRole.className = "badge badge-green";
+            sidebarRole.textContent = "Home Cook";
+        }
+        renderCookMeta(authorInfo.cuisine || "", authorInfo.note || "");
+        if (statMyRecipes) statMyRecipes.textContent = String(authored.length);
+        if (statMyLikes) statMyLikes.textContent = String(totalLikes);
+
+        if (!likedGrid) return;
+        if (!authored.length) {
+            likedGrid.innerHTML = `
+                <div class="empty-state" style="grid-column:1 / -1;">
+                    <div class="empty-icon">🍳</div>
+                    <h3>No Published Recipes Yet</h3>
+                    <p>${RH.escapeHtml(displayName)} hasn't shared any published dishes yet.</p>
+                    <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Explore Recipes</a>
+                </div>`;
+            return;
+        }
+
+        const esc = D ? D.escapeHtml : RH.escapeHtml;
+        const fmt = D ? D.formatDuration : RH.formatDuration;
+        const diffCls = D ? D.difficultyBadgeClass : RH.difficultyBadgeClass;
+        likedGrid.innerHTML = authored
+            .map((r) => {
+                const detailUrl = `./recipes.ditail.html?id=${encodeURIComponent(r.id)}`;
+                const totalTime = (Number(r.prep_time) || 0) + (Number(r.cook_time) || 0);
+                const likeCount = (Number(r.likes) || 0) + (likesMap[r.id] ? 1 : 0);
+                return `
+                    <article class="recipe-card">
+                        <div class="recipe-card-media">
+                            <a href="${detailUrl}" class="recipe-card-media-link">
+                                <img src="${esc(r.image_url)}" alt="${esc(r.image_alt || r.title)}">
+                            </a>
+                            <span class="recipe-card-badge">${esc(r.category)}</span>
+                        </div>
+                        <div class="recipe-card-body">
+                            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                                <span class="badge ${diffCls(r.difficulty)}">${esc(r.difficulty)}</span>
+                            </div>
+                            <h3 class="recipe-card-title"><a href="${detailUrl}">${esc(r.title)}</a></h3>
+                            <p class="recipe-card-desc">${esc(r.description)}</p>
+                            <div class="recipe-card-meta">
+                                <span>${esc(fmt(totalTime))}</span>
+                                <span>• ${Number(r.servings) || 1} servings</span>
+                                <span>• ${likeCount} likes</span>
+                            </div>
+                        </div>
+                    </article>`;
+            })
+            .join("");
+    }
+
+    async function renderSupabaseCookProfile(targetId) {
+        await RH.auth.init();
+        const { data: cookProfile, error: profErr } = await RH.supabase
+            .from("profiles")
+            .select("id, username, full_name, avatar_url, cover_url, bio, favorite_cuisine, role, created_at")
+            .eq("id", targetId)
+            .maybeSingle();
+
+        if (profErr || !cookProfile) {
+            renderCookNotFound(targetId);
+            return;
+        }
+
+        const displayName = cookProfile.full_name || cookProfile.username || "Home Cook";
+        enterPublicViewUi(displayName, `./chat.html?id=${encodeURIComponent(targetId)}`);
+        applyCoverImage(cookProfile.cover_url || "");
+        if (avatarPreviewWrap) {
+            avatarPreviewWrap.innerHTML = RH.renderAvatarHtml(cookProfile, "profile-avatar-lg");
+        }
+        if (sidebarName) sidebarName.textContent = displayName;
+        if (sidebarUsername) {
+            sidebarUsername.textContent = cookProfile.username ? `@${cookProfile.username}` : "@home_cook";
+        }
+        if (sidebarJoined) {
+            sidebarJoined.textContent = cookProfile.created_at
+                ? `Joined ${RH.formatDate(cookProfile.created_at)}`
+                : "RecipeHub Member";
+        }
+        if (sidebarRole) {
+            if (cookProfile.role === "admin") {
+                sidebarRole.className = "badge badge-orange";
+                sidebarRole.innerHTML = `<svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Administrator`;
+            } else {
+                sidebarRole.className = "badge badge-green";
+                sidebarRole.textContent = "Home Cook";
+            }
+        }
+        renderCookMeta(cookProfile.favorite_cuisine || "", cookProfile.bio || "");
+
+        const likedIds = RH.auth.isLoggedIn()
+            ? await RH.recipes.getUserLikedIds(RH.auth.user.id)
+            : new Set();
+
+        const { data: cookRecipes, error: recErr } = await RH.supabase
+            .from("recipes")
+            .select(`
+                id, title, description, category, difficulty, prep_time, cook_time, servings,
+                image_url, status, is_featured, created_at, user_id,
+                profiles!recipes_user_id_fkey ( id, username, full_name, avatar_url ),
+                likes ( count ),
+                comments ( count )
+            `)
+            .eq("user_id", targetId)
+            .eq("status", "published")
+            .order("created_at", { ascending: false });
+
+        if (recErr) {
+            if (likedGrid) {
+                likedGrid.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;"><h3>Could Not Load Recipes</h3><p>${RH.escapeHtml(recErr.message || "Please try again.")}</p></div>`;
+            }
+            return;
+        }
+
+        const list = cookRecipes || [];
+        const totalLikes = list.reduce((sum, r) => sum + RH.extractCount(r.likes), 0);
+        if (statMyRecipes) statMyRecipes.textContent = String(list.length);
+        if (statMyLikes) statMyLikes.textContent = String(totalLikes);
+
+        if (!likedGrid) return;
+        if (!list.length) {
+            likedGrid.innerHTML = `
+                <div class="empty-state" style="grid-column:1 / -1;">
+                    <div class="empty-icon">🍳</div>
+                    <h3>No Published Recipes Yet</h3>
+                    <p>${RH.escapeHtml(displayName)} hasn't shared any published dishes yet.</p>
+                    <a href="./explore_recipes.html" class="btn btn-primary btn-sm">Explore Recipes</a>
+                </div>`;
+            return;
+        }
+
+        likedGrid.innerHTML = list.map((r) => RH.recipes.renderCard(r, { likedIds })).join("");
+        RH.recipes.bindCardLikeButtons(likedGrid);
+    }
 
     // Tabs (work in both standalone and Supabase modes)
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -236,7 +472,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
+    if (viewCookName && !viewUserId) {
+        if (useSupabase) await RH.auth.init();
+        renderLocalCookProfile(viewCookName);
+        return;
+    }
+
     if (!useSupabase) {
+        if (viewUserId) {
+            renderCookNotFound(viewUserId);
+            return;
+        }
         let localUser = null;
         try {
             const raw = localStorage.getItem("recipehub_user");
@@ -372,6 +618,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
+    if (viewUserId) {
+        await RH.auth.init();
+        if (!RH.auth.isLoggedIn() || RH.auth.user.id !== viewUserId) {
+            await renderSupabaseCookProfile(viewUserId);
+            return;
+        }
+    }
+
     const ok = await RH.auth.requireAuth();
     if (!ok) return;
 
@@ -413,6 +667,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (emailInput) emailInput.value = user.email || "";
         if (cuisineInput) cuisineInput.value = profile.favorite_cuisine || "";
         if (bioInput) bioInput.value = profile.bio || "";
+        renderCookMeta(profile.favorite_cuisine || "", profile.bio || "");
     }
 
     renderSidebar();
@@ -522,6 +777,93 @@ document.addEventListener("DOMContentLoaded", async () => {
             RH.setButtonLoading(saveProfileBtn, false);
         }
     });
+
+    // Update notification badge counts on the profile action buttons
+    try {
+        const notifBadge = document.getElementById("profileNotifBadge");
+        const msgBadge = document.getElementById("profileMsgBadge");
+        const notifsSeenKey = `recipehub_notifs_last_seen_${user.id}`;
+        const chatSeenKey = `recipehub_chat_last_seen_${user.id}`;
+        const seenLikesKey = `recipehub_seen_like_ids_${user.id}`;
+
+        const readStr = (k) => {
+            try { return localStorage.getItem(k) || ""; } catch (_e) { return ""; }
+        };
+        const readArr = (k) => {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(k) || "[]");
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_e) { return []; }
+        };
+
+        const notifsSeen = readStr(notifsSeenKey);
+        const chatSeen = readStr(chatSeenKey);
+        const seenLikes = new Set(readArr(seenLikesKey));
+        const msgCutoff = chatSeen && (!notifsSeen || new Date(chatSeen) > new Date(notifsSeen))
+            ? chatSeen
+            : notifsSeen;
+
+        let unreadMsgs = 0;
+        let unreadComments = 0;
+        let unreadLikes = 0;
+
+        const { data: incomingMsgs, error: msgErr } = await RH.supabase
+            .from("messages")
+            .select("id, created_at")
+            .eq("receiver_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(50);
+
+        if (!msgErr && Array.isArray(incomingMsgs)) {
+            unreadMsgs = incomingMsgs.filter((m) => !msgCutoff || new Date(m.created_at) > new Date(msgCutoff)).length;
+        }
+
+        const { data: myRecipes } = await RH.supabase
+            .from("recipes")
+            .select("id")
+            .eq("user_id", user.id);
+        const myRecipeIds = (myRecipes || []).map((r) => r.id);
+
+        if (myRecipeIds.length) {
+            const { data: commentRows, error: cErr } = await RH.supabase
+                .from("comments")
+                .select("id, created_at, user_id")
+                .in("recipe_id", myRecipeIds)
+                .neq("user_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(50);
+
+            if (!cErr && Array.isArray(commentRows)) {
+                unreadComments = commentRows.filter(
+                    (c) => !notifsSeen || new Date(c.created_at) > new Date(notifsSeen)
+                ).length;
+            }
+
+            const { data: likeRows, error: lErr } = await RH.supabase
+                .from("likes")
+                .select("id, user_id")
+                .in("recipe_id", myRecipeIds)
+                .neq("user_id", user.id)
+                .limit(50);
+
+            if (!lErr && Array.isArray(likeRows)) {
+                unreadLikes = likeRows.filter((l) => !seenLikes.has(l.id)).length;
+            }
+        }
+
+        const unreadTotal = unreadMsgs + unreadComments + unreadLikes;
+        if (msgBadge) {
+            msgBadge.textContent = String(unreadMsgs);
+            msgBadge.classList.toggle("hidden", unreadMsgs === 0);
+        }
+        if (notifBadge) {
+            notifBadge.textContent = String(unreadTotal);
+            notifBadge.classList.toggle("hidden", unreadTotal === 0);
+        }
+        window.RecipeHubNotifs?.refresh?.();
+    } catch (err) {
+        console.warn("Could not load notification counts:", err);
+    }
 
     // Load counts & liked recipes
     try {

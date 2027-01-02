@@ -82,7 +82,7 @@
                 <section class="profile-hero-card">
                     <div class="profile-cover-banner" id="profileCoverBanner">
                         <img id="profileCoverImg" class="profile-cover-img hidden" alt="Profile cover">
-                        <div class="profile-cover-controls">
+                        <div class="profile-cover-controls" id="profileCoverControls">
                             <input type="file" id="coverFileInput" accept="image/jpeg,image/png,image/webp,image/gif"
                                 class="hidden">
                             <button type="button" class="profile-cover-btn" id="uploadCoverBtn"
@@ -125,9 +125,13 @@
                             </div>
                             <p id="profileSidebarUsername" class="profile-handle">—</p>
                             <small id="profileSidebarJoined" class="profile-joined">—</small>
+                            <p id="profileSidebarCuisine" class="profile-cuisine hidden"></p>
+                            <p id="profileSidebarBio" class="profile-bio hidden"></p>
                         </div>
 
-                        <div class="profile-hero-actions">
+                        <div class="profile-hero-actions" id="profileHeroActions">
+                            <a href="./notifications.html" class="btn btn-outline btn-sm" id="profileNotifsBtn">Notifications<span class="notif-badge hidden" id="profileNotifBadge">0</span></a>
+                            <a href="./chat.html" class="btn btn-outline btn-sm" id="profileMessagesBtn">Messages<span class="notif-badge hidden" id="profileMsgBadge">0</span></a>
                             <a href="./my_recipe.html" class="btn btn-outline btn-sm">My Recipes</a>
                             <a href="./create-recipe.html" class="btn btn-primary btn-sm">+ Share Recipe</a>
                         </div>
@@ -136,19 +140,19 @@
                     <div class="profile-metrics-bar">
                         <div class="profile-metric">
                             <strong id="profileStatRecipes">0</strong>
-                            <span>Recipes Shared</span>
+                            <span id="profileStatRecipesLabel">Recipes Shared</span>
                         </div>
                         <div class="profile-metric">
                             <strong id="profileStatLikes">0</strong>
-                            <span>Liked Recipes</span>
+                            <span id="profileStatLikesLabel">Liked Recipes</span>
                         </div>
                     </div>
                 </section>
 
                 <div class="profile-content-area">
                     <div class="profile-panel-head">
-                        <h2>Liked Recipes</h2>
-                        <p>Your favorite dishes in one place.</p>
+                        <h2 id="profilePanelTitle">Liked Recipes</h2>
+                        <p id="profilePanelDesc">Your favorite dishes in one place.</p>
                     </div>
                     <div class="recipe-grid profile-liked-grid" id="likedRecipesGrid"></div>
                 </div>
@@ -167,6 +171,7 @@
     <script src="./js/supabase-client.js"></script>
     <script src="./js/utils.js"></script>
     <script src="./js/auth.js"></script>
+    <script src="./js/recipes-data.js"></script>
     <script src="./js/recipes.js"></script>
     <script src="./js/theme.js"></script>
     <script src="./js/profile.js"></script>
