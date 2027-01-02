@@ -5,7 +5,10 @@ RecipeHub is a static HTML, CSS, and JavaScript frontend for discovering, creati
 ## Features
 
 - Browse and search recipes
-- View recipe details, comments, and likes and also can rate by use the star
+- View recipe details, comments, threaded replies (including cook replies), likes, and star ratings
+- View public cook profiles by clicking a cook's avatar or name
+- Chat directly with cooks in real time
+- View notifications for new messages, comments, and likes on your recipes (with a navbar avatar badge)
 - Register and log in
 - Create and manage recipes
 - Upload recipe images through Supabase Storage
@@ -55,10 +58,11 @@ Alternatively, open the folder with VS Code and use a Live Server-style extensio
 Run `backend/supabase-setup.sql` in the Supabase SQL Editor for a new project. For an existing project, run `backend/supabase-frontend-integration.sql` instead of rerunning the setup script. Run `backend/admin-setup.sql` if you need the admin setup. Ensure the following resources are available in your Supabase project:
 
 - Authentication
-- `recipes`, `comments`, `likes`, `ratings`, and `profiles` tables
+- `recipes`, `comments`, `likes`, `ratings`, `messages`, and `profiles` tables
 - `get_public_site_stats` RPC function
 - Storage bucket for recipe images
 - Appropriate Row Level Security policies
+- Optional: enable Realtime replication for `public.messages` in **Database → Publications** for instant chat delivery
 
 Do not expose a Supabase secret/service-role key in browser frontend code. Use only browser-safe credentials and restrict access with Supabase RLS policies.
 
@@ -69,7 +73,9 @@ Do not expose a Supabase secret/service-role key in browser frontend code. Use o
 - `frontend/recipes.ditail.html` — Recipe details
 - `frontend/create-recipe.html` — Create a recipe
 - `frontend/my_recipe.html` — User-created recipes
-- `frontend/profile.html` — Profile
+- `frontend/profile.html` — Profile (and public cook profiles via `?id=` or `?cook=`)
+- `frontend/chat.html` — Direct chat with cooks
+- `frontend/notifications.html` — Notifications (messages, comments, and likes)
 - `frontend/edit-profile.html` — Edit profile
 - `frontend/password.html` — Change password
 - `frontend/login.html` — Login
